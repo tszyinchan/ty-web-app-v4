@@ -1,0 +1,119 @@
+<div class="standard-list-view ledger-home">
+  <section class="totals-section">
+    <h3 class="section-title">目前持有（父母的錢，以到期可取回金額計）</h3>
+    <div class="totals-grid">
+      @for (t of parentTotals(); track t.holderUserId + t.currency) {
+        <div class="total-card">
+          <span class="total-holder">{{ t.holderLabel }}</span>
+          <span class="total-amount">{{ currencyLabels[t.currency] }} {{ money(t.amount) }}</span>
+        </div>
+      } @empty {
+        @if (!ledgerService.loading()) {
+          <div class="total-card empty">未有任何持有</div>
+        }
+      }
+    </div>
+    @if (selfTotals().length) {
+      <h3 class="section-title">細B自己的錢</h3>
+      <div class="totals-grid">
+        @for (t of selfTotals(); track t.holderUserId + t.currency) {
+          <div class="total-card self">
+            <span class="total-holder">{{ t.holderLabel }}</span>
+            <span class="total-amount">{{ currencyLabels[t.currency] }} {{ money(t.amount) }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  @if (idleViews().length || maturingSoon().length || reviewCount()) {
+    <section class="alerts-section">
+      @for (v of idleViews(); track v.entry.tb_tyapp_ldg_ent_id) {
+        <div class="alert-row idle">
+          <mat-icon>savings</mat-icon>
+          <span class="alert-text">
+            <strong>#{{ v.no }}</strong> {{ v.holderLabel }} · {{ v.entry.institution }} 有
+            <strong>{{ currencyLabels[v.payoutCurrency] }} {{ money(v.remaining) }}</strong> 未分配
+            @if (v.entry.end_date && v.entry.entry_type === LedgerEntryType.FixedDeposit) {
+              （{{ v.entry.end_date }} 到期）
+            }
+          </span>
+          <a mat-stroked-button [routerLink]="['../new']" [queryParams]="{ from: v.entry.tb_tyapp_ldg_ent_id }">
+            處理
+          </a>
+        </div>
+      }
+      @for (v of maturingSoon(); track v.entry.tb_tyapp_ldg_ent_id) {
+        <div class="alert-row soon">
+          <mat-icon>event</mat-icon>
+          <span class="alert-text">
+            <strong>#{{ v.no }}</strong> {{ v.holderLabel }} · {{ v.entry.institution }}
+            {{ currencyLabels[v.payoutCurrency] }} {{ money(v.payout) }} 將於
+            <strong>{{ v.entry.end_date }}</strong> 到期
+          </span>
+        </div>
+      }
+      @if (reviewCount()) {
+        <div class="alert-row review">
+          <mat-icon>flag</mat-icon>
+          <span class="alert-text">有 {{ reviewCount() }} 筆標記為「待核對」</span>
+        </div>
+      }
+    </section>
+  }
+
+  <div class="list-toolbar">
+    <mat-button-toggle-group
+      [value]="showAll()"
+      (change)="showAll.set($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle [value]="false">目前持有</mat-button-toggle>
+      <mat-button-toggle [value]="true">全部紀錄</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>搜尋編號、銀行、持有人、備註</mat-label>
+      <input matInput [(ngModel)]="searchQuery" />
+    </mat-form-field>
+  </div>
+
+  <div class="list-container">
+    @for (v of visibleViews(); track v.entry.tb_tyapp_ldg_ent_id) {
+      <div class="entry-row" [class.muted]="v.state === LedgerEntryState.Done || v.state === LedgerEntryState.Out">
+        <a class="item-link entry-link" [routerLink]="['../edit', v.entry.tb_tyapp_ldg_ent_id]">
+          <div class="item-content">
+            <div class="item-info-group">
+              <span class="main-text">
+                #{{ v.no }} {{ v.entry.institution }} · {{ v.holderLabel }} · {{ v.typeLabel }}
+                @if (v.crossHolder) {
+                  <span class="badge cross">跨持有人</span>
+                }
+                @if (v.entry.needs_review) {
+                  <span class="badge review">待核對</span>
+                }
+              </span>
+              <span class="sub-text">{{ amountLine(v) }}</span>
+              @if (v.sourceText || v.usedByText) {
+                <span class="sub-text">{{ v.sourceText }}{{ v.sourceText && v.usedByText ? ' · ' : '' }}{{ v.usedByText }}</span>
+              }
+            </div>
+            <div class="item-status-group">
+              <div class="payout-group">
+                <span class="status-tag state-{{ v.state }}">{{ stateLabels[v.state] }}</span>
+                @if (v.state === LedgerEntryState.Active || v.state === LedgerEntryState.Idle) {
+                  <span class="payout">{{ currencyLabels[v.payoutCurrency] }} {{ money(v.remaining) }}</span>
+                }
+              </div>
+              <mat-icon class="chevron">chevron_right</mat-icon>
+            </div>
+          </div>
+        </a>
+      </div>
+    } @empty {
+      @if (!ledgerService.loading()) {
+        <div class="empty-placeholder">沒有符合的紀錄。</div>
+      }
+    }
+  </div>
+</div>

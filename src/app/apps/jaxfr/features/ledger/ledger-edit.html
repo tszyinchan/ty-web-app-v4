@@ -1,0 +1,327 @@
+<div class="split-workspace ledger-edit-page">
+  @if (vm(); as e) {
+    <div class="form-scroll-area">
+      <section class="form-group">
+        <h3 class="group-header">基本資料</h3>
+        <div class="fields-grid-3">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>理財方法</mat-label>
+            <mat-select [(ngModel)]="e.entryType">
+              @for (t of entryTypes; track t) {
+                <mat-option [value]="t">{{ typeLabels[t] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <div class="no-fields">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>編號</mat-label>
+              <input matInput type="number" min="1" [(ngModel)]="e.entryMajor" />
+            </mat-form-field>
+            <span class="no-dot">.</span>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>次號</mat-label>
+              <input matInput type="number" min="1" [(ngModel)]="e.entryMinor" placeholder="可留空" />
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>錢的擁有人</mat-label>
+            <mat-select [(ngModel)]="e.moneyOwner">
+              @for (o of moneyOwners; track o) {
+                <mat-option [value]="o">{{ ownerLabels[o] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="holder-row mt-16">
+          <span class="field-caption">戶口持有人</span>
+          <mat-button-toggle-group [(ngModel)]="e.holderUserId" hideSingleSelectionIndicator>
+            @for (h of holders; track h.userId) {
+              <mat-button-toggle [value]="h.userId">{{ h.label }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        </div>
+
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>銀行/機構</mat-label>
+            <input matInput [(ngModel)]="e.institution" [matAutocomplete]="instAuto" />
+            <mat-autocomplete #instAuto="matAutocomplete">
+              @for (opt of institutionOptions(); track opt) {
+                <mat-option [value]="opt">{{ opt }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>貨幣</mat-label>
+            <mat-select [(ngModel)]="e.currency">
+              @for (c of currencies; track c) {
+                <mat-option [value]="c">{{ currencyLabels[c] }} ({{ c }})</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">
+          @switch (e.entryType) {
+            @case (LedgerEntryType.FxConversion) { 兌換 }
+            @case (LedgerEntryType.TransferOut) { 轉出 }
+            @default { 金額與日期 }
+          }
+        </h3>
+        <div class="fields-grid-2">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>
+              @switch (e.entryType) {
+                @case (LedgerEntryType.FxConversion) { 兌換出的金額 }
+                @case (LedgerEntryType.TransferOut) { 轉出金額 }
+                @default { 存入金額 }
+              }
+              ({{ currencyLabels[e.currency] }})
+            </mat-label>
+            <input matInput type="number" min="0" step="0.01" [(ngModel)]="e.amount" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>
+              {{ e.entryType === LedgerEntryType.FixedDeposit ? '定期開始日' : '日期' }}
+            </mat-label>
+            <input matInput [matDatepicker]="startPicker" [(ngModel)]="e.startDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        @if (e.entryType === LedgerEntryType.FxConversion) {
+          <div class="fields-grid-2 mt-16">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>兌換成</mat-label>
+              <mat-select [(ngModel)]="e.fxToCurrency">
+                @for (c of currencies; track c) {
+                  @if (c !== e.currency) {
+                    <mat-option [value]="c">{{ currencyLabels[c] }} ({{ c }})</mat-option>
+                  }
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>兌換後金額</mat-label>
+              <input matInput type="number" min="0" step="0.01" [(ngModel)]="e.fxToAmount" />
+              @if (impliedFxRate()) {
+                <mat-hint>匯率約 1 : {{ impliedFxRate() }}</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+        }
+
+        @if (e.entryType === LedgerEntryType.FixedDeposit) {
+          <div class="term-presets mt-16">
+            <span class="field-caption">時長</span>
+            @for (p of termPresets; track p.label) {
+              <button mat-stroked-button type="button" [class.selected]="e.termLabel === p.label" (click)="applyTerm(p)">
+                {{ p.label }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (
+          e.entryType === LedgerEntryType.FixedDeposit ||
+          e.entryType === LedgerEntryType.Savings ||
+          e.entryType === LedgerEntryType.Investment
+        ) {
+          <div class="fields-grid-2 mt-16">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>時長（顯示文字）</mat-label>
+              <input matInput [(ngModel)]="e.termLabel" placeholder="例如 三個月、長期活期存款" />
+            </mat-form-field>
+            @if (e.entryType === LedgerEntryType.FixedDeposit) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>定期結束日</mat-label>
+                <input matInput [matDatepicker]="endPicker" [(ngModel)]="e.endDate" />
+                <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+                <mat-datepicker #endPicker></mat-datepicker>
+              </mat-form-field>
+            }
+            @if (e.entryType === LedgerEntryType.Investment) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>預期回報（文字）</mat-label>
+                <input matInput [(ngModel)]="e.rateNote" placeholder="例如 理想情況下6-8%" />
+              </mat-form-field>
+            }
+          </div>
+        }
+
+        @if (e.entryType === LedgerEntryType.FixedDeposit || e.entryType === LedgerEntryType.Savings) {
+          <div class="fields-grid-2 mt-16">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>年利率 (%)</mat-label>
+              <input matInput type="number" min="0" step="0.01" [(ngModel)]="e.ratePercent" />
+            </mat-form-field>
+            @if (e.entryType === LedgerEntryType.FixedDeposit) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>所得利息（以銀行數字為準）</mat-label>
+                <input matInput type="number" step="0.01" [(ngModel)]="e.interest" />
+                <button
+                  mat-button
+                  matSuffix
+                  type="button"
+                  [disabled]="!canEstimate()"
+                  (click)="onEstimateInterest()"
+                >
+                  估算
+                </button>
+              </mat-form-field>
+            }
+          </div>
+        }
+
+        @if (e.entryType === LedgerEntryType.Investment) {
+          <div class="fields-grid-2 mt-16">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>目前盈虧（可負數）</mat-label>
+              <input matInput type="number" step="0.01" [(ngModel)]="e.interest" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>盈虧截至</mat-label>
+              <input matInput [matDatepicker]="asOfPicker" [(ngModel)]="e.valueAsOf" />
+              <mat-datepicker-toggle matIconSuffix [for]="asOfPicker"></mat-datepicker-toggle>
+              <mat-datepicker #asOfPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+        }
+
+        @if (e.entryType === LedgerEntryType.Savings) {
+          <div class="incomes mt-16">
+            <div class="sub-header">
+              <span class="field-caption">派息紀錄</span>
+              <button mat-stroked-button type="button" (click)="addIncome()">
+                <mat-icon>add</mat-icon> 新增派息
+              </button>
+            </div>
+            @for (inc of e.incomes; track $index) {
+              <div class="income-row">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>日期</mat-label>
+                  <input matInput [matDatepicker]="incPicker" [(ngModel)]="inc.incomeDate" />
+                  <mat-datepicker-toggle matIconSuffix [for]="incPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #incPicker></mat-datepicker>
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>金額</mat-label>
+                  <input matInput type="number" min="0" step="0.01" [(ngModel)]="inc.amount" />
+                </mat-form-field>
+                <button mat-icon-button type="button" (click)="removeIncome($index)" aria-label="刪除派息">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            } @empty {
+              <p class="hint-text">未有派息紀錄。</p>
+            }
+          </div>
+        }
+
+        @if (e.entryType !== LedgerEntryType.TransferOut) {
+          <div class="payout-preview mt-16">
+            取回金額（{{ currencyLabels[e.entryType === LedgerEntryType.FxConversion && e.fxToCurrency ? e.fxToCurrency : e.currency] }}）：
+            <strong>{{ money(previewPayout()) }}</strong>
+          </div>
+        }
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">資金來源</h3>
+        <p class="hint-text">
+          勾選這筆錢從哪些編號而來。系統只列出還有{{ currencyLabels[e.currency] }}未分配的編號，金額會自動填上，可以自行修改。
+        </p>
+
+        <div class="candidate-list">
+          @for (c of candidates(); track c.view.entry.tb_tyapp_ldg_ent_id) {
+            <div class="candidate-row" [class.picked]="isPicked(c.view.entry.tb_tyapp_ldg_ent_id)">
+              <mat-checkbox
+                [checked]="isPicked(c.view.entry.tb_tyapp_ldg_ent_id)"
+                (change)="togglePick(c)"
+              >
+                <span class="candidate-main">
+                  #{{ c.view.no }} {{ c.view.entry.institution }} · {{ c.view.holderLabel }} · {{ c.view.typeLabel }}
+                  @if (c.crossHolder) {
+                    <span class="badge cross">跨持有人</span>
+                  }
+                </span>
+                <span class="candidate-sub">
+                  {{ stateLabels[c.view.state] }}
+                  @if (c.view.entry.end_date) {
+                    · {{ c.view.entry.end_date }} 到期
+                  }
+                  · 可用 {{ currencyLabels[c.view.payoutCurrency] }} {{ money(c.available) }}
+                </span>
+              </mat-checkbox>
+              @if (pickFor(c.view.entry.tb_tyapp_ldg_ent_id); as pick) {
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pick-amount">
+                  <mat-label>用多少</mat-label>
+                  <input matInput type="number" min="0" step="0.01" [(ngModel)]="pick.amount" />
+                </mat-form-field>
+              }
+            </div>
+          } @empty {
+            <p class="hint-text">沒有可用的{{ currencyLabels[e.currency] }}未分配金額。</p>
+          }
+        </div>
+
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>新注資（例如父母新給的錢）</mat-label>
+            <input matInput type="number" min="0" step="0.01" [(ngModel)]="e.newMoney" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>戶口零錢</mat-label>
+            <input matInput type="number" min="0" step="0.01" [(ngModel)]="e.accountBalance" />
+          </mat-form-field>
+        </div>
+
+        <div class="source-summary mt-16" [class.mismatch]="!!e.amount && sourceTotal() !== e.amount">
+          <span>來源合計 <strong>{{ money(sourceTotal()) }}</strong></span>
+          <span>金額 <strong>{{ money(e.amount || 0) }}</strong></span>
+          <span class="summary-actions">
+            <button mat-stroked-button type="button" [disabled]="!e.picks.length" (click)="onAutoAllocate()">
+              自動分配
+            </button>
+            <button mat-stroked-button type="button" [disabled]="!sourceTotal()" (click)="onAmountFromSources()">
+              金額 = 來源合計
+            </button>
+          </span>
+        </div>
+      </section>
+
+      @if (currentView(); as cv) {
+        @if (cv.usedByText || cv.remaining > 0) {
+          <section class="form-group">
+            <h3 class="group-header">錢的去向</h3>
+            <p class="hint-text">
+              {{ cv.usedByText || '未有其他編號使用' }} · 尚餘未分配
+              {{ currencyLabels[cv.payoutCurrency] }} {{ money(cv.remaining) }}
+            </p>
+          </section>
+        }
+      }
+
+      <section class="form-group">
+        <h3 class="group-header">備註</h3>
+        <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+          <mat-label>備註（家人版會顯示）</mat-label>
+          <textarea matInput rows="3" [(ngModel)]="e.remarks"></textarea>
+        </mat-form-field>
+        <mat-checkbox class="mt-16" [(ngModel)]="e.needsReview">待核對（之後要對銀行紀錄）</mat-checkbox>
+      </section>
+
+      @if (issues().length && (isDirty() || !currentId)) {
+        <section class="issues">
+          @for (issue of issues(); track issue) {
+            <div class="issue-row"><mat-icon>error_outline</mat-icon> {{ issue }}</div>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>

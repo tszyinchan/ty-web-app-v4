@@ -125,6 +125,15 @@ const JAXFR_ROUTES: Routes = [
           ),
       },
       {
+        path: 'ledger',
+        canActivate: [featureAccessGuard],
+        data: { featureName: 'Ledger' },
+        loadChildren: () =>
+          import('./apps/jaxfr/features/ledger/ledger.routes').then(
+            (m) => m.LEDGER_ROUTES,
+          ),
+      },
+      {
         path: 'work',
         canActivate: [featureAccessGuard],
         data: { featureName: 'Work' },
@@ -257,13 +266,6 @@ const JAXFR_ROUTES: Routes = [
             loadChildren: () =>
               import('./apps/jaxfr/archive/features/yy525/yy525.routes').then(
                 (m) => m.YY525_ROUTES,
-              ),
-          },
-          {
-            path: 'wealth',
-            loadChildren: () =>
-              import('./apps/jaxfr/archive/features/wealth/wealth.routes').then(
-                (m) => m.WEALTH_ROUTES,
               ),
           },
         ],

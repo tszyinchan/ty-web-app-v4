@@ -8,13 +8,16 @@ export function exportTimestampPrefix(): string {
   return `${date}_${time}`;
 }
 
-/** Detached <a download> used only for the browser save trick — not in the component tree. */
 export function downloadTextFile(
   filename: string,
   content: string,
   mimeType: string,
 ): void {
-  const blob = new Blob([content], { type: mimeType });
+  downloadBlob(filename, new Blob([content], { type: mimeType }));
+}
+
+/** Detached <a download> used only for the browser save trick — not in the component tree. */
+export function downloadBlob(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.setAttribute('href', url);

@@ -63,6 +63,11 @@ export const LAUNCHER_REGISTRY: Record<string, LauncherRegistryEntry> = {
     group: 'features',
     shipped: true,
   },
+  Ledger: {
+    image: '/icons/3d/savings.png',
+    group: 'features',
+    shipped: true,
+  },
   Settings: {
     image: '/icons/3d/settings.png',
     group: 'settings',

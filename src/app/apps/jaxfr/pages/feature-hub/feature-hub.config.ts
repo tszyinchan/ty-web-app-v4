@@ -172,18 +172,6 @@ export const FEATURE_HUBS: Record<string, FeatureHubConfig> = {
         image: '/icons/3d/calendar.png',
         route: '/archive/yy525/yyems-analytics/monthly',
       },
-      {
-        title: 'Wealth Transactions',
-        icon: 'payments',
-        image: '/icons/3d/payments.png',
-        route: '/archive/wealth/list',
-      },
-      {
-        title: 'Wealth Snapshots',
-        icon: 'savings',
-        image: '/icons/3d/savings.png',
-        route: '/archive/wealth/snapshots',
-      },
     ],
   },
 };

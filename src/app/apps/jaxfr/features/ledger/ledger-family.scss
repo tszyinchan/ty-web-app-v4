@@ -1,0 +1,148 @@
+// The sheet is captured as a PNG for WhatsApp, so it keeps fixed light colours
+// and a fixed width regardless of the app theme or screen size.
+
+.family-page {
+  padding: 20px 16px 40px;
+}
+
+.family-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 1240px;
+  margin: 0 auto 16px;
+
+  .version-field {
+    min-width: 280px;
+  }
+}
+
+.sheet-scroll {
+  overflow-x: auto;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.family-sheet {
+  width: 1200px;
+  padding: 24px;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
+  font-size: 13px;
+  border: 1px solid #d0d7de;
+}
+
+.sheet-title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    border: 1px solid #c8ced6;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #e8eef5;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .negative {
+    color: #c00000;
+  }
+
+  .remarks {
+    min-width: 220px;
+    white-space: pre-line;
+    color: #444444;
+    font-size: 12px;
+  }
+
+  .ccy-note,
+  .state-note {
+    display: block;
+    font-size: 11px;
+    color: #6a7a88;
+  }
+
+  .state-note {
+    color: #b35c00;
+    font-weight: 700;
+  }
+
+  .cross-note {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 0 4px;
+    border: 1px solid #1b5fa8;
+    color: #1b5fa8;
+    font-size: 11px;
+  }
+
+  tr.row-idle td {
+    background: #fff4e0;
+  }
+
+  tr.row-done td {
+    background: #f2f2f2;
+    color: #777777;
+  }
+
+  .section-row td {
+    background: #ffffff;
+    font-weight: 700;
+    padding-top: 16px;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .empty-cell {
+    text-align: center;
+    color: #6a7a88;
+  }
+}
+
+.totals-table {
+  margin-top: 16px;
+  border-collapse: collapse;
+
+  td {
+    background: #ffff00;
+    color: #ff0000;
+    font-weight: 700;
+    padding: 6px 12px;
+    border: 1px solid #e0d000;
+  }
+
+  .total-amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    min-width: 120px;
+  }
+}
+
+.sheet-footer {
+  margin: 12px 0 0;
+  color: #444444;
+}

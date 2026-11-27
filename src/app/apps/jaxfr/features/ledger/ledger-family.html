@@ -1,0 +1,107 @@
+<div class="family-page">
+  <div class="family-controls">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="version-field">
+      <mat-label>版本</mat-label>
+      <mat-select [value]="selectedSnapshotId()" (selectionChange)="onSelectSnapshot($event.value)">
+        <mat-option [value]="LIVE">目前（即時）</mat-option>
+        @for (s of ledgerService.snapshots(); track s.tb_tyapp_ldg_snp_id) {
+          <mat-option [value]="s.tb_tyapp_ldg_snp_id">快照：{{ hkTime(s.published_at) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-slide-toggle [checked]="showCompleted()" (change)="showCompleted.set($event.checked)">
+      顯示已完結紀錄
+    </mat-slide-toggle>
+    @if (!isLive()) {
+      <button mat-stroked-button type="button" (click)="onDeleteSnapshot()">
+        <mat-icon>delete_outline</mat-icon> 刪除此快照
+      </button>
+    }
+  </div>
+
+  <div class="sheet-scroll">
+    <div #capture class="family-sheet">
+      <h2 class="sheet-title">父母資金狀況</h2>
+
+      <table class="sheet-table">
+        <thead>
+          <tr>
+            <th>編號</th>
+            <th>理財方法</th>
+            <th>銀行/機構</th>
+            <th>戶口持有人</th>
+            <th>開始日</th>
+            <th>貨幣</th>
+            <th class="num">存入金額</th>
+            <th>時長</th>
+            <th>年利息</th>
+            <th>結束日</th>
+            <th class="num">所得利息</th>
+            <th class="num">取回金額</th>
+            <th>備註</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of displayRows(); track r.no) {
+            @if (r === firstCompleted()) {
+              <tr class="section-row"><td colspan="13">已完結紀錄</td></tr>
+            }
+            <tr
+              [class.row-idle]="r.state === LedgerEntryState.Idle"
+              [class.row-done]="r.state === LedgerEntryState.Done || r.state === LedgerEntryState.Out"
+            >
+              <td>{{ r.no }}</td>
+              <td>{{ r.typeLabel }}</td>
+              <td>{{ r.institution }}</td>
+              <td>{{ r.holderLabel }}</td>
+              <td class="nowrap">{{ r.startDate }}</td>
+              <td>{{ r.currencyLabel }}</td>
+              <td class="num">{{ money(r.amount) }}</td>
+              <td>{{ r.term }}</td>
+              <td>{{ r.rate }}</td>
+              <td class="nowrap">{{ r.endDate }}</td>
+              <td class="num" [class.negative]="r.interest !== null && r.interest < 0">
+                {{ r.interest === null ? '' : money(r.interest) }}
+              </td>
+              <td class="num">
+                @if (r.state !== LedgerEntryState.Out) {
+                  {{ money(r.payout) }}
+                  @if (r.payoutCurrencyLabel !== r.currencyLabel) {
+                    <span class="ccy-note">{{ r.payoutCurrencyLabel }}</span>
+                  }
+                }
+                @if (r.state === LedgerEntryState.Idle) {
+                  <span class="state-note">
+                    {{ r.remaining < r.payout ? '尚餘 ' + money(r.remaining) + ' ' : '' }}{{ stateLabels[r.state] }}
+                  </span>
+                }
+              </td>
+              <td class="remarks">
+                @if (r.crossHolder) {
+                  <span class="cross-note">跨持有人</span>
+                }
+                {{ r.remarks }}
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="13" class="empty-cell">目前沒有持有中的資金。</td></tr>
+          }
+        </tbody>
+      </table>
+
+      <table class="totals-table">
+        <tbody>
+          @for (t of payload().totals; track t.label + t.currencyLabel) {
+            <tr>
+              <td class="total-label">{{ t.label }}</td>
+              <td class="total-ccy">{{ t.currencyLabel }}</td>
+              <td class="total-amount">{{ money(t.amount) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <p class="sheet-footer">最後更新: 香港時間 {{ hkTime(payload().publishedAt) }}</p>
+    </div>
+  </div>
+</div>
