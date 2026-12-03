@@ -1,4 +1,8 @@
-<mat-toolbar class="dynamic-navbar" [class.aero]="appearance() === 'aero'">
+<mat-toolbar
+  class="dynamic-navbar"
+  [class.aero]="appearance() === 'aero'"
+  [class.embedded]="embedded()"
+>
   <div class="nav-slot">
     @if (brandIcon() || brandLabel()) {
       <a class="brand" [routerLink]="homeLink()">
@@ -14,8 +18,14 @@
         <mat-icon>home</mat-icon>
       </a>
     } @else if (showMenuButton()) {
-      <button mat-icon-button (click)="menuButtonClick.emit()">
-        <mat-icon>menu</mat-icon>
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-expanded]="menuExpanded()"
+        [attr.aria-label]="menuExpanded() ? 'Hide features' : 'Show features'"
+        (click)="menuButtonClick.emit()"
+      >
+        <mat-icon>{{ menuIcon() }}</mat-icon>
       </button>
     }
   </div>

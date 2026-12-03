@@ -1,59 +1,12 @@
-@use "../../../../styles/aero";
-
 :host {
   display: block;
   height: 100%;
+  overflow: auto;
+  background: transparent;
 }
 
-.aero-chrome {
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.chrome-logo {
-  display: block;
-  height: 28px;
-  width: auto;
-  max-width: 160px;
-  flex-shrink: 0;
-  order: 0;
-}
-
-.chrome-meta {
-  min-width: 0;
-  flex: 1;
-  order: 1;
-}
-
-.chrome-sign-out {
-  flex-shrink: 0;
-  order: 2;
-}
-
-.welcome-meta {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--app-text-secondary);
-}
-
-.welcome-meta-lag {
-  color: var(--app-danger);
-  font-weight: 600;
-}
-
-.welcome-lag-flag {
-  white-space: nowrap;
-}
-
-.chrome-meta .welcome-meta:first-child {
-  margin-top: 0;
-}
-
-.chrome-user {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 36vw;
+.welcome-launcher {
+  padding: 24px 28px 32px;
 }
 
 .welcome-wait {
@@ -289,29 +242,7 @@ a.cp-title::after {
 }
 
 :host.launcher-narrow {
-  .aero-chrome {
-    padding: 8px 12px;
-  }
-
-  .chrome-logo {
-    order: 0;
-  }
-
-  .chrome-sign-out {
-    order: 1;
-    margin-left: auto;
-  }
-
-  .chrome-meta {
-    flex: 1 1 100%;
-    order: 2;
-  }
-
-  .chrome-user {
-    max-width: 100%;
-  }
-
-  .aero-body {
+  .welcome-launcher {
     padding: 16px 12px 24px;
   }
 

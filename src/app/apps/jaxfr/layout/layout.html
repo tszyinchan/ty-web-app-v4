@@ -1,14 +1,78 @@
-<div class="layout-shell">
-  @if (showToolbar()) {
-    <app-toolbar
-      [appearance]="toolbarAppearance()"
-      [showHomeButton]="showHomeButton()"
-    ></app-toolbar>
-  }
-
-  <main class="main-scroll-view">
-    <div class="page-container">
-      <router-outlet></router-outlet>
+<div
+  class="layout-shell"
+  [class.sidebar-open]="sidebarVisible()"
+  [class.drawer]="isDrawer()"
+>
+  @if (!isPrintRoute()) {
+    <button
+      type="button"
+      class="shell-toggle"
+      [attr.aria-expanded]="sidebarVisible()"
+      [attr.aria-label]="sidebarVisible() ? 'Hide sidebar' : 'Show sidebar'"
+      [title]="sidebarVisible() ? 'Hide sidebar' : 'Show sidebar'"
+      (click)="toggleSidebar()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+    @if (isDrawer()) {
+      <button
+        type="button"
+        class="sidebar-backdrop"
+        [class.visible]="sidebarVisible()"
+        aria-label="Close features"
+        (click)="closeDrawer()"
+      ></button>
+    }
+    <app-shell-sidebar
+      [drawer]="isDrawer()"
+      [closed]="!sidebarVisible()"
+      (navigated)="closeDrawer()"
+    />
+    <div class="layout-main" [class.fullscreen]="!showShellTop()">
+      @if (showShellTop()) {
+      <header class="shell-top">
+        @if (isWelcomeRoute() && !sidebarVisible()) {
+          <app-shell-account
+            [compact]="true"
+            [dense]="isDrawer()"
+            [showSignOut]="false"
+            (navigated)="closeDrawer()"
+          />
+        }
+        <app-toolbar
+          [appearance]="toolbarAppearance()"
+          [embedded]="true"
+        />
+        @if (isWelcomeRoute() && !sidebarVisible()) {
+          @if (isDrawer()) {
+            <button
+              mat-icon-button
+              type="button"
+              class="shell-top-sign-out"
+              title="Sign out"
+              (click)="onSignOut()"
+            >
+              <mat-icon>logout</mat-icon>
+            </button>
+          } @else {
+            <button class="gloss-btn shell-top-sign-out" type="button" (click)="onSignOut()">
+              Sign out
+            </button>
+          }
+        }
+      </header>
+      }
+      <main class="main-scroll-view">
+        <div class="page-container">
+          <router-outlet></router-outlet>
+        </div>
+      </main>
     </div>
-  </main>
+  } @else {
+    <main class="main-scroll-view">
+      <div class="page-container">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  }
 </div>

@@ -3,29 +3,133 @@
 :host {
   display: block;
   height: 100dvh;
+  background: transparent;
 }
 
 .layout-shell {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   height: 100%;
   overflow: hidden;
-  @include aero.body-surface;
+  background: transparent;
+}
+
+.layout-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.shell-top {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 56px;
+  padding: 0 8px;
+  gap: 4px;
+  @include aero.chrome-surface;
+}
+
+.shell-toggle {
+  position: fixed;
+  z-index: 45;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--app-border-subtle);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--app-content-well-bg) 92%, transparent);
+  color: var(--app-text-primary);
+  box-shadow: var(--app-overlay-shadow);
+  cursor: pointer;
+  transition: left 0.22s ease;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.layout-shell.sidebar-open .shell-toggle {
+  left: 272px;
+}
+
+.layout-shell.drawer.sidebar-open .shell-toggle {
+  left: min(272px, 86vw);
+}
+
+.shell-toggle:hover {
+  background: var(--app-content-well-bg);
+}
+
+.shell-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--app-focus-ring);
+}
+
+.shell-top-sign-out {
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+button.shell-top-sign-out.mat-mdc-icon-button {
+  color: var(--app-danger);
+}
+
+app-toolbar {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.sidebar-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-toggle,
+  .sidebar-backdrop {
+    transition: none;
+  }
 }
 
 .main-scroll-view {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  background: transparent;
+  background: var(--app-content-well-bg);
 
   .page-container {
     min-height: 100%;
     background: transparent;
   }
 
-  // Chat is a full-bleed pane; fill the leftover height under the toolbar
-  // instead of letting a magic `100dvh - Npx` leave a gap at the bottom.
+  // Full-bleed panes fill the well under the top bar.
   &:has(app-chat-page),
   &:has(app-welcome),
   &:has(app-docsign-edit),
@@ -42,37 +146,23 @@
   &:has(app-cg-package-list) {
     overflow-x: auto;
   }
-
-  &:has(app-welcome),
-  &:has(app-welcome) .page-container {
-    background: transparent;
-  }
 }
 
-.layout-shell:has(app-welcome) {
+.layout-main.fullscreen .main-scroll-view,
+.layout-main.fullscreen .main-scroll-view .page-container {
   background: transparent;
 }
 
-:host(.dl-route) {
+:host(.dl-route) .main-scroll-view,
+:host(.dl-route) .main-scroll-view .page-container {
   background: #e4d9c4;
-
-  .layout-shell,
-  .main-scroll-view,
-  .main-scroll-view .page-container {
-    background: #e4d9c4;
-    background-image: none;
-  }
+  background-image: none;
 }
 
-:host-context(html.mode-dark):host(.dl-route) {
+:host-context(html.mode-dark):host(.dl-route) .main-scroll-view,
+:host-context(html.mode-dark):host(.dl-route) .main-scroll-view .page-container {
   background: #12100e;
-
-  .layout-shell,
-  .main-scroll-view,
-  .main-scroll-view .page-container {
-    background: #12100e;
-    background-image: none;
-  }
+  background-image: none;
 }
 
 :host.print-route,
@@ -90,11 +180,15 @@
     background-image: none;
   }
 
-  app-toolbar {
+  .shell-top,
+  .shell-toggle,
+  app-shell-sidebar,
+  .sidebar-backdrop {
     display: none;
   }
 
   .layout-shell,
+  .layout-main,
   .main-scroll-view,
   .main-scroll-view .page-container {
     height: auto;

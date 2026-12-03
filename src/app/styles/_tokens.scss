@@ -15,6 +15,8 @@ html.theme-aero {
     linear-gradient(165deg, #d4ecfa 0%, #c5e3f6 40%, #d5eadc 100%);
   // Page ground is the wallpaper. Panels, rows, and chrome keep the glass below.
   --app-body-bg: transparent;
+  // Right-hand page well. Brighter than the wallpaper in light mode.
+  --app-content-well-bg: #f7fbfe;
   --app-body-filter: none;
   // Light glass: white gloss on top, then a pale sheet so the sky stays light.
   --app-surface:
@@ -187,6 +189,8 @@ html.theme-aero.mode-dark {
     linear-gradient(165deg, #163a58 0%, #0e2438 40%, #1a3a32 100%);
   --app-body-bg: var(--app-surface);
   --app-body-filter: var(--app-chrome-blur);
+  // Right-hand page well. Darker than the wallpaper in dark mode.
+  --app-content-well-bg: #070d14;
   --app-surface:
     linear-gradient(
       180deg,
@@ -331,6 +335,7 @@ html.theme-material {
   --app-page-bg: var(--mat-sys-surface);
   --app-stage-bg: var(--mat-sys-surface);
   --app-body-bg: var(--mat-sys-surface);
+  --app-content-well-bg: #ffffff;
   --app-body-filter: none;
   --app-surface: var(--mat-sys-surface);
   --app-surface-raised: var(--mat-sys-surface-container);
@@ -389,6 +394,7 @@ html.theme-material {
 }
 
 html.theme-material.mode-dark {
+  --app-content-well-bg: #0c0c0e;
   --app-panel-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   --app-overlay-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }

@@ -7,7 +7,7 @@
 | Feature 路由 | `/cg` |
 | 子頁 | `/cg/list`、`/cg/new`、`/cg/edit/:id`、`/cg/edit/:id/layer/:layerId`；overlay `http://cg.localhost:4200/o/:token` 或 `https://cg.tszyin.com/o/:token` |
 | 測試帳 | `.cursor/test-credentials.local.json` 的 **user-a**（USER） |
-| Super Admin | Welcome 目錄列、`tyapp_user_feature_access` grant。劇本有標 `Needs Super Admin` 的才列 |
+| Super Admin | 左欄功能列、`tyapp_user_feature_access` grant。劇本有標 `Needs Super Admin` 的才列 |
 | 結果報告 | `.cursor/regression/runs/YYYY-MM-DD-cg.md`（gitignore） |
 
 ---
@@ -45,7 +45,7 @@
 - [ ] 已在 Supabase 跑過 `supabase/sql/cg-title.sql`（Title On/Off RPC、`rev` 不含 `title.onAir` / `live.on`、state 多 `titles`；**一定要在前端部署前跑**，可重跑）
 - [ ] 已在 Supabase 跑過 `supabase/sql/cg-package-owner.sql`（package `user_id`、擁有者 RLS、刪除 / cue / Title RPC 檢查父套件擁有者；**一定要在前端部署前跑**，可重跑。活躍 Super Admin 必須剛好一位，否則既有套件不會被指定擁有者）
 - [ ] `.cursor/test-credentials.local.json` 存在；用 **user-a** 登入成功
-- [ ] user-a 已有 CG feature grant（沒有則 Welcome 看不到，`/cg/list` 會被送回 Welcome）
+- [ ] user-a 已有 CG feature grant（沒有則左欄看不到 CG，`/cg/list` 會被送回 Welcome）
 - [ ] `/cg/list` 沒有名稱以 `[TEST] CG` 開頭的 package；有的話先當 leftover 刪掉
 
 ---
@@ -56,7 +56,7 @@
 
 | # | 操作 | 預期 |
 |---|---|---|
-| A1 | Welcome 點 **CG**，或開 `/cg/list` | 進入 package 清單。**有**全域 AppToolbar（跟 Attendance / Article 一樣：標題 CG、回 Welcome、Refresh、New package）。內容是 `standard-list-view` 列 + Article 同款 `mat-form-field` 搜尋（不是自製卡片格子）。**沒有**頁面切換動畫。Panel（`/cg/edit`）仍**沒有**全域 toolbar。清單不再鎖 `width=1280`；進 Panel 才鎖桌面寬 |
+| A1 | 左欄點 **CG**，或開 `/cg/list` | 進入 package 清單。**有**殼層頂列（標題 CG、Refresh、New package）。左欄用畫面左緣的懸浮漢堡鈕開關。內容是 `standard-list-view` 列 + Article 同款 `mat-form-field` 搜尋（不是自製卡片格子）。**沒有**頁面切換動畫。Panel（`/cg/edit`）**沒有**殼層頂列，自己佔滿剩餘畫面；懸浮漢堡鈕仍可打開左欄。清單不再鎖 `width=1280`；進 Panel 才鎖桌面寬 |
 | A2 | 點 **New package**。預設 **Studio mode**。Name = `PKG_A`。頂列順序：**Take/Create** 在雲端狀態**左邊**。點 **Create** | 建立成功；狀態變 **On air**；Copy OBS（content_copy）可用 |
 | A3 | 再 New，Name = `PKG_B`，Role = Source，Create | 兩個 package 並存 |
 | A3b | 看清單 | 只有 user-a 建立的 package（這輪是 `PKG_A`、`PKG_B`）。Super Admin 名下的正式 package 不出現 |

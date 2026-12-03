@@ -37,7 +37,11 @@ export class AppToolbar {
   appearance = input<'default' | 'aero'>('default');
 
   showMenuButton = input(false);
+  menuIcon = input('menu');
+  menuExpanded = input(false);
   menuButtonClick = output<void>();
+  /** Drop the toolbar's own chrome when a parent bar paints it. */
+  embedded = input(false);
 
   // Defaults to jaxfr's own welcome screen; other apps (e.g. Filelink) pass
   // their own root path so the home/brand link goes somewhere real.

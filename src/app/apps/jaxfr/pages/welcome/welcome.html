@@ -1,222 +1,191 @@
-<div class="aero-stage">
-  <div class="aero-frame">
-    <header class="aero-chrome">
-      <img [src]="chromeLogoSrc()" alt="Jaxfr" class="chrome-logo" />
-      <div class="chrome-meta">
-        <p
-          class="welcome-meta"
-          [class.welcome-meta-lag]="deployLag()"
-          [attr.title]="deployLag()
-            ? 'Running build is 2+ changelog versions behind — Cloudflare deploy may have failed'
-            : null"
+<div
+  class="welcome-launcher"
+  [class.launcher-mode-compact]="launcherMode() === 'compact'"
+  [class.launcher-mode-detailed]="launcherMode() === 'detailed'"
+>
+  @if (loading()) {
+    <p class="welcome-wait">Please wait...</p>
+  } @else {
+    @if (featureTiles().length) {
+      <section class="explorer-group">
+        <button
+          type="button"
+          class="explorer-heading"
+          [class.collapsed]="!featuresOpen()"
+          [attr.aria-expanded]="featuresOpen()"
+          (click)="toggleFeatures()"
         >
-          Version: {{ appVersion() }} ({{ versionDate }})
-          @if (latestLogVersion(); as logVer) {
-            <span> · Log: {{ logVer }}</span>
-          }
-          @if (deployLag()) {
-            <span class="welcome-lag-flag"> · Deploy lag?</span>
-          }
-        </p>
-        @if (userProfile(); as user) {
-          <p class="welcome-meta chrome-user">Logged in as: {{ user | tyDisplayName }}</p>
-        }
-      </div>
-      <button class="gloss-btn chrome-sign-out" type="button" (click)="onSignOut()">
-        Sign out
-      </button>
-    </header>
+          <span class="explorer-chevron" aria-hidden="true"></span>
+          <span>Apps ({{ featureTiles().length }})</span>
+          <span class="explorer-rule"></span>
+        </button>
 
-    <main
-      class="aero-body welcome-launcher"
-      [class.launcher-mode-compact]="launcherMode() === 'compact'"
-      [class.launcher-mode-detailed]="launcherMode() === 'detailed'"
-    >
-      @if (loading()) {
-        <p class="welcome-wait">Please wait...</p>
-      } @else {
-        @if (featureTiles().length) {
-          <section class="explorer-group">
-            <button
-              type="button"
-              class="explorer-heading"
-              [class.collapsed]="!featuresOpen()"
-              [attr.aria-expanded]="featuresOpen()"
-              (click)="toggleFeatures()"
-            >
-              <span class="explorer-chevron" aria-hidden="true"></span>
-              <span>Apps ({{ featureTiles().length }})</span>
-              <span class="explorer-rule"></span>
-            </button>
-
-            <div
-              class="explorer-panel"
-              [class.collapsed]="!featuresOpen()"
-              [inert]="!featuresOpen()"
-            >
-              <div class="explorer-panel-inner">
-                <div class="cp-grid">
-                  @for (item of featureTiles(); track item.name) {
-                    <article
-                      class="cp-item"
-                      [class.solo]="!item.links.length"
-                      [class.coming-soon]="!item.shipped"
-                      [attr.aria-label]="tileAriaLabel(item.name)"
-                    >
-                      <span class="cp-icon">
-                        @if (item.image) {
-                          <img [src]="item.image" alt="" />
-                        } @else {
-                          <mat-icon>{{ item.icon }}</mat-icon>
-                        }
-                        @if (unreadForTile(item.name); as unread) {
-                          <span class="cp-unread">{{ unread }}</span>
-                        }
-                      </span>
-                      <div class="cp-text">
-                        @if (item.shipped) {
-                          <a
-                            class="cp-title"
-                            [routerLink]="item.route"
-                            [title]="tileAriaLabel(item.name)"
-                          >{{ tileLabel(item.name) }}</a>
-                          @if (launcherMode() === 'detailed' && item.links.length) {
-                            <div class="cp-links">
-                              @for (link of item.links; track link.route; let last = $last) {
-                                <a class="cp-link" [routerLink]="link.route">{{ link.title }}</a>
-                                @if (!last) {
-                                  <span class="cp-sep">|</span>
-                                }
-                              }
-                            </div>
+        <div
+          class="explorer-panel"
+          [class.collapsed]="!featuresOpen()"
+          [inert]="!featuresOpen()"
+        >
+          <div class="explorer-panel-inner">
+            <div class="cp-grid">
+              @for (item of featureTiles(); track item.name) {
+                <article
+                  class="cp-item"
+                  [class.solo]="!item.links.length"
+                  [class.coming-soon]="!item.shipped"
+                  [attr.aria-label]="tileAriaLabel(item.name)"
+                >
+                  <span class="cp-icon">
+                    @if (item.image) {
+                      <img [src]="item.image" alt="" />
+                    } @else {
+                      <mat-icon>{{ item.icon }}</mat-icon>
+                    }
+                    @if (unreadForTile(item.name); as unread) {
+                      <span class="cp-unread">{{ unread }}</span>
+                    }
+                  </span>
+                  <div class="cp-text">
+                    @if (item.shipped) {
+                      <a
+                        class="cp-title"
+                        [routerLink]="item.route"
+                        [title]="tileAriaLabel(item.name)"
+                      >{{ tileLabel(item.name) }}</a>
+                      @if (launcherMode() === 'detailed' && item.links.length) {
+                        <div class="cp-links">
+                          @for (link of item.links; track link.route; let last = $last) {
+                            <a class="cp-link" [routerLink]="link.route">{{ link.title }}</a>
+                            @if (!last) {
+                              <span class="cp-sep">|</span>
+                            }
                           }
-                        } @else {
-                          <span class="cp-title" [title]="tileLabel(item.name)">
-                            {{ tileLabel(item.name) }}
-                          </span>
-                          <span class="cp-soon">Coming soon</span>
-                        }
-                      </div>
-                    </article>
-                  }
-                </div>
-              </div>
-            </div>
-          </section>
-        }
-
-        @if (settingsTiles().length) {
-          <section class="explorer-group">
-            <button
-              type="button"
-              class="explorer-heading"
-              [class.collapsed]="!settingsOpen()"
-              [attr.aria-expanded]="settingsOpen()"
-              (click)="toggleSettings()"
-            >
-              <span class="explorer-chevron" aria-hidden="true"></span>
-              <span>System ({{ settingsTiles().length }})</span>
-              <span class="explorer-rule"></span>
-            </button>
-
-            <div
-              class="explorer-panel"
-              [class.collapsed]="!settingsOpen()"
-              [inert]="!settingsOpen()"
-            >
-              <div class="explorer-panel-inner">
-                <div class="cp-grid">
-                  @for (item of settingsTiles(); track item.name) {
-                    <article
-                      class="cp-item"
-                      [class.solo]="!item.links.length"
-                      [class.coming-soon]="!item.shipped"
-                      [attr.aria-label]="tileLabel(item.name)"
-                    >
-                      <span class="cp-icon">
-                        @if (item.image) {
-                          <img [src]="item.image" alt="" />
-                        } @else {
-                          <mat-icon>{{ item.icon }}</mat-icon>
-                        }
+                        </div>
+                      }
+                    } @else {
+                      <span class="cp-title" [title]="tileLabel(item.name)">
+                        {{ tileLabel(item.name) }}
                       </span>
-                      <div class="cp-text">
-                        @if (item.shipped) {
-                          <a
-                            class="cp-title"
-                            [routerLink]="item.route"
-                            [title]="tileLabel(item.name)"
-                          >{{ tileLabel(item.name) }}</a>
-                          @if (launcherMode() === 'detailed' && item.links.length) {
-                            <div class="cp-links">
-                              @for (link of item.links; track link.route; let last = $last) {
-                                <a class="cp-link" [routerLink]="link.route">{{ link.title }}</a>
-                                @if (!last) {
-                                  <span class="cp-sep">|</span>
-                                }
-                              }
-                            </div>
+                      <span class="cp-soon">Coming soon</span>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (settingsTiles().length) {
+      <section class="explorer-group">
+        <button
+          type="button"
+          class="explorer-heading"
+          [class.collapsed]="!settingsOpen()"
+          [attr.aria-expanded]="settingsOpen()"
+          (click)="toggleSettings()"
+        >
+          <span class="explorer-chevron" aria-hidden="true"></span>
+          <span>System ({{ settingsTiles().length }})</span>
+          <span class="explorer-rule"></span>
+        </button>
+
+        <div
+          class="explorer-panel"
+          [class.collapsed]="!settingsOpen()"
+          [inert]="!settingsOpen()"
+        >
+          <div class="explorer-panel-inner">
+            <div class="cp-grid">
+              @for (item of settingsTiles(); track item.name) {
+                <article
+                  class="cp-item"
+                  [class.solo]="!item.links.length"
+                  [class.coming-soon]="!item.shipped"
+                  [attr.aria-label]="tileLabel(item.name)"
+                >
+                  <span class="cp-icon">
+                    @if (item.image) {
+                      <img [src]="item.image" alt="" />
+                    } @else {
+                      <mat-icon>{{ item.icon }}</mat-icon>
+                    }
+                  </span>
+                  <div class="cp-text">
+                    @if (item.shipped) {
+                      <a
+                        class="cp-title"
+                        [routerLink]="item.route"
+                        [title]="tileLabel(item.name)"
+                      >{{ tileLabel(item.name) }}</a>
+                      @if (launcherMode() === 'detailed' && item.links.length) {
+                        <div class="cp-links">
+                          @for (link of item.links; track link.route; let last = $last) {
+                            <a class="cp-link" [routerLink]="link.route">{{ link.title }}</a>
+                            @if (!last) {
+                              <span class="cp-sep">|</span>
+                            }
                           }
-                        } @else {
-                          <span class="cp-title" [title]="tileLabel(item.name)">
-                            {{ tileLabel(item.name) }}
-                          </span>
-                          <span class="cp-soon">Coming soon</span>
-                        }
-                      </div>
-                    </article>
-                  }
-                </div>
-              </div>
-            </div>
-          </section>
-        }
-
-        @if (showArchive()) {
-          <section class="explorer-group">
-            <button
-              type="button"
-              class="explorer-heading"
-              [class.collapsed]="!archiveOpen()"
-              [attr.aria-expanded]="archiveOpen()"
-              (click)="toggleArchive()"
-            >
-              <span class="explorer-chevron" aria-hidden="true"></span>
-              <span>Archive ({{ archiveItems().length }})</span>
-              <span class="explorer-rule"></span>
-            </button>
-
-            <div
-              class="explorer-panel"
-              [class.collapsed]="!archiveOpen()"
-              [inert]="!archiveOpen()"
-            >
-              <div class="explorer-panel-inner">
-                <div class="cp-grid">
-                  @for (item of archiveItems(); track item.route) {
-                    <article class="cp-item solo" [attr.aria-label]="item.title">
-                      <span class="cp-icon">
-                        @if (item.image) {
-                          <img [src]="item.image" alt="" />
-                        } @else {
-                          <mat-icon>folder</mat-icon>
-                        }
+                        </div>
+                      }
+                    } @else {
+                      <span class="cp-title" [title]="tileLabel(item.name)">
+                        {{ tileLabel(item.name) }}
                       </span>
-                      <div class="cp-text">
-                        <a
-                          class="cp-title"
-                          [routerLink]="item.route"
-                          [title]="item.title"
-                        >{{ item.title }}</a>
-                      </div>
-                    </article>
-                  }
-                </div>
-              </div>
+                      <span class="cp-soon">Coming soon</span>
+                    }
+                  </div>
+                </article>
+              }
             </div>
-          </section>
-        }
-      }
-    </main>
-  </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (showArchive()) {
+      <section class="explorer-group">
+        <button
+          type="button"
+          class="explorer-heading"
+          [class.collapsed]="!archiveOpen()"
+          [attr.aria-expanded]="archiveOpen()"
+          (click)="toggleArchive()"
+        >
+          <span class="explorer-chevron" aria-hidden="true"></span>
+          <span>Archive ({{ archiveItems().length }})</span>
+          <span class="explorer-rule"></span>
+        </button>
+
+        <div
+          class="explorer-panel"
+          [class.collapsed]="!archiveOpen()"
+          [inert]="!archiveOpen()"
+        >
+          <div class="explorer-panel-inner">
+            <div class="cp-grid">
+              @for (item of archiveItems(); track item.route) {
+                <article class="cp-item solo" [attr.aria-label]="item.title">
+                  <span class="cp-icon">
+                    @if (item.image) {
+                      <img [src]="item.image" alt="" />
+                    } @else {
+                      <mat-icon>folder</mat-icon>
+                    }
+                  </span>
+                  <div class="cp-text">
+                    <a
+                      class="cp-title"
+                      [routerLink]="item.route"
+                      [title]="item.title"
+                    >{{ item.title }}</a>
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+  }
 </div>

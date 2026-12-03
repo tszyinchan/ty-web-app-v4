@@ -168,6 +168,13 @@
   height: 20px;
 }
 
+mat-toolbar.dynamic-navbar.embedded {
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 mat-toolbar.dynamic-navbar.aero {
   @include aero.chrome-surface;
   font-family: var(--app-font);
@@ -271,6 +278,12 @@ mat-toolbar.dynamic-navbar.aero {
   button.mat-mdc-icon-button:disabled {
     color: var(--app-button-disabled-text);
   }
+}
+
+mat-toolbar.dynamic-navbar.aero.embedded {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: none;
 }
 
 @media (max-width: 800px) {

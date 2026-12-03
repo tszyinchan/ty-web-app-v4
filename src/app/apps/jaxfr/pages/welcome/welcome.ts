@@ -2,28 +2,18 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 
-import { APP_CONFIG } from '../../../../app.constants';
 import { TyappApp } from '../../../../core/models/app.model';
 import { RecordStatus } from '../../../../core/models/status.enum';
 import { resolveWelcomeLauncherMode } from '../../../../core/models/user-preference.model';
-import { DisplayNamePipe } from '../../../../core/pipes/display-name.pipe';
 import { AccessService } from '../../../../core/services/access.service';
 import { AppRegistryService } from '../../../../core/services/app-registry.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { HeaderService } from '../../../../core/services/header.service';
-import { PresenceService } from '../../../../core/services/presence.service';
-import { ThemeService } from '../../../../core/services/theme.service';
 import { ViewportService } from '../../../../core/services/viewport.service';
 import { UserPreferenceService } from '../../features/settings/user-preference.service';
 import { FeatureHubLink, FEATURE_HUBS } from '../feature-hub/feature-hub.config';
 import { AppFeature } from '../../features/development/app-feature/app-feature.model';
 import { AppFeatureService } from '../../features/development/app-feature/app-feature.service';
-import { AppLogService } from '../../features/development/app-log/app-log.service';
-import {
-  formatVersion,
-  isDeployLag,
-  resolveLatestLogVersion,
-} from '../../features/development/app-log/app-log.util';
 import { ChatService } from '../../features/chat/chat.service';
 import { formatUnreadBadge, totalUnreadCount } from '../../features/chat/chat.util';
 import { formatCountBadge } from '../../../../core/utils/badge.util';
@@ -86,7 +76,7 @@ const CATEGORY_LINKS: Record<string, FeatureHubLink[]> = {
 @Component({
   selector: 'app-welcome',
   standalone: true,
-  imports: [RouterModule, MatIconModule, DisplayNamePipe],
+  imports: [RouterModule, MatIconModule],
   templateUrl: './welcome.html',
   styleUrl: './welcome.scss',
   host: {
@@ -99,37 +89,17 @@ export class Welcome implements OnInit, OnDestroy {
   private readonly features = inject(AppFeatureService);
   private readonly apps = inject(AppRegistryService);
   private readonly header = inject(HeaderService);
-  private readonly presence = inject(PresenceService);
   private readonly prefs = inject(UserPreferenceService);
   private readonly viewport = inject(ViewportService);
-  private readonly theme = inject(ThemeService);
   private readonly chat = inject(ChatService);
   private readonly docsign = inject(DocsignService);
-  private readonly appLogs = inject(AppLogService);
 
-  readonly versionDate = APP_CONFIG.versionDate;
-  readonly userProfile = this.auth.userProfile;
   readonly isNarrow = this.viewport.isNarrow;
-  readonly chromeLogoSrc = computed(() =>
-    this.theme.resolvedColorMode() === 'dark' ? 'logo-dark.svg' : 'logo.svg',
-  );
   readonly launcherMode = computed(() =>
     resolveWelcomeLauncherMode(
       this.prefs.welcomeLauncherMode(),
       this.viewport.isNarrow(),
     ),
-  );
-
-  readonly appVersion = computed(() => formatVersion(APP_CONFIG.version));
-
-  readonly latestLogVersion = computed(() => {
-    const latest = resolveLatestLogVersion(this.appLogs.logs());
-    return latest ? formatVersion(latest) : null;
-  });
-
-  /** True when changelog has 2+ distinct versions newer than this build. */
-  readonly deployLag = computed(() =>
-    isDeployLag(this.appLogs.logs(), APP_CONFIG.version),
   );
 
   readonly showArchive = this.auth.isSuperAdmin;
@@ -209,6 +179,10 @@ export class Welcome implements OnInit, OnDestroy {
     },
   };
 
+  constructor() {
+    this.header.clear();
+  }
+
   private toCategory(feature: AppFeature, apps: TyappApp[]): WelcomeCategory {
     return this.withLinks({
       name: feature.name,
@@ -280,17 +254,11 @@ export class Welcome implements OnInit, OnDestroy {
     return this.tileBadges[name]?.label() ?? null;
   }
 
-  async onSignOut() {
-    await this.presence.flush();
-    await this.auth.logout();
-  }
-
   ngOnInit() {
     void this.features.fetchAllFeatures();
     void this.apps.fetchAllApps();
     void this.access.fetchMyAccess();
     void this.docsign.fetchAllDocuments();
-    void this.appLogs.fetchAllLogs();
   }
 
   ngOnDestroy() {
