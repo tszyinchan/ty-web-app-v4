@@ -13,6 +13,9 @@ html.theme-aero {
     radial-gradient(ellipse 70% 50% at 20% 0%, #e7f6ff 0%, transparent 55%),
     radial-gradient(ellipse 60% 40% at 90% 10%, #b9dff6 0%, transparent 50%),
     linear-gradient(165deg, #d4ecfa 0%, #c5e3f6 40%, #d5eadc 100%);
+  // Page ground is the wallpaper. Panels, rows, and chrome keep the glass below.
+  --app-body-bg: transparent;
+  --app-body-filter: none;
   // Light glass: white gloss on top, then a pale sheet so the sky stays light.
   --app-surface:
     linear-gradient(
@@ -182,6 +185,8 @@ html.theme-aero.mode-dark {
     radial-gradient(ellipse 70% 50% at 20% 0%, #1a4a72 0%, transparent 55%),
     radial-gradient(ellipse 60% 40% at 90% 10%, #0d2a40 0%, transparent 50%),
     linear-gradient(165deg, #163a58 0%, #0e2438 40%, #1a3a32 100%);
+  --app-body-bg: var(--app-surface);
+  --app-body-filter: var(--app-chrome-blur);
   --app-surface:
     linear-gradient(
       180deg,
@@ -325,6 +330,8 @@ html.theme-material {
   --app-radius: 12px;
   --app-page-bg: var(--mat-sys-surface);
   --app-stage-bg: var(--mat-sys-surface);
+  --app-body-bg: var(--mat-sys-surface);
+  --app-body-filter: none;
   --app-surface: var(--mat-sys-surface);
   --app-surface-raised: var(--mat-sys-surface-container);
   // One elevation step brighter than --app-surface-raised so repeated

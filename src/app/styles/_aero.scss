@@ -59,8 +59,8 @@ html.theme-aero body {
 }
 
 @mixin body-surface {
-  background: var(--app-surface);
-  backdrop-filter: var(--app-chrome-blur);
+  background: var(--app-body-bg, var(--app-surface));
+  backdrop-filter: var(--app-body-filter, var(--app-chrome-blur));
 }
 
 @mixin panel-surface {
