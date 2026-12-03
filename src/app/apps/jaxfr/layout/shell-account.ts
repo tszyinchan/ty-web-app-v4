@@ -23,7 +23,7 @@ export class ShellAccount {
   readonly nav = inject(ShellNavService);
 
   compact = input(false);
-  /** Phone top bar: logo and signed-in name, version stays in the sidebar. */
+  /** Phone welcome top bar: stack version, log, and signed-in name beside the logo. */
   dense = input(false);
   showSignOut = input(true);
 

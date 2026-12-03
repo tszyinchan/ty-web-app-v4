@@ -7,23 +7,25 @@
   <img [src]="nav.logoSrc()" alt="Jaxfr" />
 </a>
 <div class="shell-meta">
-  @if (!dense()) {
-    <p
-      class="shell-version"
-      [class.lag]="nav.deployLag()"
-      [attr.title]="nav.deployLag()
+  <p
+    class="shell-version"
+    [class.lag]="nav.deployLag()"
+    [attr.title]="
+      nav.deployLag()
         ? 'Running build is 2+ changelog versions behind — Cloudflare deploy may have failed'
-        : null"
-    >
+        : null
+    "
+  >
+    <span class="shell-version-line">
       Version: {{ nav.appVersion() }} ({{ nav.versionDate }})
-      @if (nav.latestLogVersion(); as logVer) {
-        <span> · Log: {{ logVer }}</span>
-      }
       @if (nav.deployLag()) {
         <span class="shell-lag-flag"> · Deploy lag?</span>
       }
-    </p>
-  }
+    </span>
+    @if (nav.latestLogVersion(); as logVer) {
+      <span class="shell-log-line">Log: {{ logVer }}</span>
+    }
+  </p>
   @if (nav.userProfile(); as user) {
     <p class="shell-user">Logged in as: {{ user | tyDisplayName }}</p>
   }

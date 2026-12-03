@@ -1,4 +1,5 @@
 :host {
+  --shell-line-gap: 2px;
   display: block;
   min-width: 0;
   color: var(--app-text-primary);
@@ -16,9 +17,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  max-width: min(220px, 42vw);
+  max-width: none;
+  padding: 6px 0;
 }
 
 .shell-logo {
@@ -35,6 +37,15 @@
 }
 
 .shell-meta {
+  min-width: 0;
+}
+
+:host:not(.compact):not(.dense) .shell-meta {
+  margin-top: 8px;
+}
+
+:host.dense .shell-meta {
+  flex: 1;
   min-width: 0;
 }
 
@@ -55,8 +66,44 @@
   font-weight: 600;
 }
 
+:host:not(.compact) .shell-version,
+:host.dense .shell-version {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--shell-line-gap);
+}
+
+.shell-log-line {
+  display: block;
+}
+
+:host.compact .shell-log-line {
+  display: inline;
+}
+
+:host.compact .shell-log-line::before {
+  content: ' · ';
+}
+
+:host.dense .shell-version,
+:host.dense .shell-version-line,
+:host.dense .shell-log-line,
+:host.dense .shell-user {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:host.dense .shell-log-line {
+  display: block;
+}
+
+:host.dense .shell-log-line::before {
+  content: none;
+}
+
 .shell-user {
-  margin-top: 2px;
+  margin-top: var(--shell-line-gap);
 }
 
 :host.compact .shell-sign-out {

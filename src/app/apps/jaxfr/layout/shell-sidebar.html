@@ -12,11 +12,12 @@
               <button
                 type="button"
                 class="nav-twist"
+                [class.collapsed]="!nav.isExpanded(item)"
                 [attr.aria-expanded]="nav.isExpanded(item)"
                 [attr.aria-label]="(nav.isExpanded(item) ? 'Collapse ' : 'Expand ') + item.label"
                 (click)="onToggle(item, $event)"
               >
-                {{ nav.isExpanded(item) ? '−' : '+' }}
+                <span class="nav-chevron" aria-hidden="true"></span>
               </button>
             }
             <a
@@ -34,22 +35,30 @@
               }
             </a>
           </div>
-          @if (nav.isExpanded(item)) {
-            <ul class="nav-sub-list">
-              @for (link of item.links; track link.route) {
-                <li>
-                  <a
-                    class="nav-sub"
-                    [class.active]="nav.activeLink(item) === link.route"
-                    [routerLink]="link.route"
-                    [attr.aria-current]="nav.activeLink(item) === link.route ? 'page' : null"
-                    (click)="navigated.emit()"
-                  >
-                    {{ link.title }}
-                  </a>
-                </li>
-              }
-            </ul>
+          @if (item.links.length) {
+            <div
+              class="nav-sub-panel"
+              [class.collapsed]="!nav.isExpanded(item)"
+              [attr.inert]="nav.isExpanded(item) ? null : ''"
+            >
+              <div class="nav-sub-panel-inner">
+                <ul class="nav-sub-list">
+                  @for (link of item.links; track link.route) {
+                    <li>
+                      <a
+                        class="nav-sub"
+                        [class.active]="nav.activeLink(item) === link.route"
+                        [routerLink]="link.route"
+                        [attr.aria-current]="nav.activeLink(item) === link.route ? 'page' : null"
+                        (click)="navigated.emit()"
+                      >
+                        {{ link.title }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
           }
         </li>
       }

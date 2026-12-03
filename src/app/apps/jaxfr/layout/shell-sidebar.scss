@@ -60,7 +60,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   :host,
-  .sidebar-slide {
+  .sidebar-slide,
+  .nav-chevron,
+  .nav-sub-panel {
     transition: none;
   }
 }
@@ -93,16 +95,34 @@
 }
 
 .nav-twist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   width: 22px;
   height: 22px;
   padding: 0;
-  border: 1px solid var(--app-border-subtle);
+  border: 0;
   border-radius: var(--app-radius);
   background: transparent;
-  color: var(--app-text-primary);
-  font: 16px / 1 var(--app-font);
   cursor: pointer;
+}
+
+.nav-twist:hover {
+  background: color-mix(in srgb, var(--app-text-primary) 8%, transparent);
+}
+
+.nav-chevron {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--app-text-muted);
+  transition: transform 0.2s ease;
+}
+
+.nav-twist.collapsed .nav-chevron {
+  transform: rotate(-90deg);
 }
 
 .nav-twist:focus-visible,
@@ -154,6 +174,21 @@
   font-weight: 600;
   line-height: 18px;
   text-align: center;
+}
+
+.nav-sub-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.22s ease;
+}
+
+.nav-sub-panel.collapsed {
+  grid-template-rows: 0fr;
+}
+
+.nav-sub-panel-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .nav-sub-list {
