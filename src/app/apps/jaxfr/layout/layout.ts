@@ -107,6 +107,9 @@ export class Layout {
     () => !this.isDailyLogRoute() && !this.isCgPanelRoute(),
   );
 
+  /** Toolbar home → Welcome on every feature route (restored after sidebar shell). */
+  readonly showHomeButton = computed(() => !this.isWelcomeRoute());
+
   constructor() {
     inject(PushService);
     inject(AppSettingsService);

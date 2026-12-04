@@ -42,23 +42,12 @@
         <app-toolbar
           [appearance]="toolbarAppearance()"
           [embedded]="true"
+          [showHomeButton]="showHomeButton()"
         />
-        @if (isWelcomeRoute() && !sidebarVisible()) {
-          @if (isDrawer()) {
-            <button
-              mat-icon-button
-              type="button"
-              class="shell-top-sign-out"
-              title="Sign out"
-              (click)="onSignOut()"
-            >
-              <mat-icon>logout</mat-icon>
-            </button>
-          } @else {
-            <button class="gloss-btn shell-top-sign-out" type="button" (click)="onSignOut()">
-              Sign out
-            </button>
-          }
+        @if (isWelcomeRoute() && !sidebarVisible() && !isDrawer()) {
+          <button class="gloss-btn shell-top-sign-out" type="button" (click)="onSignOut()">
+            Sign out
+          </button>
         }
       </header>
       }
