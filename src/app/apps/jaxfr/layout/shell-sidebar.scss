@@ -104,14 +104,20 @@
   width: 100%;
   padding: 6px 8px;
   text-align: left;
-  @include aero.gloss-surface;
+  border: 1px solid transparent;
+  border-radius: var(--app-radius);
+  background: transparent;
+  box-shadow: none;
+  color: var(--app-text-primary);
 }
 
 .nav-button:hover:not(.active) {
+  @include aero.gloss-surface;
   @include aero.gloss-surface-hover;
 }
 
 .nav-button.active {
+  @include aero.gloss-surface;
   @include aero.gloss-pressed-surface;
 }
 

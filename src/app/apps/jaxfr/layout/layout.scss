@@ -34,9 +34,9 @@
   @include aero.chrome-surface;
 }
 
-.layout-shell:not(.drawer) .shell-top,
-.layout-shell.drawer:not(.sidebar-open) .shell-top {
-  padding-left: 40px;
+:host:not(.welcome-route) .layout-shell:not(.drawer) .shell-top,
+:host:not(.welcome-route) .layout-shell.drawer:not(.sidebar-open) .shell-top {
+  padding-left: 20px;
 }
 
 .shell-toggle {

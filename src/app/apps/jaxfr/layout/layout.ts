@@ -69,6 +69,7 @@ function writeDesktopSidebarOpen(open: boolean): void {
   host: {
     '[class.print-route]': 'isPrintRoute()',
     '[class.dl-route]': 'isDailyLogRoute()',
+    '[class.welcome-route]': 'isWelcomeRoute()',
   },
 })
 export class Layout {
