@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 import { DisplayNamePipe } from '../../../core/pipes/display-name.pipe';
@@ -32,12 +32,6 @@ export class ShellAccount {
   hideLogo = input(false);
 
   navigated = output<void>();
-
-  /** Version, log, user, and sign out stay on Welcome only. */
-  readonly onWelcome = computed(() => {
-    const path = this.nav.path();
-    return path === '/' || path === '/welcome';
-  });
 
   async onSignOut(): Promise<void> {
     await this.presence.flush();

@@ -1,5 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs/operators';
@@ -108,9 +107,6 @@ export class ShellNavService {
   private readonly appLogs = inject(AppLogService);
   private readonly router = inject(Router);
 
-  /** undefined follows the current page; null forces every group closed. */
-  private readonly expandedOverride = signal<string | null | undefined>(undefined);
-
   readonly versionDate = APP_CONFIG.versionDate;
   readonly userProfile = this.auth.userProfile;
   readonly logoSrc = computed(() =>
@@ -146,35 +142,12 @@ export class ShellNavService {
 
   readonly items = computed(() => this.buildItems());
 
-  readonly expandedKey = computed(() => {
-    const override = this.expandedOverride();
-    if (override !== undefined) return override;
-    return this.featureKeyForPath(this.path());
-  });
-
   constructor() {
     void this.features.fetchAllFeatures();
     void this.apps.fetchAllApps();
     void this.access.fetchMyAccess();
     void this.docsign.fetchAllDocuments();
     void this.appLogs.fetchAllLogs();
-
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => this.expandedOverride.set(undefined));
-  }
-
-  toggleExpanded(item: ShellNavItem): void {
-    if (!item.links.length) return;
-    const open = this.expandedKey() === item.key;
-    this.expandedOverride.set(open ? null : item.key);
-  }
-
-  isExpanded(item: ShellNavItem): boolean {
-    return !!item.links.length && this.expandedKey() === item.key;
   }
 
   isNameActive(item: ShellNavItem): boolean {
@@ -189,20 +162,6 @@ export class ShellNavService {
       if (!best || link.route.length > best.length) best = link.route;
     }
     return best;
-  }
-
-  private featureKeyForPath(path: string): string | null {
-    let best: { key: string; length: number } | null = null;
-    for (const item of this.items()) {
-      const routes = [item.route, ...item.links.map((link) => link.route)];
-      for (const route of routes) {
-        if (!routeMatches(path, route)) continue;
-        if (!best || route.length > best.length) {
-          best = { key: item.key, length: route.length };
-        }
-      }
-    }
-    return best?.key ?? null;
   }
 
   private buildItems(): ShellNavItem[] {

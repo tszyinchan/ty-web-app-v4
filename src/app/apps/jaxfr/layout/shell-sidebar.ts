@@ -31,10 +31,4 @@ export class ShellSidebar {
   isCurrent(item: ShellNavItem): boolean {
     return this.nav.isNameActive(item) || this.nav.activeLink(item) !== null;
   }
-
-  onToggle(item: ShellNavItem, event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.nav.toggleExpanded(item);
-  }
 }
