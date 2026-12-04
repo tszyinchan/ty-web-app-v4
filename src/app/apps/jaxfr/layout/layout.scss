@@ -7,6 +7,8 @@
 }
 
 .layout-shell {
+  --shell-rail: 64px;
+  --shell-wide: 272px;
   display: flex;
   flex-direction: row;
   height: 100%;
@@ -32,6 +34,11 @@
   @include aero.chrome-surface;
 }
 
+.layout-shell:not(.drawer) .shell-top,
+.layout-shell.drawer:not(.sidebar-open) .shell-top {
+  padding-left: 40px;
+}
+
 .shell-toggle {
   position: fixed;
   z-index: 45;
@@ -49,8 +56,10 @@
   border-radius: 0 8px 8px 0;
   background: color-mix(in srgb, var(--app-content-well-bg) 92%, transparent);
   color: var(--app-text-primary);
-  box-shadow: var(--app-overlay-shadow);
-  cursor: pointer;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.18);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   transition: left 0.22s ease;
 
   mat-icon {
@@ -60,8 +69,12 @@
   }
 }
 
+.layout-shell.rail .shell-toggle {
+  left: var(--shell-rail);
+}
+
 .layout-shell.sidebar-open .shell-toggle {
-  left: 272px;
+  left: var(--shell-wide);
 }
 
 .layout-shell.drawer.sidebar-open .shell-toggle {
@@ -72,6 +85,11 @@
   background: var(--app-content-well-bg);
 }
 
+.shell-toggle.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
 .shell-toggle:focus-visible {
   outline: none;
   box-shadow: var(--app-focus-ring);
@@ -79,7 +97,7 @@
 
 .shell-top-sign-out {
   flex-shrink: 0;
-  margin-left: 4px;
+  margin-left: auto;
 }
 
 button.shell-top-sign-out.mat-mdc-icon-button {

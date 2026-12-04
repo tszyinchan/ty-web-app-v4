@@ -36,6 +36,18 @@
   }
 }
 
+:host.rail .shell-logo {
+  display: flex;
+  justify-content: center;
+
+  img {
+    width: 36px;
+    height: 36px;
+    max-width: 36px;
+    object-fit: contain;
+  }
+}
+
 .shell-meta {
   min-width: 0;
 }

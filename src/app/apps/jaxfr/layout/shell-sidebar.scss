@@ -18,6 +18,10 @@
   pointer-events: none;
 }
 
+:host(.rail) {
+  width: var(--shell-rail, 64px);
+}
+
 :host(.drawer) {
   position: fixed;
   z-index: 40;
@@ -47,8 +51,10 @@
   transition: transform 0.22s ease;
 }
 
-:host(.closed:not(.drawer)) .sidebar-slide {
-  transform: translateX(-100%);
+:host(.rail) .sidebar-slide {
+  width: 100%;
+  min-width: 0;
+  transform: none;
 }
 
 :host(.drawer) .sidebar-slide {
@@ -132,6 +138,39 @@
   box-shadow: var(--app-focus-ring);
 }
 
+.nav-twist-spacer {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.nav-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+
+  img {
+    display: block;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.nav-dot {
+  display: none;
+}
+
 .nav-link {
   display: flex;
   align-items: center;
@@ -145,8 +184,8 @@
   text-decoration: none;
 }
 
-.nav-link.indent {
-  margin-left: 24px;
+.nav-link:hover {
+  background: color-mix(in srgb, var(--app-text-primary) 6%, transparent);
 }
 
 .nav-link.active,
@@ -197,7 +236,7 @@
 
 .nav-sub {
   display: block;
-  margin-left: 30px;
+  margin-left: 66px;
   padding: 5px 8px;
   border-radius: var(--app-radius);
   color: var(--app-text-secondary);
@@ -213,4 +252,50 @@ app-shell-account {
   flex-shrink: 0;
   padding: 14px 14px 12px;
   border-bottom: 1px solid var(--app-border-subtle);
+}
+
+:host(.rail) {
+  .nav-scroll {
+    padding: 8px 6px 12px;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-twist,
+  .nav-twist-spacer,
+  .nav-label,
+  .nav-badge,
+  .nav-sub-panel {
+    display: none;
+  }
+
+  .nav-row {
+    justify-content: center;
+  }
+
+  .nav-link {
+    flex: 0 0 auto;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .nav-dot {
+    display: block;
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c62828;
+  }
+
+  app-shell-account {
+    padding: 12px 8px;
+  }
 }

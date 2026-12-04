@@ -2,7 +2,6 @@ import { Component, HostListener, computed, inject, signal } from '@angular/core
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { filter, map, startWith } from 'rxjs/operators';
 
@@ -14,11 +13,36 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { AppToolbar } from '../../../core/components/app-toolbar/app-toolbar';
 import { isCgPanelPath } from '../../../core/domains/cg/cg.util';
 import { ShellAccount } from './shell-account';
-import { ShellNavService } from './shell-nav.service';
 import { ShellSidebar } from './shell-sidebar';
 
 const SHELL_DRAWER_MQ = '(max-width: 800px)';
 const SIDEBAR_OPEN_KEY = 'jaxfr.shell.sidebar-open';
+const TOGGLE_TOP_KEY = 'jaxfr.shell.toggle-top';
+const TOGGLE_HEIGHT_PX = 44;
+
+/** Center percent that keeps the 44px tab fully on screen, including the edges. */
+function clampToggleTop(top: number): number {
+  const half = (TOGGLE_HEIGHT_PX / 2 / Math.max(window.innerHeight, 1)) * 100;
+  return Math.min(100 - half, Math.max(half, top));
+}
+
+function readToggleTop(): number {
+  try {
+    const raw = Number(localStorage.getItem(TOGGLE_TOP_KEY));
+    if (!Number.isFinite(raw)) return 50;
+    return clampToggleTop(raw);
+  } catch {
+    return 50;
+  }
+}
+
+function writeToggleTop(top: number): void {
+  try {
+    localStorage.setItem(TOGGLE_TOP_KEY, String(Math.round(top * 10) / 10));
+  } catch {
+    // Private mode can reject storage; the in-memory position still applies.
+  }
+}
 
 function readDesktopSidebarOpen(): boolean {
   try {
@@ -39,7 +63,7 @@ function writeDesktopSidebarOpen(open: boolean): void {
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [AppToolbar, RouterOutlet, ShellSidebar, ShellAccount, MatButtonModule, MatIconModule],
+  imports: [AppToolbar, RouterOutlet, ShellSidebar, ShellAccount, MatIconModule],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
   host: {
@@ -61,6 +85,16 @@ export class Layout {
   readonly sidebarVisible = computed(() =>
     this.isDrawer() ? this.drawerOpen() : this.desktopOpen(),
   );
+
+  /** Desktop collapse keeps an icon rail. Phones use the overlay drawer. */
+  readonly rail = computed(() => !this.isDrawer() && !this.desktopOpen());
+  /** Vertical center of the sidebar toggle, as a percentage of the viewport. */
+  readonly toggleTop = signal(readToggleTop());
+  readonly toggleDragging = signal(false);
+  private dragOriginY = 0;
+  private dragOriginTop = 50;
+  private dragMoved = false;
+  private pointerHandled = false;
 
   readonly toolbarAppearance = computed(() =>
     this.theme.visualTheme() === 'aero' ? 'aero' : 'default',
@@ -113,7 +147,6 @@ export class Layout {
   constructor() {
     inject(PushService);
     inject(AppSettingsService);
-    inject(ShellNavService);
 
     this.breakpoint
       .observe(SHELL_DRAWER_MQ)
@@ -141,6 +174,46 @@ export class Layout {
       writeDesktopSidebarOpen(next);
       return next;
     });
+  }
+
+  onTogglePointerDown(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    const handle = event.currentTarget;
+    if (!(handle instanceof HTMLElement)) return;
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+    this.dragOriginY = event.clientY;
+    this.dragOriginTop = this.toggleTop();
+    this.dragMoved = false;
+    this.pointerHandled = true;
+    this.toggleDragging.set(true);
+  }
+
+  onTogglePointerMove(event: PointerEvent): void {
+    if (!this.toggleDragging()) return;
+    const dy = event.clientY - this.dragOriginY;
+    if (Math.abs(dy) > 4) this.dragMoved = true;
+    const next = this.dragOriginTop + (dy / window.innerHeight) * 100;
+    this.toggleTop.set(clampToggleTop(next));
+  }
+
+  onTogglePointerUp(): void {
+    if (!this.toggleDragging()) return;
+    this.toggleDragging.set(false);
+    if (this.dragMoved) {
+      writeToggleTop(this.toggleTop());
+      this.dragMoved = false;
+      return;
+    }
+    this.toggleSidebar();
+  }
+
+  onToggleClick(): void {
+    if (this.pointerHandled) {
+      this.pointerHandled = false;
+      return;
+    }
+    this.toggleSidebar();
   }
 
   closeDrawer(): void {

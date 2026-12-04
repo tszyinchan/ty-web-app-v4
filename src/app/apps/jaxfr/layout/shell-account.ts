@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 import { DisplayNamePipe } from '../../../core/pipes/display-name.pipe';
@@ -15,6 +15,7 @@ import { ShellNavService } from './shell-nav.service';
   host: {
     '[class.compact]': 'compact()',
     '[class.dense]': 'dense()',
+    '[class.rail]': 'rail()',
   },
 })
 export class ShellAccount {
@@ -26,8 +27,17 @@ export class ShellAccount {
   /** Phone welcome top bar: version + log on one line, user on the next, beside the logo. */
   dense = input(false);
   showSignOut = input(true);
+  /** Collapsed desktop rail: box icon only. Version and user move to the top bar. */
+  rail = input(false);
+  hideLogo = input(false);
 
   navigated = output<void>();
+
+  /** Version, log, user, and sign out stay on Welcome only. */
+  readonly onWelcome = computed(() => {
+    const path = this.nav.path();
+    return path === '/' || path === '/welcome';
+  });
 
   async onSignOut(): Promise<void> {
     await this.presence.flush();

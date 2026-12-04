@@ -1,11 +1,14 @@
-<a
-  class="shell-logo"
-  routerLink="/welcome"
-  title="Jaxfr"
-  (click)="navigated.emit()"
->
-  <img [src]="nav.logoSrc()" alt="Jaxfr" />
-</a>
+@if (!hideLogo()) {
+  <a
+    class="shell-logo"
+    routerLink="/welcome"
+    title="Jaxfr"
+    (click)="navigated.emit()"
+  >
+    <img [src]="rail() ? nav.iconSrc() : nav.logoSrc()" alt="Jaxfr" />
+  </a>
+}
+@if (!rail() && onWelcome()) {
 <div class="shell-meta">
   <p
     class="shell-version"
@@ -34,4 +37,5 @@
   <button class="gloss-btn shell-sign-out" type="button" (click)="onSignOut()">
     Sign out
   </button>
+}
 }

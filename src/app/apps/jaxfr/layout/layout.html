@@ -1,16 +1,23 @@
 <div
   class="layout-shell"
-  [class.sidebar-open]="sidebarVisible()"
   [class.drawer]="isDrawer()"
+  [class.rail]="rail()"
+  [class.sidebar-open]="sidebarVisible()"
 >
   @if (!isPrintRoute()) {
     <button
       type="button"
       class="shell-toggle"
+      [class.dragging]="toggleDragging()"
+      [style.top]="toggleTop() + '%'"
       [attr.aria-expanded]="sidebarVisible()"
       [attr.aria-label]="sidebarVisible() ? 'Hide sidebar' : 'Show sidebar'"
-      [title]="sidebarVisible() ? 'Hide sidebar' : 'Show sidebar'"
-      (click)="toggleSidebar()"
+      title="Drag to move. Click to show or hide the sidebar."
+      (pointerdown)="onTogglePointerDown($event)"
+      (pointermove)="onTogglePointerMove($event)"
+      (pointerup)="onTogglePointerUp()"
+      (pointercancel)="onTogglePointerUp()"
+      (click)="onToggleClick()"
     >
       <mat-icon>menu</mat-icon>
     </button>
@@ -25,18 +32,26 @@
     }
     <app-shell-sidebar
       [drawer]="isDrawer()"
-      [closed]="!sidebarVisible()"
+      [closed]="isDrawer() && !sidebarVisible()"
+      [rail]="rail()"
       (navigated)="closeDrawer()"
     />
     <div class="layout-main" [class.fullscreen]="!showShellTop()">
       @if (showShellTop()) {
       <header class="shell-top">
-        @if (isWelcomeRoute() && !sidebarVisible()) {
+        @if (isWelcomeRoute() && isDrawer() && !sidebarVisible()) {
           <app-shell-account
             [compact]="true"
-            [dense]="isDrawer()"
+            [dense]="true"
             [showSignOut]="false"
             (navigated)="closeDrawer()"
+          />
+        }
+        @if (rail() && isWelcomeRoute()) {
+          <app-shell-account
+            [compact]="true"
+            [hideLogo]="true"
+            [showSignOut]="false"
           />
         }
         <app-toolbar
@@ -44,7 +59,7 @@
           [embedded]="true"
           [showHomeButton]="showHomeButton()"
         />
-        @if (isWelcomeRoute() && !sidebarVisible() && !isDrawer()) {
+        @if (rail() && isWelcomeRoute()) {
           <button class="gloss-btn shell-top-sign-out" type="button" (click)="onSignOut()">
             Sign out
           </button>

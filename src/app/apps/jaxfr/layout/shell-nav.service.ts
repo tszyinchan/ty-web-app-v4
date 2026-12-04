@@ -116,6 +116,10 @@ export class ShellNavService {
   readonly logoSrc = computed(() =>
     this.theme.resolvedColorMode() === 'dark' ? 'logo-dark.svg' : 'logo.svg',
   );
+  /** Box mark only, for the collapsed desktop rail. */
+  readonly iconSrc = computed(() =>
+    this.theme.resolvedColorMode() === 'dark' ? 'icon-dark.svg' : 'icon.svg',
+  );
   readonly appVersion = computed(() => formatVersion(APP_CONFIG.version));
   readonly latestLogVersion = computed(() => {
     const latest = resolveLatestLogVersion(this.appLogs.logs());

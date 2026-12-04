@@ -1,5 +1,5 @@
 <div class="sidebar-slide">
-<app-shell-account (navigated)="navigated.emit()" />
+<app-shell-account [rail]="rail()" (navigated)="navigated.emit()" />
 <div class="nav-scroll">
   @if (nav.loading() && !nav.items().length) {
     <p class="nav-wait">Please wait...</p>
@@ -19,16 +19,28 @@
               >
                 <span class="nav-chevron" aria-hidden="true"></span>
               </button>
+            } @else {
+              <span class="nav-twist-spacer" aria-hidden="true"></span>
             }
             <a
               class="nav-link"
-              [class.active]="nav.isNameActive(item)"
-              [class.indent]="!item.links.length"
+              [class.active]="isCurrent(item)"
               [routerLink]="item.route"
               [attr.aria-current]="nav.isNameActive(item) ? 'page' : null"
-              [attr.aria-label]="item.badgeAria"
+              [attr.aria-label]="item.badgeAria ?? item.label"
+              [attr.title]="rail() ? item.label : null"
               (click)="navigated.emit()"
             >
+              <span class="nav-mark">
+                @if (item.image) {
+                  <img [src]="item.image" alt="" />
+                } @else {
+                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                }
+                @if (item.badge) {
+                  <span class="nav-dot" aria-hidden="true"></span>
+                }
+              </span>
               <span class="nav-label">{{ item.label }}</span>
               @if (item.badge) {
                 <span class="nav-badge">{{ item.badge }}</span>
