@@ -18,6 +18,31 @@
   gap: 8px;
 }
 
+.cg-live-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cg-live-name {
+  flex-shrink: 0;
+}
+
+.cg-live-air {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--app-text-primary);
+  font-weight: var(--app-weight-emphasis);
+
+  &.empty {
+    color: var(--app-text-muted);
+    font-weight: var(--app-weight-regular, 400);
+  }
+}
+
 // ---- Content page: Queue rows ----
 
 .cg-title-list {

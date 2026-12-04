@@ -50,47 +50,118 @@
             </div>
             <p class="cg-hint">
               開住＝Live 文字出街；Push 只更新內容，唔使 Take。<br />
+              標題右邊係而家出街嘅字。Clear 即時清走該欄。<br />
+              輸入框會建議呢個 layer 最近 Push 過嘅字，揀咗仍要 Push。<br />
               開咗 Live 會熄 Story＋locator 嘅 queue items。<br />
               Live 嘅位置喺「項目樣式 → Live」。
             </p>
             <label class="cg-field">
-              <span>Headline (Primary)</span>
+              <span class="cg-live-label">
+                <span class="cg-live-name">Headline (Primary)</span>
+                <span class="cg-live-air" [class.empty]="!title().live.a.trim()" [title]="title().live.a">
+                  {{ title().live.a.trim() || '—' }}
+                </span>
+              </span>
               <div class="cg-inline">
                 <input
                   type="text"
                   [(ngModel)]="liveA"
+                  [attr.list]="liveHistoryListId('a')"
+                  autocomplete="off"
                   aria-label="Live headline"
                   (keydown.enter)="pushLive('a', $event)"
                 />
+                <datalist [id]="liveHistoryListId('a')">
+                  @for (line of liveHistoryA(); track line) {
+                    <option [value]="line"></option>
+                  }
+                </datalist>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="cg-seg-btn"
+                  (click)="clearLive('a')"
+                >
+                  Clear
+                </button>
                 <button mat-stroked-button type="button" class="cg-seg-btn" (click)="pushLive('a')">
                   Push
                 </button>
               </div>
             </label>
             <label class="cg-field">
-              <span>Subhead (Secondary)</span>
+              <span class="cg-live-label">
+                <span class="cg-live-name">Subhead (Secondary)</span>
+                <span class="cg-live-air" [class.empty]="!title().live.b.trim()" [title]="title().live.b">
+                  {{ title().live.b.trim() || '—' }}
+                </span>
+              </span>
               <div class="cg-inline">
                 <input
                   type="text"
                   [(ngModel)]="liveB"
+                  [attr.list]="liveHistoryListId('b')"
+                  autocomplete="off"
                   aria-label="Live subhead"
                   (keydown.enter)="pushLive('b', $event)"
                 />
+                <datalist [id]="liveHistoryListId('b')">
+                  @for (line of liveHistoryB(); track line) {
+                    <option [value]="line"></option>
+                  }
+                </datalist>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="cg-seg-btn"
+                  (click)="clearLive('b')"
+                >
+                  Clear
+                </button>
                 <button mat-stroked-button type="button" class="cg-seg-btn" (click)="pushLive('b')">
                   Push
                 </button>
               </div>
             </label>
             <label class="cg-field">
-              <span>Locator (Secondary)</span>
+              <span class="cg-live-label">
+                <span class="cg-live-name">Locator (Secondary)</span>
+                <span
+                  class="cg-live-air"
+                  [class.empty]="!title().live.source.trim()"
+                  [title]="title().live.source"
+                >
+                  {{ title().live.source.trim() || '—' }}
+                </span>
+              </span>
               <div class="cg-inline">
                 <input
                   type="text"
                   [(ngModel)]="liveSource"
+                  [attr.list]="liveHistoryListId('source')"
+                  autocomplete="off"
                   aria-label="Live locator"
                   (keydown.enter)="pushLive('source', $event)"
                 />
-                <button mat-stroked-button type="button" class="cg-seg-btn" (click)="pushLive('source')">
+                <datalist [id]="liveHistoryListId('source')">
+                  @for (line of liveHistorySource(); track line) {
+                    <option [value]="line"></option>
+                  }
+                </datalist>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="cg-seg-btn"
+                  (click)="clearLive('source')"
+                >
+                  Clear
+                </button>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="cg-seg-btn"
+                  (click)="pushLive('source')"
+                >
                   Push
                 </button>
               </div>

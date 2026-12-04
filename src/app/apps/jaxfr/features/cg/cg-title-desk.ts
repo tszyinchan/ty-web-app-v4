@@ -52,9 +52,12 @@ import {
   clampTitleSlot,
   defaultTitleBackgroundLayout,
   defaultTitleVariantLayouts,
+  type CgTitleLiveHistoryField,
   emptyTitleFields,
   emptyTitleSettings,
   isTitleVariant,
+  readTitleLiveHistory,
+  rememberTitleLiveLine,
   titleAirAfterItem,
   titleAirAfterLive,
   titleFieldsOf,
@@ -209,6 +212,9 @@ export class CgTitleDesk {
   liveA = '';
   liveB = '';
   liveSource = '';
+  readonly liveHistoryA = signal<readonly string[]>([]);
+  readonly liveHistoryB = signal<readonly string[]>([]);
+  readonly liveHistorySource = signal<readonly string[]>([]);
 
   private boundId = '';
 
@@ -225,6 +231,7 @@ export class CgTitleDesk {
         this.liveA = live?.a ?? '';
         this.liveB = live?.b ?? '';
         this.liveSource = live?.source ?? '';
+        this.loadLiveHistory(layer.public_token);
       });
     });
   }
@@ -327,14 +334,39 @@ export class CgTitleDesk {
 
   // ---- Content: Live bar ----
 
-  pushLive(field: 'a' | 'b' | 'source', event?: Event): void {
+  pushLive(field: CgTitleLiveHistoryField, event?: Event): void {
     event?.preventDefault();
     const title = this.title();
     const value =
       field === 'a' ? this.liveA : field === 'b' ? this.liveB : this.liveSource;
-    const live = { ...title.live, [field]: value.trim() };
+    const trimmed = value.trim();
+    const live = { ...title.live, [field]: trimmed };
     const next = titleAirAfterLive(title, live);
     void this.cg.setTitleAir(this.layer().clientId, next.onAir, next.live);
+    if (!trimmed) return;
+    const history = rememberTitleLiveLine(this.layer().public_token, field, trimmed);
+    this.liveHistoryA.set(history.a);
+    this.liveHistoryB.set(history.b);
+    this.liveHistorySource.set(history.source);
+  }
+
+  liveHistoryListId(field: CgTitleLiveHistoryField): string {
+    return `cg-live-history-${this.layer().public_token}-${field}`;
+  }
+
+  /** Blank one Live field and take that line off air in the same step as Push. */
+  clearLive(field: CgTitleLiveHistoryField): void {
+    if (field === 'a') this.liveA = '';
+    else if (field === 'b') this.liveB = '';
+    else this.liveSource = '';
+    this.pushLive(field);
+  }
+
+  private loadLiveHistory(layerKey: string): void {
+    const history = readTitleLiveHistory(layerKey);
+    this.liveHistoryA.set(history.a);
+    this.liveHistoryB.set(history.b);
+    this.liveHistorySource.set(history.source);
   }
 
   toggleLive(): void {

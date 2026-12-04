@@ -12,6 +12,8 @@ import {
   CG_TITLE_PX_X_MIN,
   CG_TITLE_PX_Y_MAX,
   CG_TITLE_PX_Y_MIN,
+  CG_TITLE_LIVE_HISTORY_LIMIT,
+  CG_TITLE_LIVE_HISTORY_PREFIX,
   CG_TITLE_RUN_PAD_X_EM,
   CG_TITLE_VARIANTS,
   CgAnchor,
@@ -528,6 +530,75 @@ export function titlePlace(
     };
   });
   return { elements: placed };
+}
+
+export type CgTitleLiveHistoryField = 'a' | 'b' | 'source';
+
+export interface CgTitleLiveHistory {
+  a: readonly string[];
+  b: readonly string[];
+  source: readonly string[];
+}
+
+const EMPTY_TITLE_LIVE_HISTORY: CgTitleLiveHistory = { a: [], b: [], source: [] };
+
+function titleLiveHistoryLines(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const lines: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const text = item.trim();
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    lines.push(text);
+    if (lines.length >= CG_TITLE_LIVE_HISTORY_LIMIT) break;
+  }
+  return lines;
+}
+
+/** Recent Live lines for this layer. Missing or broken storage reads as empty. */
+export function readTitleLiveHistory(layerKey: string): CgTitleLiveHistory {
+  if (!layerKey || typeof localStorage === 'undefined') return EMPTY_TITLE_LIVE_HISTORY;
+  try {
+    const raw = localStorage.getItem(`${CG_TITLE_LIVE_HISTORY_PREFIX}${layerKey}`);
+    if (!raw) return EMPTY_TITLE_LIVE_HISTORY;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) return EMPTY_TITLE_LIVE_HISTORY;
+    const record = parsed as Record<string, unknown>;
+    return {
+      a: titleLiveHistoryLines(record['a']),
+      b: titleLiveHistoryLines(record['b']),
+      source: titleLiveHistoryLines(record['source']),
+    };
+  } catch {
+    return EMPTY_TITLE_LIVE_HISTORY;
+  }
+}
+
+/** Put one pushed line at the front of that field. Empty text is ignored. */
+export function rememberTitleLiveLine(
+  layerKey: string,
+  field: CgTitleLiveHistoryField,
+  text: string,
+): CgTitleLiveHistory {
+  const current = readTitleLiveHistory(layerKey);
+  const trimmed = text.trim();
+  if (!layerKey || !trimmed) return current;
+  const next: CgTitleLiveHistory = {
+    ...current,
+    [field]: [trimmed, ...current[field].filter((line) => line !== trimmed)].slice(
+      0,
+      CG_TITLE_LIVE_HISTORY_LIMIT,
+    ),
+  };
+  if (typeof localStorage === 'undefined') return next;
+  try {
+    localStorage.setItem(`${CG_TITLE_LIVE_HISTORY_PREFIX}${layerKey}`, JSON.stringify(next));
+  } catch {
+    /* private mode / quota */
+  }
+  return next;
 }
 
 /** Copy starts off air. The queue itself is kept. */

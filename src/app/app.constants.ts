@@ -3,7 +3,7 @@ export const APP_CONFIG = {
   version: {
     major: 4,
     minor: 124,
-    patch: 2,
+    patch: 3,
   },
   versionDate: '2026-12-04',
 };

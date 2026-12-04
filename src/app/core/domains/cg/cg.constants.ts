@@ -100,6 +100,12 @@ export enum CgPackageEditMode {
 /** localStorage key prefix — value is per package id. */
 export const CG_EDIT_MODE_STORAGE_PREFIX = 'cg-package-edit-mode:';
 
+/** localStorage key prefix — recent Live bar lines, per layer public token. */
+export const CG_TITLE_LIVE_HISTORY_PREFIX = 'cg-title-live-history:';
+
+/** How many recent lines each Live field keeps. */
+export const CG_TITLE_LIVE_HISTORY_LIMIT = 15;
+
 /** Default for new / unknown packages — safer (Save before air). */
 export const CG_DEFAULT_PACKAGE_EDIT_MODE = CgPackageEditMode.Studio;
 
