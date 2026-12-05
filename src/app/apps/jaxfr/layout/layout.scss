@@ -9,6 +9,7 @@
 .layout-shell {
   --shell-rail: 64px;
   --shell-wide: 272px;
+  --shell-toggle-w: 32px;
   display: flex;
   flex-direction: row;
   height: 100%;
@@ -29,14 +30,9 @@
   align-items: center;
   flex-shrink: 0;
   min-height: 56px;
-  padding: 0 8px;
+  padding: 0 8px 0 var(--shell-toggle-w);
   gap: 4px;
   @include aero.chrome-surface;
-}
-
-:host:not(.welcome-route) .layout-shell:not(.drawer) .shell-top,
-:host:not(.welcome-route) .layout-shell.drawer:not(.sidebar-open) .shell-top {
-  padding-left: 20px;
 }
 
 .shell-toggle {
@@ -48,7 +44,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  width: var(--shell-toggle-w);
   height: 44px;
   padding: 0;
   border: 1px solid var(--app-border-subtle);
@@ -102,6 +98,10 @@
 
 button.shell-top-sign-out.mat-mdc-icon-button {
   color: var(--app-danger);
+}
+
+.shell-top app-shell-account {
+  margin-left: 16px;
 }
 
 app-toolbar {
