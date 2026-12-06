@@ -96,7 +96,7 @@ export class YyemsVendorEdit implements OnInit, OnDestroy, DoCheck {
     if (this.embedded()) {
       await this.yyems.fetchDicts();
       this.item.set({
-        category_id: this.yyems.vendorCategories()[0]?.tb_tyapp_yhvc_id ?? '',
+        category_id: '',
         name: this.seedName(),
         name_short: '',
         sort_order: null,

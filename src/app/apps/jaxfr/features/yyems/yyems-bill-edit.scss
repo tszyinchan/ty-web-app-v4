@@ -391,6 +391,18 @@ button.pair-half.active {
   }
 }
 
+mat-option .vendor-option-name {
+  display: block;
+  line-height: 1.3;
+}
+
+mat-option .vendor-option-category {
+  display: block;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--app-text-muted);
+}
+
 button.mat-mdc-icon-button.ledger-new {
   --mdc-icon-button-state-layer-size: 36px;
   --mat-icon-button-state-layer-size: 36px;

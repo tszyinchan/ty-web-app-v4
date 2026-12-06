@@ -600,6 +600,14 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     );
   }
 
+  vendorCategoryName(categoryId: string): string {
+    return (
+      this.yyems
+        .vendorCategories()
+        .find((row) => row.tb_tyapp_yhvc_id === categoryId)?.display_name ?? ''
+    );
+  }
+
   walletChoices(query: string) {
     return this.filterChoices(
       this.sortedWallets(),

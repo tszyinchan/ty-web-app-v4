@@ -11,7 +11,6 @@ import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { HeaderService } from '../../../../core/services/header.service';
@@ -27,7 +26,6 @@ import { YyemsService } from './yyems.service';
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
-    MatPaginatorModule,
   ],
   templateUrl: './yyems-vendor-list.html',
 })
@@ -38,21 +36,33 @@ export class YyemsVendorList implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
 
   searchQuery = signal('');
-  pageSize = signal(25);
-  pageIndex = signal(0);
+
+  private categoryNames = computed(
+    () =>
+      new Map(
+        this.yyems
+          .vendorCategories()
+          .map((c) => [c.tb_tyapp_yhvc_id, c.display_name] as const),
+      ),
+  );
+
+  rows = computed(() => {
+    const names = this.categoryNames();
+    return this.yyems.vendors().map((v) => ({
+      vendor: v,
+      category: names.get(v.category_id) ?? '',
+    }));
+  });
 
   filtered = computed(() => {
     const q = this.searchQuery().toLowerCase().trim();
-    const list = this.yyems.vendors();
+    const list = this.rows();
     if (!q) return list;
-    return list.filter((v) =>
-      `${v.name} ${v.name_short || ''}`.toLowerCase().includes(q),
+    return list.filter((r) =>
+      `${r.vendor.name} ${r.vendor.name_short || ''} ${r.category}`
+        .toLowerCase()
+        .includes(q),
     );
-  });
-
-  paged = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filtered().slice(start, start + this.pageSize());
   });
 
   ngOnInit() {
@@ -80,15 +90,6 @@ export class YyemsVendorList implements OnInit, OnDestroy {
       ],
     });
     void this.yyems.fetchDicts();
-  }
-
-  onSearchChange() {
-    this.pageIndex.set(0);
-  }
-
-  onPageChange(event: PageEvent) {
-    this.pageIndex.set(event.pageIndex);
-    this.pageSize.set(event.pageSize);
   }
 
   ngOnDestroy() {
