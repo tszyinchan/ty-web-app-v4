@@ -219,7 +219,7 @@
             />
             <mat-autocomplete #walletAuto="matAutocomplete">
               @for (w of walletChoices(walletQuery()); track w.tb_tyapp_yhwl_id) {
-                <mat-option [value]="w.name">{{ w.name }}</mat-option>
+                <mat-option [value]="walletLabel(w)">{{ walletLabel(w) }}</mat-option>
               }
             </mat-autocomplete>
             <button

@@ -29,7 +29,7 @@ from openpyxl import load_workbook
 
 DEFAULT_XLSX = (
     r"j:\.shortcut-targets-by-id\1yqrgKWWM13JcXnN0VdIaLbLVzW7LytpH"
-    r"\6FRD\Project\2024_YYEMS Appsheet\20261005_101700_Items.xlsx"
+    r"\6FRD\Project\2024_YYEMS Appsheet\20261205_221400_Items.xlsx"
 )
 
 EMAIL_TO_PARTY = {

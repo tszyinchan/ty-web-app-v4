@@ -251,14 +251,43 @@ export function ownershipLabel(
   return '—';
 }
 
-export function sortByOrderThenName<T extends { sort_order: number | null; name: string }>(
+/** AppSheet wallet label: `[Person.Name] ` + wallet name. Joint (no owner) is 彦耀. */
+export function walletOwnerTag(
+  ownerUserId: string | null,
+  users: readonly TyappUser[],
+): string {
+  if (!ownerUserId) return '彦耀';
+  const code = (
+    users.find((row) => row.user_id === ownerUserId && !row.deleted_at)?.appsheet_525_user_id ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  if (code === 'cty') return '彦';
+  if (code === 'frd') return '耀';
+  return '彦耀';
+}
+
+export function walletDisplayName(name: string, tag: string): string {
+  return `[${tag}] ${name}`;
+}
+
+/**
+ * AppSheet `ORDERBY(rows, [Order], TRUE)`: higher Order first, blanks last,
+ * same Order keeps sheet row order (`seq_no`).
+ */
+export function sortByAppsheetOrder<T extends { sort_order: number | null }>(
   rows: readonly T[],
+  seqNo: (row: T) => number,
 ): T[] {
   return [...rows].sort((a, b) => {
-    const aOrder = a.sort_order ?? Number.MAX_SAFE_INTEGER;
-    const bOrder = b.sort_order ?? Number.MAX_SAFE_INTEGER;
-    if (aOrder !== bOrder) return aOrder - bOrder;
-    return a.name.localeCompare(b.name);
+    const aOrder = a.sort_order;
+    const bOrder = b.sort_order;
+    const aBlank = aOrder == null;
+    const bBlank = bOrder == null;
+    if (aBlank !== bBlank) return aBlank ? 1 : -1;
+    if (!aBlank && !bBlank && aOrder !== bOrder) return bOrder - aOrder;
+    return seqNo(a) - seqNo(b);
   });
 }
 

@@ -59,7 +59,9 @@ import { YyemsWalletEdit } from './yyems-wallet-edit';
 import {
   billFxHint,
   itemLabel,
-  sortByOrderThenName,
+  sortByAppsheetOrder,
+  walletDisplayName,
+  walletOwnerTag,
 } from './yyems.util';
 
 interface QuickBuyForm {
@@ -319,8 +321,12 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     ];
   });
 
-  sortedVendors = computed(() => sortByOrderThenName(this.yyems.vendors()));
-  sortedWallets = computed(() => sortByOrderThenName(this.yyems.wallets()));
+  sortedVendors = computed(() =>
+    sortByAppsheetOrder(this.yyems.vendors(), (row) => row.tb_tyapp_yhvd_seq_no),
+  );
+  sortedWallets = computed(() =>
+    sortByAppsheetOrder(this.yyems.wallets(), (row) => row.tb_tyapp_yhwl_seq_no),
+  );
 
   syncStatus = computed<'loading' | 'up-to-date' | 'unsaved' | 'none'>(() => {
     if (this.yyems.busy()) return 'loading';
@@ -597,8 +603,19 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     return this.filterChoices(
       this.sortedWallets(),
       query,
-      (row) => row.name,
-      (row) => row.name,
+      (row) => this.walletLabel(row),
+      (row) => `${this.walletLabel(row)} ${row.name}`,
+    );
+  }
+
+  walletLabel(wallet: { name: string; financial_account_id: string }): string {
+    const account = this.yyems
+      .financialAccounts()
+      .find((row) => row.tb_tyapp_yhfa_id === wallet.financial_account_id);
+    if (!account) return wallet.name;
+    return walletDisplayName(
+      wallet.name,
+      walletOwnerTag(account.owner_user_id, this.users.users()),
     );
   }
 
@@ -613,7 +630,7 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
   onWalletQuery(bill: BillForm, text: string) {
     this.walletQuery.set(text);
     const hit = this.sortedWallets().find(
-      (row) => row.name.toLowerCase() === text.trim().toLowerCase(),
+      (row) => this.walletLabel(row).toLowerCase() === text.trim().toLowerCase(),
     );
     bill.wallet_id = hit?.tb_tyapp_yhwl_id ?? '';
   }
@@ -630,7 +647,8 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
   openQuickWallet() {
     const typed = this.walletQuery().trim();
     const exists = this.sortedWallets().some(
-      (row) => row.name.toLowerCase() === typed.toLowerCase(),
+      (row) => this.walletLabel(row).toLowerCase() === typed.toLowerCase()
+        || row.name.toLowerCase() === typed.toLowerCase(),
     );
     this.quickWalletName.set(exists ? '' : typed);
     this.seatGuest('wallet');
@@ -685,7 +703,7 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     const bill = this.item();
     if (!bill) return;
     bill.wallet_id = saved.tb_tyapp_yhwl_id;
-    this.walletQuery.set(saved.name);
+    this.walletQuery.set(this.walletLabel(saved));
     this.closeQuick();
   }
 
@@ -714,7 +732,7 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     const vendor = this.yyems.vendors().find((row) => row.tb_tyapp_yhvd_id === form.vendor_id);
     const wallet = this.yyems.wallets().find((row) => row.tb_tyapp_yhwl_id === form.wallet_id);
     this.vendorQuery.set(vendor?.name ?? '');
-    this.walletQuery.set(wallet?.name ?? '');
+    this.walletQuery.set(wallet ? this.walletLabel(wallet) : '');
   }
 
   private filterChoices<T>(

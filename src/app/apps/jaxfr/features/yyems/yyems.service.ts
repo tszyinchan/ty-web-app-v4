@@ -109,8 +109,8 @@ export class YyemsService {
           .from('tyapp_yyhome_vendor')
           .select('*')
           .is('deleted_at', null)
-          .order('sort_order', { ascending: true, nullsFirst: false })
-          .order('name'),
+          .order('sort_order', { ascending: false, nullsFirst: false })
+          .order('tb_tyapp_yhvd_seq_no'),
         this.supabase
           .from('tyapp_yyhome_financial_account')
           .select('*')
@@ -120,8 +120,8 @@ export class YyemsService {
           .from('tyapp_yyhome_wallet')
           .select('*')
           .is('deleted_at', null)
-          .order('sort_order', { ascending: true, nullsFirst: false })
-          .order('name'),
+          .order('sort_order', { ascending: false, nullsFirst: false })
+          .order('tb_tyapp_yhwl_seq_no'),
         this.supabase.from('tyapp_yyhome_currency').select('*'),
         this.supabase
           .from('tyapp_yyhome_fx_rate')
