@@ -52,6 +52,7 @@ import {
   YyemsLocationTz,
   YyemsOwnership,
   YyemsPrice,
+  YyemsWallet,
 } from './yyems.model';
 import { YyemsService } from './yyems.service';
 import { YyemsVendorEdit } from './yyems-vendor-edit';
@@ -699,7 +700,7 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     this.closeQuick();
   }
 
-  onWalletCreated(saved: { tb_tyapp_yhwl_id: string; name: string }) {
+  onWalletCreated(saved: YyemsWallet) {
     const bill = this.item();
     if (!bill) return;
     bill.wallet_id = saved.tb_tyapp_yhwl_id;
