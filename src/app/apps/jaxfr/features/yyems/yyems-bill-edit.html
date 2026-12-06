@@ -299,11 +299,9 @@
         </details>
       </section>
 
-      <section class="form-group">
-        <h3 class="group-header">Items on this Bill</h3>
-        @if (!currentId) {
-          <p class="home-empty">Save the bill first, then add items.</p>
-        } @else {
+      @if (showBillItems) {
+        <section class="form-group">
+          <h3 class="group-header">Items on this Bill</h3>
           <div class="quick-add-row" (keyup.enter)="addQuickBuy()">
             <div class="qa-field main-field">
               <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -376,8 +374,8 @@
               <p class="home-empty">No items yet.</p>
             }
           </div>
-        }
-      </section>
+        </section>
+      }
     </div>
   }
 </div>

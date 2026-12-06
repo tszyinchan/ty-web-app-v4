@@ -149,6 +149,8 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
   readonly itemLabel = itemLabel;
 
   currentId: string | null = null;
+  /** True only when this page was opened as an existing bill. Create stays the bill base. */
+  showBillItems = false;
   item = signal<BillForm | null>(null);
   buys = signal<YyemsBuyEmbed[]>([]);
   quickBuy = signal<QuickBuyForm>(this.newQuickBuy());
@@ -359,6 +361,7 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     this.narrow.set(this.narrowQuery.matches);
     this.narrowQuery.addEventListener('change', this.onNarrow);
     this.currentId = this.route.snapshot.paramMap.get('id');
+    this.showBillItems = !!this.currentId;
     await Promise.all([
       this.yyems.fetchDicts(),
       this.users.fetchAllUsers(),
@@ -481,6 +484,7 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
       group_id: this.groupId() || null,
       status: RecordStatus.Active,
     };
+    const isNew = !this.currentId;
     const saved = await this.yyems.saveBill(payload);
     if (!saved) return;
     this.currentId = saved.tb_tyapp_yhbl_id;
@@ -489,6 +493,10 @@ export class YyemsBillEdit implements OnInit, OnDestroy, DoCheck {
     );
     this.originalDataStr.set(JSON.stringify(this.item()));
     this.isDirty.set(false);
+    if (isNew) {
+      void this.router.navigateByUrl('/yyems/bills/list');
+      return;
+    }
     void this.router.navigate(['/yyems/bills/edit', saved.tb_tyapp_yhbl_id], {
       replaceUrl: true,
     });

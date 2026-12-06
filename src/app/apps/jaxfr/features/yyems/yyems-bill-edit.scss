@@ -321,7 +321,7 @@ button.pair-half.active {
   color: var(--app-text-primary);
   background: transparent;
   border: 0;
-  text-align: right;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -426,7 +426,7 @@ button.mat-mdc-icon-button.ledger-new {
   color: var(--app-text-primary);
   background: transparent;
   border: 0;
-  text-align: right;
+  text-align: left;
   padding: 6px 0;
 }
 
@@ -504,6 +504,7 @@ select.ledger-control {
 
 .ledger-number {
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .ledger-fx {
