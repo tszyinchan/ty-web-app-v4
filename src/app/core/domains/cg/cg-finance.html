@@ -1,0 +1,79 @@
+@if (hasBackground()) {
+  <app-cg-logo
+    [imageUrl]="backgroundUrl()"
+    [layout]="backgroundLayout()"
+    [outline]="outline()"
+  />
+}
+@if (crawl()) {
+  <div #window class="fin-window" [ngStyle]="windowCss()" aria-hidden="true">
+    @for (item of board; track item.id) {
+      <span #measure class="fin-item fin-measure" [attr.data-id]="item.id">
+        <ng-container *ngTemplateOutlet="chipTpl; context: { $implicit: chip(item.id) }" />
+      </span>
+    }
+    @for (entry of entries(); track entry.key) {
+      <span
+        #item
+        class="fin-item"
+        [attr.data-key]="entry.key"
+        [ngStyle]="{ transform: itemTransform(entry) }"
+      >
+        <ng-container *ngTemplateOutlet="chipTpl; context: { $implicit: chip(entry.id) }" />
+      </span>
+    }
+  </div>
+} @else {
+  <div class="fin-cycle" [ngStyle]="cycleCss()" aria-hidden="true">
+    @if (outgoing(); as out) {
+      <div class="fin-card outgoing" [class.fade]="fading()">
+        <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: chip(out.id) }" />
+      </div>
+    }
+    @if (shown(); as current) {
+      <div class="fin-card incoming" [class.fade-in]="fading()">
+        <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: chip(current.id) }" />
+      </div>
+    }
+  </div>
+}
+
+<ng-template #chipTpl let-chip>
+  <span class="fin-chip">
+    @if (chip.code) {
+      <span class="fin-text fin-code">
+        <span class="fin-paint fin-stroke" aria-hidden="true">{{ chip.code }}</span>
+        <span class="fin-paint fin-fill" [class.is-gradient]="gradientOn()">{{ chip.code }}</span>
+      </span>
+    }
+    <span class="fin-text">
+      <span class="fin-paint fin-stroke" aria-hidden="true">{{ chip.label }}</span>
+      <span class="fin-paint fin-fill" [class.is-gradient]="gradientOn()">{{ chip.label }}</span>
+    </span>
+    <span class="fin-text">
+      <span class="fin-paint fin-stroke" aria-hidden="true">{{ chip.price }}</span>
+      <span class="fin-paint fin-fill" [class.is-gradient]="gradientOn()">{{ chip.price }}</span>
+    </span>
+    <span class="fin-text fin-move" [style.color]="riseColor(chip.dir)">
+      <span class="fin-paint fin-stroke" aria-hidden="true">{{ chip.move }}</span>
+      <span class="fin-paint fin-fill">{{ chip.move }}</span>
+    </span>
+  </span>
+</ng-template>
+
+<ng-template #cardTpl let-chip>
+  <span class="fin-chip fin-card-row">
+    <span class="fin-text">
+      <span class="fin-paint fin-stroke" aria-hidden="true">{{ chip.label }}</span>
+      <span class="fin-paint fin-fill" [class.is-gradient]="gradientOn()">{{ chip.label }}</span>
+    </span>
+    <span class="fin-text">
+      <span class="fin-paint fin-stroke" aria-hidden="true">{{ chip.price }}</span>
+      <span class="fin-paint fin-fill" [class.is-gradient]="gradientOn()">{{ chip.price }}</span>
+    </span>
+    <span class="fin-text fin-move" [style.color]="riseColor(chip.dir)">
+      <span class="fin-paint fin-stroke" aria-hidden="true">{{ chip.move }}</span>
+      <span class="fin-paint fin-fill">{{ chip.move }}</span>
+    </span>
+  </span>
+</ng-template>

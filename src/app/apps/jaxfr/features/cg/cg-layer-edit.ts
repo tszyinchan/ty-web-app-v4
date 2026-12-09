@@ -22,6 +22,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleChange, MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
+import { CG_FINANCE_BOARD, CG_FINANCE_CYCLE } from '../../../../core/domains/cg/cg-finance.catalog';
 import { CgWeatherPlace, CgWeatherService } from '../../../../core/domains/cg/cg-weather.service';
 import { CgMixPreview } from '../../../../core/domains/cg/cg-mix-preview';
 import { CgWheelSelect, CgWheelStep } from '../../../../core/domains/cg/cg-wheel.directive';
@@ -43,6 +44,9 @@ import {
   CG_CLOCK_LOCALE_OPTIONS,
   CG_CLOCK_TIMEZONE_OPTIONS,
   CG_WEATHER_UNIT_OPTIONS,
+  DEFAULT_FINANCE_BACKGROUND_LAYOUT,
+  DEFAULT_FINANCE_CRAWL_LAYOUT,
+  DEFAULT_FINANCE_CYCLE_LAYOUT,
   DEFAULT_BUG_BACKGROUND_LAYOUT,
   CG_CUT_DURATION_MS,
   CG_DEFAULT_DURATION_MS,
@@ -77,6 +81,7 @@ import {
   CgSubtitleAlign,
   CgSubtitleStyle,
   CgTickerSettings,
+  CgFinanceSettings,
   CgWeatherSettings,
 } from '../../../../core/domains/cg/cg.model';
 import { CgService } from '../../../../core/domains/cg/cg.service';
@@ -90,9 +95,11 @@ import {
   clockFormatIsKnown,
   defaultBreakingStyle,
   defaultBugStyle,
+  defaultFinanceStyle,
   defaultTickerStyle,
   emptyBreakingSettings,
   emptyClockSettings,
+  emptyFinanceSettings,
   emptyTickerSettings,
   emptyWeatherSettings,
   wallClockToUtcMs,
@@ -191,6 +198,10 @@ export class CgLayerEdit implements OnInit {
   readonly Weather = CgElementType.Weather;
   readonly Breaking = CgElementType.Breaking;
   readonly Ticker = CgElementType.Ticker;
+  readonly Finance = CgElementType.Finance;
+  readonly financeBoard = CG_FINANCE_BOARD;
+  readonly financeIndices = CG_FINANCE_CYCLE.filter((item) => item.kind === 'index');
+  readonly financeRates = CG_FINANCE_CYCLE.filter((item) => item.kind === 'fx');
   readonly Subtitle = CgElementType.Subtitle;
   readonly Title = CgElementType.Title;
   readonly breakingMaxChars = CG_BREAKING_MAX_CHARS;
@@ -956,6 +967,77 @@ export class CgLayerEdit implements OnInit {
     this.touchPreview();
   }
 
+  financeOf(layer: CgLayerDraft): CgFinanceSettings {
+    layer.payload.finance ??= emptyFinanceSettings();
+    return layer.payload.finance;
+  }
+
+  financeCycleOn(layer: CgLayerDraft, id: string): boolean {
+    return this.financeOf(layer).cycleIds.includes(id);
+  }
+
+  onFinanceMode(layer: CgLayerDraft, event: MatButtonToggleChange): void {
+    const value = event.value;
+    if (value !== 'crawl' && value !== 'cycle') return;
+    const finance = this.financeOf(layer);
+    if (finance.mode === value) return;
+    finance.mode = value;
+    layer.layout =
+      value === 'cycle'
+        ? { ...DEFAULT_FINANCE_CYCLE_LAYOUT }
+        : { ...DEFAULT_FINANCE_CRAWL_LAYOUT };
+    this.touchPreview();
+  }
+
+  onFinanceSeconds(layer: CgLayerDraft, value: number): void {
+    this.financeOf(layer).secondsPerItem = clampBreakingSeconds(value);
+    this.touchPreview();
+  }
+
+  onFinanceSpeed(layer: CgLayerDraft, value: number): void {
+    this.financeOf(layer).speed = clampTickerSpeed(value);
+    this.touchPreview();
+  }
+
+  onFinanceGap(layer: CgLayerDraft, value: number): void {
+    this.financeOf(layer).gap = clampTickerGap(value);
+    this.touchPreview();
+  }
+
+  onFinanceFadeWidth(layer: CgLayerDraft, value: number): void {
+    this.financeOf(layer).fadeWidth = clampTickerFadeWidth(value);
+    this.touchPreview();
+  }
+
+  toggleFinanceFade(layer: CgLayerDraft, side: 'left' | 'right'): void {
+    const finance = this.financeOf(layer);
+    if (side === 'left') finance.fadeLeft = !finance.fadeLeft;
+    else finance.fadeRight = !finance.fadeRight;
+    this.touchPreview();
+  }
+
+  toggleFinanceCycle(layer: CgLayerDraft, id: string): void {
+    const finance = this.financeOf(layer);
+    const picked = new Set(finance.cycleIds);
+    if (picked.has(id)) picked.delete(id);
+    else picked.add(id);
+    finance.cycleIds = CG_FINANCE_CYCLE.filter((item) => picked.has(item.id)).map(
+      (item) => item.id,
+    );
+    this.touchPreview();
+  }
+
+  onFinanceRise(layer: CgLayerDraft, event: MatButtonToggleChange): void {
+    if (event.value !== 'red' && event.value !== 'green') return;
+    this.financeOf(layer).rise = event.value;
+    this.touchPreview();
+  }
+
+  financeStyle(layer: CgLayerDraft): CgSubtitleStyle {
+    layer.payload.style ??= defaultFinanceStyle();
+    return layer.payload.style;
+  }
+
   newsStyle(layer: CgLayerDraft): CgSubtitleStyle {
     if (!layer.payload.style) {
       layer.payload.style =
@@ -1025,6 +1107,9 @@ export class CgLayerEdit implements OnInit {
     }
     if (layer.element_type === this.Ticker) {
       return { ...DEFAULT_TICKER_BACKGROUND_LAYOUT };
+    }
+    if (layer.element_type === this.Finance) {
+      return { ...DEFAULT_FINANCE_BACKGROUND_LAYOUT };
     }
     return { ...DEFAULT_BUG_BACKGROUND_LAYOUT };
   }

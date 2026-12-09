@@ -2,10 +2,10 @@ export const APP_CONFIG = {
   appName: 'Jaxfr',
   version: {
     major: 4,
-    minor: 124,
-    patch: 8,
+    minor: 125,
+    patch: 0,
   },
-  versionDate: '2026-12-05',
+  versionDate: '2026-12-09',
 };
 
 export const WORK_SCHEDULE_NEW_RECORD_SHORTCUT = {

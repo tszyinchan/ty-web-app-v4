@@ -61,6 +61,14 @@ export class CgMixPreview {
         : {}),
       ...(layer.payload.breaking ? { breaking: { ...layer.payload.breaking } } : {}),
       ...(layer.payload.ticker ? { ticker: { ...layer.payload.ticker } } : {}),
+      ...(layer.payload.finance
+        ? {
+            finance: {
+              ...layer.payload.finance,
+              cycleIds: [...layer.payload.finance.cycleIds],
+            },
+          }
+        : {}),
       style: subtitleStyleOf(layer.payload),
       transition: {
         duration_ms: innerDurationMs(layer.payload),

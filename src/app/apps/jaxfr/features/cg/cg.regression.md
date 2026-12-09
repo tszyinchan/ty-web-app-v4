@@ -228,9 +228,9 @@
 
 | # | 操作 | 預期 |
 |---|---|---|
-| P1 | 1920 寬打開含 Logo、Subtitle、Clock、Weather、Breaking、Ticker、Title 的 package | 由上至下：monitor bar（Studio 兩個 monitor + Take；Direct 一個 Program）→ Layers strip（每層一張卡，monitor 同頂列同闊，底列六點／On-Off／名，虛線加層卡同高，下拉後是較大的 **+**）→ Layer panel。**冇左欄**。Package 設定喺 monitor 右邊，冇「Package 設定」標題 |
+| P1 | 1920 寬打開含 Logo、Subtitle、Clock、Weather、Breaking、Ticker、Finance、Title 的 package | 由上至下：monitor bar（Studio 兩個 monitor + Take；Direct 一個 Program）→ Layers strip（每層一張卡，monitor 同頂列同闊，底列六點／On-Off／名，虛線加層卡同高，下拉後是較大的 **+**）→ Layer panel。**冇左欄**。Package 設定喺 monitor 右邊，冇「Package 設定」標題 |
 | P2 | Layers strip 拖卡底左六點改次序；撥同一列 On/Off；點卡再開 **設定** tab | 次序同 On/Off 係結構改動（Studio 要 Take）；設定係 desk tab，卡上冇 `…` |
-| P3 | 每層大 tab：Logo／Subtitle／Clock／Weather／Breaking／Ticker 都係 內容\|樣式\|設定；Title 係 內容\|文字樣式\|項目樣式\|設定 | Active tab 白色同 panel 連埋一體冇底邊，inactive 灰色矮啲。換層後回到 內容 tab |
+| P3 | 每層大 tab：Logo／Subtitle／Clock／Weather／Breaking／Ticker／Finance 都係 內容\|樣式\|設定；Title 係 內容\|文字樣式\|項目樣式\|設定 | Active tab 白色同 panel 連埋一體冇底邊，inactive 灰色矮啲。換層後回到 內容 tab |
 | P4 | 內容頁（每層）| 次序：monitor（16:9）→ 直播控制 → Queue／Cue list → 新增內容最底。冇「On air — 呢層出緊街」提示列。1920 唔使 scroll |
 | P5 | 樣式頁（每層）| 次序：① Place（3×3 Anchor + X／Y／Width／Height，全部 px）→ ② Style（共用 editor，字體 px；Logo 註明冇文字樣式）→ ③ Layer 進出（Subtitle／Breaking：Fade／Cut + ms，註明唔係 Package Appear；其餘層係說明）。1920 唔使 scroll |
 | P6 | 設定頁 | 改名、Layer Look、Copy to package、Layer OBS、Danger zone 的 Delete layer（confirm）。Package 層頂部**只有** Copy OBS + Delete package，唔重複 |
@@ -240,6 +240,18 @@
 | P10 | 視窗縮到約 960 寬 | Package 設定收進 `tune` 圖示（彈出卡冇「Package 設定」字）；Layers strip 仍在；大／細 tab 摺兩行；Layer monitor 縮到 480×270；內容頁有「收起 monitor／展開 monitor」掣；所有功能仍在 |
 | P12 | 開任一 Layer desk，把視窗高度縮到放唔晒內容頁（再試窄窗，樣式頁欄位超出寬度） | **整頁不捲**。Monitor bar 同 Layers strip 一直留在原位。Layer panel 食晒剩低高度；放唔晒先喺 tab 內容區橫向同／或直向捲。大 tab 留在 panel 頂，唔跟住內容捲走 |
 | P11 | 改 Subtitle／Breaking／Ticker Style，與 Clock／Weather／Title 文字樣式同位置的 editor，Subtitle 的 News／Show 預設值 | 欄位顯示實際出街的有效值（News 5.6vh = 60.5px 之類，由儲存值換算），唔係空白；改任一欄 News／Show 轉 Custom |
+
+### Finance
+
+| # | 操作 | 預期 |
+|---|---|---|
+| F1 | Catalog 加 Finance | Desk 內容頁左是 Crawl / One by one，右是港股藍籌名單（不能改代號）。畫面頂部一條深色橫條，由右向左捲，每格有代號、中文名、現價、升跌。預設貼頂滿寬 |
+| F2 | 切到 One by one | Place 重置到右下。右欄可勾選指數和匯率。畫面上一次一個紅底卡片，淡去下一個。秒數和 Fade / Cut 只影響這張卡 |
+| F3 | Rise 改成 Green up，再改回 Red up | 正數升跌的顏色跟著換。Crawl 和 One by one 同一套 |
+| F4 | 斷網或報價暫時失敗 | 最後一筆數字留在畫面上，不空白。恢復後約一分鐘內更新。匯率是當天中間價，不是每秒 |
+| F5 | 同一個 Finance Crawl 開 OBS 和瀏覽器 `/o/` | 兩邊捲到同一格（只差縮放）。改 Speed 後新進來的一格位置一致 |
+| F6 | 加一層 Ticker 在底部，Finance Crawl 留在頂部 | 兩條各捲各的。Ticker 的新聞佇列和直排不受 Finance 影響 |
+| F7 | 樣式頁為 Finance 選底圖（本機或 URL），改底圖 Anchor，再 Clear | 底圖獨立於文字窗。有圖時深色條和紅底變透明，字留在上面。Clear 後回到深色條或紅底 |
 
 ### CLEANUP
 

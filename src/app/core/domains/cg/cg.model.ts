@@ -106,6 +106,28 @@ export interface CgWeatherSettings {
   gapIcon: number;
 }
 
+/** Which colour means a rise. Hong Kong news uses red. */
+export type CgFinanceRise = 'red' | 'green';
+
+export type CgFinanceMode = 'crawl' | 'cycle';
+
+/**
+ * Finance look. Symbols stay in the catalog. Crawl speed / gap / fade use the
+ * same units as Ticker; one-by-one seconds use the same range as Breaking.
+ */
+export interface CgFinanceSettings {
+  mode: CgFinanceMode;
+  /** Enabled cycle ids, in catalog order. Crawl ignores this. */
+  cycleIds: string[];
+  secondsPerItem: number;
+  speed: number;
+  gap: number;
+  fadeLeft: boolean;
+  fadeRight: boolean;
+  fadeWidth: number;
+  rise: CgFinanceRise;
+}
+
 /** One news line. `id` stays put for "Apply now"; "Next pass" mints a new id. */
 export interface CgNewsItem {
   id: string;
@@ -223,6 +245,8 @@ export type CgLayerPayload = CgLogoPayload &
     background?: CgBackground;
     clock?: CgClockSettings;
     weather?: CgWeatherSettings;
+    /** Stock crawl or index / rate card. Quotes are not stored here. */
+    finance?: CgFinanceSettings;
     /** Breaking and Ticker queue. Stable ids drive on-air retention. */
     items?: CgNewsItem[];
     breaking?: CgBreakingSettings;

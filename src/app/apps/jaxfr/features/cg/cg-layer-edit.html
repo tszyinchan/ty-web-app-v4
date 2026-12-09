@@ -89,7 +89,7 @@
     </div>
   </ng-template>
 
-  <!-- ① Place: a Background image block (Clock / Weather / Breaking / Ticker). -->
+  <!-- ① Place: a Background image block (Clock / Weather / Breaking / Ticker / Finance). -->
   <ng-template #backgroundTpl>
     <div class="cg-place-block">
       <h4 class="cg-word-title">Background — 底圖</h4>
@@ -620,6 +620,128 @@
                     <p class="cg-hint">Speed is percent of the Stage width per second. The fade sits on the text window only.</p>
                   }
                 </section>
+              } @else if (layer.element_type === Finance) {
+                <section class="cg-sec cg-live">
+                  <h3 class="cg-block-title">直播控制 — Finance</h3>
+                  <mat-button-toggle-group
+                    class="cg-seg-toggle cg-pill"
+                    [value]="financeOf(layer).mode"
+                    (change)="onFinanceMode(layer, $event)"
+                    hideSingleSelectionIndicator
+                    aria-label="Finance display"
+                  >
+                    <mat-button-toggle value="crawl">Crawl</mat-button-toggle>
+                    <mat-button-toggle value="cycle">One by one</mat-button-toggle>
+                  </mat-button-toggle-group>
+                  @if (financeOf(layer).mode === 'crawl') {
+                    <div class="cg-fields">
+                      <label class="cg-field">
+                        <span>Speed</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="0.5"
+                          [min]="tickerSpeedMin"
+                          [max]="tickerSpeedMax"
+                          [appCgWheelFine]="0.1"
+                          [appCgWheelCoarse]="5"
+                          [ngModel]="financeOf(layer).speed"
+                          (ngModelChange)="onFinanceSpeed(layer, $event)"
+                          (appCgWheelChange)="onFinanceSpeed(layer, $event)"
+                        />
+                      </label>
+                      <label class="cg-field">
+                        <span>Gap (em)</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="0.5"
+                          [min]="tickerGapMin"
+                          [max]="tickerGapMax"
+                          [appCgWheelFine]="0.1"
+                          [appCgWheelCoarse]="2"
+                          [ngModel]="financeOf(layer).gap"
+                          (ngModelChange)="onFinanceGap(layer, $event)"
+                          (appCgWheelChange)="onFinanceGap(layer, $event)"
+                        />
+                      </label>
+                      <label class="cg-field">
+                        <span>Fade width (%)</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="1"
+                          [min]="tickerFadeMin"
+                          [max]="tickerFadeMax"
+                          [ngModel]="financeOf(layer).fadeWidth"
+                          (ngModelChange)="onFinanceFadeWidth(layer, $event)"
+                          (appCgWheelChange)="onFinanceFadeWidth(layer, $event)"
+                        />
+                      </label>
+                    </div>
+                    <div class="cg-inline">
+                      <span class="cg-outline-row">
+                        <button
+                          type="button"
+                          class="cg-switch"
+                          [class.on]="financeOf(layer).fadeLeft"
+                          role="switch"
+                          [attr.aria-checked]="financeOf(layer).fadeLeft"
+                          (click)="toggleFinanceFade(layer, 'left')"
+                        >
+                          <span class="cg-switch-thumb"></span>
+                        </button>
+                        <span class="cg-outline-label">Fade left</span>
+                      </span>
+                      <span class="cg-outline-row">
+                        <button
+                          type="button"
+                          class="cg-switch"
+                          [class.on]="financeOf(layer).fadeRight"
+                          role="switch"
+                          [attr.aria-checked]="financeOf(layer).fadeRight"
+                          (click)="toggleFinanceFade(layer, 'right')"
+                        >
+                          <span class="cg-switch-thumb"></span>
+                        </button>
+                        <span class="cg-outline-label">Fade right</span>
+                      </span>
+                    </div>
+                    <p class="cg-hint">Speed, gap, and fade use the same crawl as Ticker. This layer scrolls the Hong Kong board. Switching mode resets Place.</p>
+                  } @else {
+                    <div class="cg-fields">
+                      <label class="cg-field">
+                        <span>Seconds each</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="1"
+                          [min]="breakingSecondsMin"
+                          [max]="breakingSecondsMax"
+                          [appCgWheelFine]="1"
+                          [appCgWheelCoarse]="5"
+                          [ngModel]="financeOf(layer).secondsPerItem"
+                          (ngModelChange)="onFinanceSeconds(layer, $event)"
+                          (appCgWheelChange)="onFinanceSeconds(layer, $event)"
+                        />
+                      </label>
+                    </div>
+                    <p class="cg-hint">One index or rate stays up, then fades to the next. The clock is the same slot as Breaking. Switching mode resets Place.</p>
+                  }
+                  <div class="cg-field">
+                    <span>Rise</span>
+                    <mat-button-toggle-group
+                      class="cg-seg-toggle cg-pill"
+                      [value]="financeOf(layer).rise"
+                      (change)="onFinanceRise(layer, $event)"
+                      hideSingleSelectionIndicator
+                      aria-label="Rise colour"
+                    >
+                      <mat-button-toggle value="red">Red up</mat-button-toggle>
+                      <mat-button-toggle value="green">Green up</mat-button-toggle>
+                    </mat-button-toggle-group>
+                  </div>
+                </section>
               }
             </div>
 
@@ -847,6 +969,58 @@
                     [onAir]="isLiveOnAir()"
                     (itemsChange)="onNewsItems(layer, $event)"
                   />
+                }
+                @case (Finance) {
+                  <section class="cg-sec">
+                    @if (financeOf(layer).mode === 'crawl') {
+                      <h3 class="cg-block-title">Board — 港股藍籌</h3>
+                      <p class="cg-hint">Names are built in. Prices refresh about once a minute. Hong Kong quotes are delayed.</p>
+                      <p class="cg-hint">
+                        @for (item of financeBoard; track item.id) {
+                          {{ item.code }} {{ item.label }}@if (!$last) { · }
+                        }
+                      </p>
+                    } @else {
+                      <h3 class="cg-block-title">Show — 指數同匯率</h3>
+                      <p class="cg-hint">Turn on the ones to fade through. Rates are the day's mid price, in HKD. 百日圓 is per 100 yen.</p>
+                      <h4 class="cg-word-title">Index</h4>
+                      <div class="cg-inline">
+                        @for (item of financeIndices; track item.id) {
+                          <span class="cg-outline-row">
+                            <button
+                              type="button"
+                              class="cg-switch"
+                              [class.on]="financeCycleOn(layer, item.id)"
+                              role="switch"
+                              [attr.aria-checked]="financeCycleOn(layer, item.id)"
+                              (click)="toggleFinanceCycle(layer, item.id)"
+                            >
+                              <span class="cg-switch-thumb"></span>
+                            </button>
+                            <span class="cg-outline-label">{{ item.label }}</span>
+                          </span>
+                        }
+                      </div>
+                      <h4 class="cg-word-title">Currency</h4>
+                      <div class="cg-inline">
+                        @for (item of financeRates; track item.id) {
+                          <span class="cg-outline-row">
+                            <button
+                              type="button"
+                              class="cg-switch"
+                              [class.on]="financeCycleOn(layer, item.id)"
+                              role="switch"
+                              [attr.aria-checked]="financeCycleOn(layer, item.id)"
+                              (click)="toggleFinanceCycle(layer, item.id)"
+                            >
+                              <span class="cg-switch-thumb"></span>
+                            </button>
+                            <span class="cg-outline-label">{{ item.label }}</span>
+                          </span>
+                        }
+                      </div>
+                    }
+                  </section>
                 }
               }
             </div>
@@ -1082,6 +1256,91 @@
                     <ng-container *ngTemplateOutlet="backgroundTpl" />
                   </div>
                 }
+                @case (Finance) {
+                  <div class="cg-place-blocks">
+                  <div class="cg-place-block">
+                  @if (financeOf(layer).mode === 'crawl') {
+                    <h4 class="cg-word-title">Text window — 文字窗（從左上角起）</h4>
+                    <div class="cg-fields cg-place-fields">
+                      <label class="cg-field">
+                        <span>X (px)</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="1"
+                          [min]="tickerBoxXMin"
+                          [max]="tickerBoxXMax"
+                          [appCgWheelFine]="1"
+                          [appCgWheelCoarse]="10"
+                          [ngModel]="tickerPx(layer).x"
+                          (ngModelChange)="onTickerBox(layer, 'x', $event)"
+                          (appCgWheelChange)="onTickerBox(layer, 'x', $event)"
+                        />
+                      </label>
+                      <label class="cg-field">
+                        <span>Y (px)</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="1"
+                          [min]="tickerBoxYMin"
+                          [max]="tickerBoxYMax"
+                          [appCgWheelFine]="1"
+                          [appCgWheelCoarse]="10"
+                          [ngModel]="tickerPx(layer).y"
+                          (ngModelChange)="onTickerBox(layer, 'y', $event)"
+                          (appCgWheelChange)="onTickerBox(layer, 'y', $event)"
+                        />
+                      </label>
+                      <label class="cg-field">
+                        <span>Width (px)</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="1"
+                          [min]="tickerBoxMin"
+                          [max]="tickerBoxXMax"
+                          [appCgWheelFine]="1"
+                          [appCgWheelCoarse]="10"
+                          [ngModel]="tickerPx(layer).width"
+                          (ngModelChange)="onTickerBox(layer, 'width', $event)"
+                          (appCgWheelChange)="onTickerBox(layer, 'width', $event)"
+                        />
+                      </label>
+                      <label class="cg-field">
+                        <span>Height (px)</span>
+                        <input
+                          type="number"
+                          appCgWheel
+                          step="1"
+                          [min]="tickerBoxMin"
+                          [max]="tickerBoxYMax"
+                          [appCgWheelFine]="1"
+                          [appCgWheelCoarse]="10"
+                          [ngModel]="tickerPx(layer).height"
+                          (ngModelChange)="onTickerBox(layer, 'height', $event)"
+                          (appCgWheelChange)="onTickerBox(layer, 'height', $event)"
+                        />
+                      </label>
+                    </div>
+                    <p class="cg-hint">Same stage-pixel window as Ticker. Default is a full-width bar along the top.</p>
+                  } @else {
+                    <div class="cg-place-row">
+                      <app-cg-anchor-grid
+                        label="Text anchor"
+                        [value]="layer.layout.anchor"
+                        (picked)="setAnchor(layer, $event)"
+                      />
+                      <div class="cg-fields cg-place-fields">
+                        <ng-container *ngTemplateOutlet="xyTpl" />
+                      </div>
+                    </div>
+                    <p class="cg-hint">The card sits on the Anchor point. Default is bottom right, above a bottom news crawl.</p>
+                  }
+                  </div>
+                  <ng-container *ngTemplateOutlet="backgroundTpl" />
+                  </div>
+                }
               }
             </section>
 
@@ -1149,6 +1408,15 @@
                     />
                   }
                 }
+                @case (Finance) {
+                  @for (key of [layer.clientId]; track key) {
+                    <app-cg-text-style-editor
+                      sizeUnit="px"
+                      [paint]="financeStyle(layer)"
+                      (changed)="touchPreview()"
+                    />
+                  }
+                }
                 @default {
                   @for (key of [layer.clientId]; track key) {
                     <app-cg-text-style-editor
@@ -1172,6 +1440,16 @@
                 @case (Breaking) {
                   <ng-container *ngTemplateOutlet="transitionTpl" />
                   <p class="cg-hint">每則之間嘅淡入淡出，係呢層自己嘅；唔係 Package Appear。</p>
+                }
+                @case (Finance) {
+                  @if (financeOf(layer).mode === 'cycle') {
+                    <ng-container *ngTemplateOutlet="transitionTpl" />
+                    <p class="cg-hint">指數同匯率之間嘅淡入淡出，係呢層自己嘅；唔係 Package Appear。</p>
+                  } @else {
+                    <p class="cg-hint">
+                      呢層冇獨立進出；上／落場跟 Package Appear（喺頂部 Package 設定），唔係呢度。
+                    </p>
+                  }
                 }
                 @default {
                   <p class="cg-hint">

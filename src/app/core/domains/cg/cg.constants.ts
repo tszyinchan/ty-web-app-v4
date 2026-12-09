@@ -28,6 +28,7 @@ export enum CgElementType {
   Breaking = 'breaking',
   Ticker = 'ticker',
   Weather = 'weather',
+  Finance = 'finance',
 }
 
 /** One Title template. Queue items pick one. Primary / Secondary / Accent are shared by the Layer. */
@@ -166,6 +167,12 @@ export const CG_ELEMENT_CATALOG: ReadonlyArray<CgElementDef> = [
     type: CgElementType.Weather,
     label: 'Weather',
     description: 'Temperature bug',
+    shipped: true,
+  },
+  {
+    type: CgElementType.Finance,
+    label: 'Finance',
+    description: 'Stock crawl or index card',
     shipped: true,
   },
 ];
@@ -555,6 +562,42 @@ export const DEFAULT_BREAKING_LAYOUT = {
   scale: 1,
   height: CG_BREAKING_HEIGHT_DEFAULT,
 } as const;
+
+/** Finance crawl along the top. Same stage-pixel window as Ticker. */
+export const CG_FINANCE_CRAWL_HEIGHT_PX = 56;
+export const DEFAULT_FINANCE_CRAWL_LAYOUT = {
+  x: 0,
+  y: 0,
+  unit: CgLayoutUnit.Pixel,
+  anchor: CgAnchor.TopLeft,
+  scale: 1,
+  width: CG_STAGE_REFERENCE_WIDTH_PX,
+  height: CG_FINANCE_CRAWL_HEIGHT_PX,
+} as const;
+
+/** Optional Finance background. Full-width bar along the top, same idea as Ticker's plate. */
+export const DEFAULT_FINANCE_BACKGROUND_LAYOUT = {
+  x: 0,
+  y: 0,
+  unit: CgLayoutUnit.Percent,
+  anchor: CgAnchor.TopCenter,
+  scale: 1,
+  width: 100,
+} as const;
+
+/** One-by-one index / rate card. Bottom right, clear of a bottom news crawl. */
+export const DEFAULT_FINANCE_CYCLE_LAYOUT = {
+  x: 2,
+  y: 14,
+  unit: CgLayoutUnit.Percent,
+  anchor: CgAnchor.BottomRight,
+  scale: 1,
+} as const;
+
+/** East Money quotes. Shared by every Stage on the page. */
+export const CG_FINANCE_CACHE_MS = 60_000;
+/** Frankfurter rates move once a day. */
+export const CG_FINANCE_FX_CACHE_MS = 30 * 60 * 1000;
 
 /** Full-width crawl along the bottom. X / Y / Width / Height are stage pixels from the top left. */
 export const DEFAULT_TICKER_LAYOUT = {

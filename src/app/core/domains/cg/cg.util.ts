@@ -1,4 +1,8 @@
 import { SUBDOMAINS } from '../../../app.constants';
+import {
+  CG_FINANCE_CYCLE,
+  CG_FINANCE_CYCLE_DEFAULT_IDS,
+} from './cg-finance.catalog';
 import { RecordStatus } from '../../models/status.enum';
 import {
   CG_BREAKING_HEIGHT_DEFAULT,
@@ -56,6 +60,8 @@ import {
   DEFAULT_BREAKING_LAYOUT,
   DEFAULT_BUG_BACKGROUND_LAYOUT,
   DEFAULT_CLOCK_LAYOUT,
+  DEFAULT_FINANCE_CRAWL_LAYOUT,
+  DEFAULT_FINANCE_CYCLE_LAYOUT,
   DEFAULT_TICKER_LAYOUT,
   DEFAULT_TITLE_LAYOUT,
   DEFAULT_WEATHER_LAYOUT,
@@ -85,6 +91,7 @@ import {
   CgLayerDraft,
   CgLayerPayload,
   CgLayout,
+  CgFinanceSettings,
   CgWeatherSettings,
   CgLogoPayload,
   CgOutputState,
@@ -260,7 +267,31 @@ export function createEmptyLayer(
   if (type === CgElementType.Title) {
     return createEmptyTitleLayer(sortOrder);
   }
+  if (type === CgElementType.Finance) {
+    return createEmptyFinanceLayer(sortOrder, 'crawl');
+  }
   return null;
+}
+
+function createEmptyFinanceLayer(
+  sortOrder: number,
+  mode: 'crawl' | 'cycle',
+): CgLayerDraft {
+  return {
+    clientId: `temp-${crypto.randomUUID()}`,
+    element_type: CgElementType.Finance,
+    public_token: createCgPublicToken(),
+    name: '',
+    layout:
+      mode === 'cycle'
+        ? { ...DEFAULT_FINANCE_CYCLE_LAYOUT }
+        : { ...DEFAULT_FINANCE_CRAWL_LAYOUT },
+    payload: emptyFinancePayload(mode),
+    visible: true,
+    look: CgLayerLook.Color,
+    sort_order: sortOrder,
+    status: RecordStatus.Active,
+  };
 }
 
 function createEmptyTitleLayer(sortOrder: number): CgLayerDraft {
@@ -353,6 +384,39 @@ export function emptyWeatherPayload(): CgLayerPayload {
     ...emptyLogoPayload(),
     style: defaultBugStyle(),
     weather: emptyWeatherSettings(),
+  };
+}
+
+export function defaultFinanceStyle(): CgSubtitleStyle {
+  return {
+    ...defaultTickerStyle(),
+    fontSize: 2.4,
+    letterSpacing: 0.02,
+  };
+}
+
+export function emptyFinanceSettings(): CgFinanceSettings {
+  return {
+    mode: 'crawl',
+    cycleIds: [...CG_FINANCE_CYCLE_DEFAULT_IDS],
+    secondsPerItem: CG_BREAKING_SECONDS_DEFAULT,
+    speed: CG_TICKER_SPEED_DEFAULT,
+    gap: CG_TICKER_GAP_DEFAULT,
+    fadeLeft: true,
+    fadeRight: true,
+    fadeWidth: CG_TICKER_FADE_WIDTH_DEFAULT,
+    rise: 'red',
+  };
+}
+
+export function emptyFinancePayload(
+  mode: 'crawl' | 'cycle' = 'crawl',
+): CgLayerPayload {
+  return {
+    ...emptyLogoPayload(),
+    style: defaultFinanceStyle(),
+    finance: { ...emptyFinanceSettings(), mode, cycleIds: [...CG_FINANCE_CYCLE_DEFAULT_IDS] },
+    transition: { duration_ms: CG_DEFAULT_DURATION_MS },
   };
 }
 
@@ -1252,6 +1316,31 @@ function clampWeatherGap(raw: unknown, fallback: number): number {
   return Math.min(4, Math.max(0, value));
 }
 
+function normalizeFinanceSettings(raw: unknown): CgFinanceSettings {
+  const value = asRecord(raw);
+  const fallback = emptyFinanceSettings();
+  const known = new Set(CG_FINANCE_CYCLE.map((item) => item.id));
+  const stored = value['cycleIds'];
+  const cycleIds = Array.isArray(stored)
+    ? CG_FINANCE_CYCLE.filter((item) =>
+        stored.some((id) => asString(id) === item.id) && known.has(item.id),
+      ).map((item) => item.id)
+    : [...fallback.cycleIds];
+  const mode = value['mode'] === 'cycle' ? 'cycle' : 'crawl';
+  const rise = value['rise'] === 'green' ? 'green' : 'red';
+  return {
+    mode,
+    cycleIds,
+    secondsPerItem: clampBreakingSeconds(value['secondsPerItem']),
+    speed: clampTickerSpeed(value['speed']),
+    gap: clampTickerGap(value['gap']),
+    fadeLeft: value['fadeLeft'] === true,
+    fadeRight: value['fadeRight'] === true,
+    fadeWidth: clampTickerFadeWidth(value['fadeWidth']),
+    rise,
+  };
+}
+
 function normalizeWeatherSettings(raw: unknown): CgWeatherSettings {
   const value = asRecord(raw);
   const loc = asRecord(value['location']);
@@ -1510,6 +1599,19 @@ export function normalizeLayerPayload(
   if (type === CgElementType.Breaking) return normalizeNewsPayload(raw, 'breaking');
   if (type === CgElementType.Ticker) return normalizeNewsPayload(raw, 'ticker');
   if (type === CgElementType.Title) return normalizeTitlePayload(raw);
+  if (type === CgElementType.Finance) {
+    const value = asRecord(raw);
+    const style = normalizeSubtitleStyle(value['style']);
+    style.preset = CgSubtitlePreset.Custom;
+    const transitionRaw = asRecord(value['transition']);
+    return {
+      ...emptyLogoPayload(),
+      style,
+      finance: normalizeFinanceSettings(value['finance']),
+      background: normalizeBackground(value['background']),
+      transition: { duration_ms: normalizeDurationMs(transitionRaw['duration_ms']) },
+    };
+  }
   if (type === CgElementType.Clock || type === CgElementType.Weather) {
     const value = asRecord(raw);
     const style = normalizeSubtitleStyle(value['style']);

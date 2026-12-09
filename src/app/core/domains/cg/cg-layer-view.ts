@@ -5,6 +5,7 @@ import { CgLogo } from './cg-logo';
 import { CgSubtitle } from './cg-subtitle';
 import { CgTicker } from './cg-ticker';
 import { CgTitle } from './cg-title';
+import { CgFinance } from './cg-finance';
 import { CgWeather } from './cg-weather';
 import {
   CG_DEFAULT_DURATION_MS,
@@ -16,7 +17,7 @@ import { subtitleLine, subtitlePresetOf, subtitleStyleOf, innerDurationMs } from
 @Component({
   selector: 'app-cg-layer-view',
   standalone: true,
-  imports: [CgLogo, CgSubtitle, CgClock, CgWeather, CgBreaking, CgTicker, CgTitle],
+  imports: [CgLogo, CgSubtitle, CgClock, CgWeather, CgBreaking, CgTicker, CgTitle, CgFinance],
   template: `
     @switch (elementType()) {
       @case (Logo) {
@@ -38,6 +39,15 @@ import { subtitleLine, subtitlePresetOf, subtitleStyleOf, innerDurationMs } from
         <app-cg-weather
           [payload]="payload()"
           [layout]="layout()"
+          [outline]="outline()"
+        />
+      }
+      @case (Finance) {
+        <app-cg-finance
+          [payload]="payload()"
+          [layout]="layout()"
+          [visible]="visible()"
+          [durationMs]="durationMs()"
           [outline]="outline()"
         />
       }
@@ -103,6 +113,7 @@ export class CgLayerView {
   readonly Logo = CgElementType.Logo;
   readonly Clock = CgElementType.Clock;
   readonly Weather = CgElementType.Weather;
+  readonly Finance = CgElementType.Finance;
   readonly Breaking = CgElementType.Breaking;
   readonly Ticker = CgElementType.Ticker;
   readonly Title = CgElementType.Title;
