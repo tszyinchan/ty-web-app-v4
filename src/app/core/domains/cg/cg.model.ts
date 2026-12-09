@@ -117,6 +117,11 @@ export type CgFinanceMode = 'crawl' | 'cycle';
  */
 export interface CgFinanceSettings {
   mode: CgFinanceMode;
+  /**
+   * Crawl stock ids, in catalog order. Absent on an old row means the whole board.
+   * An empty array means the operator turned every name off.
+   */
+  boardIds?: string[];
   /** Enabled cycle ids, in catalog order. Crawl ignores this. */
   cycleIds: string[];
   secondsPerItem: number;

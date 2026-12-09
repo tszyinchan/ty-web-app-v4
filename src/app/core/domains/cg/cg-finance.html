@@ -7,7 +7,7 @@
 }
 @if (crawl()) {
   <div #window class="fin-window" [ngStyle]="windowCss()" aria-hidden="true">
-    @for (item of board; track item.id) {
+    @for (item of crawlBoard(); track item.id) {
       <span #measure class="fin-item fin-measure" [attr.data-id]="item.id">
         <ng-container *ngTemplateOutlet="chipTpl; context: { $implicit: chip(item.id) }" />
       </span>

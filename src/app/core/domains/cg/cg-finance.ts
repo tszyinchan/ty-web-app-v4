@@ -85,7 +85,6 @@ export class CgFinance {
   /** Package Appear. The crawl keeps moving until this fade ends. */
   readonly durationMs = input(CG_DEFAULT_DURATION_MS);
 
-  readonly board = CG_FINANCE_BOARD;
   readonly entries = signal<BeltEntry[]>([]);
   readonly shown = signal<CycleHold | null>(null);
   readonly outgoing = signal<CycleHold | null>(null);
@@ -114,6 +113,13 @@ export class CgFinance {
   readonly crawl = computed(
     () => (this.payload().finance?.mode ?? 'crawl') === 'crawl',
   );
+  crawlBoard(): readonly (typeof CG_FINANCE_BOARD)[number][] {
+    const ids = this.payload().finance?.boardIds;
+    if (!ids) return CG_FINANCE_BOARD;
+    const picked = new Set(ids);
+    return CG_FINANCE_BOARD.filter((item) => picked.has(item.id));
+  }
+
   readonly cycleIds = computed(() => {
     const ids = this.payload().finance?.cycleIds ?? emptyFinanceSettings().cycleIds;
     const known = new Set(CG_FINANCE_CYCLE.map((item) => item.id));
@@ -284,14 +290,15 @@ export class CgFinance {
     this.lastWindowSpan = windowSpan;
     const measured = spansBy(this.measureEls(), 'id');
     const rendered = spansBy(this.itemEls(), 'key');
-    const playable = this.board;
+    const playable = this.crawlBoard();
+    const live = new Set(playable.map((item) => item.id));
     const entries = this.entries()
       .map((entry) => {
         const width = measured.get(entry.id) || rendered.get(String(entry.key)) || entry.width;
         const anchor = rebase ? entry.x - windowSpan + belt : entry.anchor;
         return { ...entry, width, anchor, x: windowSpan + anchor - belt };
       })
-      .filter((entry) => entry.x + entry.width > 0);
+      .filter((entry) => live.has(entry.id) && entry.x + entry.width > 0);
 
     if (this.spawnHold > 0) {
       this.spawnHold -= 1;
@@ -451,10 +458,22 @@ function formatMove(
   if (!quote) return { text: '—', dir: 'flat' };
   const digits = kind === 'fx' ? 4 : 2;
   const epsilon = digits === 4 ? 0.00005 : 0.005;
+  const pct = `(${formatPct(quote.changePct)}%)`;
   if (Math.abs(quote.change) < epsilon) {
-    return { text: formatNumber(0, kind), dir: 'flat' };
+    return { text: '-', dir: 'flat' };
   }
   const dir = quote.change > 0 ? 'up' : 'down';
   const arrow = dir === 'up' ? '▲' : '▼';
-  return { text: `${arrow} ${formatNumber(Math.abs(quote.change), kind)}`, dir };
+  return {
+    text: `${arrow} ${formatNumber(Math.abs(quote.change), kind)}  ${pct}`,
+    dir,
+  };
+}
+
+function formatPct(value: number): string {
+  const abs = Math.abs(value);
+  return abs.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }

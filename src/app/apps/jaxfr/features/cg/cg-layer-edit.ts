@@ -976,6 +976,24 @@ export class CgLayerEdit implements OnInit {
     return this.financeOf(layer).cycleIds.includes(id);
   }
 
+  financeBoardOn(layer: CgLayerDraft, id: string): boolean {
+    const ids = this.financeOf(layer).boardIds;
+    if (!ids) return true;
+    return ids.includes(id);
+  }
+
+  toggleFinanceBoard(layer: CgLayerDraft, id: string): void {
+    const finance = this.financeOf(layer);
+    const current = finance.boardIds ?? CG_FINANCE_BOARD.map((item) => item.id);
+    const picked = new Set(current);
+    if (picked.has(id)) picked.delete(id);
+    else picked.add(id);
+    finance.boardIds = CG_FINANCE_BOARD.filter((item) => picked.has(item.id)).map(
+      (item) => item.id,
+    );
+    this.touchPreview();
+  }
+
   onFinanceMode(layer: CgLayerDraft, event: MatButtonToggleChange): void {
     const value = event.value;
     if (value !== 'crawl' && value !== 'cycle') return;

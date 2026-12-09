@@ -3,24 +3,30 @@ import {
   CG_FINANCE_BOARD,
   CG_FINANCE_CYCLE,
   CgFinanceSymbol,
-  financeFeedKey,
 } from './cg-finance.catalog';
 import { CG_FINANCE_CACHE_MS, CG_FINANCE_FX_CACHE_MS } from './cg.constants';
 
 export interface CgFinanceQuote {
   price: number;
+  /** Price minus previous close. */
   change: number;
+  /** Change as a percent of the previous close. */
+  changePct: number;
 }
 
-const QUOTE_URL = 'https://push2delay.eastmoney.com/api/qt/ulist.np/get';
+/** Tencent quote page. Sends `Access-Control-Allow-Origin: *`, so the overlay can read it. */
+const QUOTE_URL = 'https://qt.gtimg.cn/q=';
 const FX_URL = 'https://api.frankfurter.dev/v1/';
 const FX_CODES = ['HKD', 'EUR', 'JPY', 'CNY', 'GBP'] as const;
 
-interface EastRow {
-  f2?: unknown;
-  f4?: unknown;
-  f12?: unknown;
-}
+/** Tencent symbol for indices whose feed name is not the quote code. */
+const TENCENT_INDEX: Record<string, string> = {
+  HSI: 'hkHSI',
+  HSCEI: 'hkHSCEI',
+  DJIA: 'usDJI',
+  NDX: 'usIXIC',
+  SPX: 'usINX',
+};
 
 interface FrankfurterRange {
   rates?: Record<string, Record<string, number>>;
@@ -79,29 +85,25 @@ export class CgFinanceService {
   }
 
   private async fetchQuotes(): Promise<Map<string, CgFinanceQuote> | null> {
-    const symbols = [...CG_FINANCE_BOARD, ...CG_FINANCE_CYCLE].filter(
-      (item): item is CgFinanceSymbol & { secid: string } => !!item.secid,
-    );
-    const url =
-      `${QUOTE_URL}?fltt=2&fields=f2,f4,f12&secids=` +
-      symbols.map((item) => item.secid).join(',');
+    const symbols = [...CG_FINANCE_BOARD, ...CG_FINANCE_CYCLE];
+    const byCode = new Map<string, string>();
+    for (const item of symbols) {
+      const code = tencentSymbol(item);
+      if (code) byCode.set(code.toLowerCase(), item.id);
+    }
+    if (byCode.size === 0) return null;
+    const url = QUOTE_URL + [...byCode.keys()].join(',');
     try {
       const response = await fetch(url);
       if (!response.ok) return null;
-      const body = (await response.json()) as { data?: { diff?: EastRow[] } };
-      const byFeed = new Map<string, CgFinanceQuote>();
-      for (const row of body.data?.diff ?? []) {
-        const feed = typeof row.f12 === 'string' ? financeFeedKey(row.f12) : '';
-        const price = asNumber(row.f2);
-        const change = asNumber(row.f4);
-        if (!feed || price == null || change == null) continue;
-        byFeed.set(feed, { price, change });
-      }
-      if (byFeed.size === 0) return null;
+      const bytes = await response.arrayBuffer();
+      const text = decodeQuote(bytes);
       const out = new Map<string, CgFinanceQuote>();
-      for (const item of symbols) {
-        const hit = byFeed.get(financeFeedKey(item.feed));
-        if (hit) out.set(item.id, hit);
+      for (const line of text.split(';')) {
+        const parsed = parseTencentLine(line);
+        if (!parsed) continue;
+        const id = byCode.get(parsed.code);
+        if (id) out.set(id, parsed.quote);
       }
       return out.size > 0 ? out : null;
     } catch {
@@ -129,9 +131,11 @@ export class CgFinanceService {
         const price = hkdPer(latest, item.feed);
         if (price == null) continue;
         const before = previous ? hkdPer(previous, item.feed) : null;
+        const change = before == null ? 0 : price - before;
         out.set(item.id, {
           price,
-          change: before == null ? 0 : price - before,
+          change,
+          changePct: before != null && before !== 0 ? (change / before) * 100 : 0,
         });
       }
       return out.size > 0 ? out : null;
@@ -141,13 +145,45 @@ export class CgFinanceService {
   }
 }
 
-function asNumber(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  if (typeof value === 'string' && value.trim() && value !== '-') {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) return parsed;
-  }
+function tencentSymbol(item: CgFinanceSymbol): string | null {
+  if (item.kind === 'stock') return `hk${item.feed}`;
+  if (item.kind === 'index') return TENCENT_INDEX[item.feed] ?? null;
   return null;
+}
+
+function decodeQuote(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder('gbk').decode(bytes);
+  } catch {
+    return new TextDecoder().decode(bytes);
+  }
+}
+
+/**
+ * One Tencent row. Field 3 is the price, 4 is yesterday's close,
+ * 31 is the change, 32 is the percent. Change is versus yesterday's close.
+ */
+function parseTencentLine(
+  line: string,
+): { code: string; quote: CgFinanceQuote } | null {
+  const matched = line.match(/v_([A-Za-z0-9.]+)="([^"]*)"/);
+  if (!matched) return null;
+  const parts = matched[2].split('~');
+  const price = Number(parts[3]);
+  if (!Number.isFinite(price) || price <= 0) return null;
+  const prev = Number(parts[4]);
+  let change = Number(parts[31]);
+  let changePct = Number(parts[32]);
+  if (!Number.isFinite(change)) {
+    change = Number.isFinite(prev) ? price - prev : 0;
+  }
+  if (!Number.isFinite(changePct)) {
+    changePct = Number.isFinite(prev) && prev !== 0 ? (change / prev) * 100 : 0;
+  }
+  return {
+    code: matched[1].toLowerCase(),
+    quote: { price, change, changePct },
+  };
 }
 
 function isoDate(date: Date): string {

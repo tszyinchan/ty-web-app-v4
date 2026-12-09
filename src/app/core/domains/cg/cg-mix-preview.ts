@@ -66,6 +66,9 @@ export class CgMixPreview {
             finance: {
               ...layer.payload.finance,
               cycleIds: [...layer.payload.finance.cycleIds],
+              ...(layer.payload.finance.boardIds
+                ? { boardIds: [...layer.payload.finance.boardIds] }
+                : {}),
             },
           }
         : {}),

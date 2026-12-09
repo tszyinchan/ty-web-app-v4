@@ -1,5 +1,6 @@
 import { SUBDOMAINS } from '../../../app.constants';
 import {
+  CG_FINANCE_BOARD,
   CG_FINANCE_CYCLE,
   CG_FINANCE_CYCLE_DEFAULT_IDS,
 } from './cg-finance.catalog';
@@ -398,6 +399,7 @@ export function defaultFinanceStyle(): CgSubtitleStyle {
 export function emptyFinanceSettings(): CgFinanceSettings {
   return {
     mode: 'crawl',
+    boardIds: CG_FINANCE_BOARD.map((item) => item.id),
     cycleIds: [...CG_FINANCE_CYCLE_DEFAULT_IDS],
     secondsPerItem: CG_BREAKING_SECONDS_DEFAULT,
     speed: CG_TICKER_SPEED_DEFAULT,
@@ -1326,10 +1328,17 @@ function normalizeFinanceSettings(raw: unknown): CgFinanceSettings {
         stored.some((id) => asString(id) === item.id) && known.has(item.id),
       ).map((item) => item.id)
     : [...fallback.cycleIds];
+  const boardStored = value['boardIds'];
+  const boardIds = Array.isArray(boardStored)
+    ? CG_FINANCE_BOARD.filter((item) =>
+        boardStored.some((id) => asString(id) === item.id),
+      ).map((item) => item.id)
+    : [...(fallback.boardIds ?? CG_FINANCE_BOARD.map((item) => item.id))];
   const mode = value['mode'] === 'cycle' ? 'cycle' : 'crawl';
   const rise = value['rise'] === 'green' ? 'green' : 'red';
   return {
     mode,
+    boardIds,
     cycleIds,
     secondsPerItem: clampBreakingSeconds(value['secondsPerItem']),
     speed: clampTickerSpeed(value['speed']),

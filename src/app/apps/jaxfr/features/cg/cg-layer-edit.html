@@ -974,12 +974,24 @@
                   <section class="cg-sec">
                     @if (financeOf(layer).mode === 'crawl') {
                       <h3 class="cg-block-title">Board — 港股藍籌</h3>
-                      <p class="cg-hint">Names are built in. Prices refresh about once a minute. Hong Kong quotes are delayed.</p>
-                      <p class="cg-hint">
+                      <p class="cg-hint">Turn a name off to take it off the crawl. All start on. A code that is not in this list cannot be added. Prices refresh about once a minute.</p>
+                      <div class="cg-inline">
                         @for (item of financeBoard; track item.id) {
-                          {{ item.code }} {{ item.label }}@if (!$last) { · }
+                          <span class="cg-outline-row">
+                            <button
+                              type="button"
+                              class="cg-switch"
+                              [class.on]="financeBoardOn(layer, item.id)"
+                              role="switch"
+                              [attr.aria-checked]="financeBoardOn(layer, item.id)"
+                              (click)="toggleFinanceBoard(layer, item.id)"
+                            >
+                              <span class="cg-switch-thumb"></span>
+                            </button>
+                            <span class="cg-outline-label">{{ item.code }} {{ item.label }}</span>
+                          </span>
                         }
-                      </p>
+                      </div>
                     } @else {
                       <h3 class="cg-block-title">Show — 指數同匯率</h3>
                       <p class="cg-hint">Turn on the ones to fade through. Rates are the day's mid price, in HKD. 百日圓 is per 100 yen.</p>
