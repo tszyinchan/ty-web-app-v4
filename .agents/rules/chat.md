@@ -1,9 +1,7 @@
 ---
-description: Chat feature architecture, write RPCs, and message rendering
-globs:
-  - src/app/apps/jaxfr/features/chat/**
-  - supabase/functions/chat-push/**
-alwaysApply: false
+trigger: glob
+description: Chat feature architecture, write RPCs, HTML sanitization, and push notifications.
+globs: "**/src/app/apps/jaxfr/features/chat/**, **/supabase/functions/chat-push/**"
 ---
 
 # Chat Feature Rules
@@ -13,4 +11,4 @@ alwaysApply: false
   - Do NOT `.update()` or `.delete()` message or room rows directly from the client.
 - **HTML Sanitization:** Render HTML only through `sanitizeChatHtml` + `ChatHtml` to prevent XSS.
 - **Push Notifications:** Handled by Supabase Edge Function `chat-push`.
-- **Multi-user Testing:** When testing chat interactions, user-a and user-b accounts from `.cursor/test-credentials.local.json` are required.
+- **Multi-user Testing:** When testing chat interactions, `user-a` and `user-b` accounts from `.cursor/test-credentials.local.json` are required.

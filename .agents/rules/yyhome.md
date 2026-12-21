@@ -1,10 +1,7 @@
 ---
-description: yyHome cutover naming and leftover AppSheet/YY525 retirement
-globs:
-  - src/app/apps/jaxfr/features/yyems/**
-  - src/app/apps/jaxfr/archive/features/yy525/**
-  - supabase/sql/*yy*.sql
-alwaysApply: false
+trigger: glob
+description: yyHome cutover naming, table schema, ownership/split math, and leftover AppSheet/YY525 retirement rules.
+globs: "**/src/app/apps/jaxfr/features/yyems/**, **/src/app/apps/jaxfr/archive/features/yy525/**, **/supabase/sql/*yy*.sql"
 ---
 
 # yyHome

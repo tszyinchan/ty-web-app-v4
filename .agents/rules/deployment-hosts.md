@@ -1,17 +1,7 @@
 ---
-description: Production hostnames for Jaxfr and sibling apps on tszyin.com
-globs:
-  - src/environments/**
-  - src/app/core/guards/**
-  - src/app/app.routes.ts
-  - src/app/apps/share/**
-  - src/app/apps/filelink/**
-  - src/app/apps/time/**
-  - src/app/apps/cg/**
-  - src/app/apps/jaxfr/features/auth/**
-  - src/app/pages/login/**
-  - src/app/pages/reset-password/**
-alwaysApply: false
+trigger: glob
+description: Production hostnames for Jaxfr and sibling apps on tszyin.com, subdomain routing, and reset-password URLs.
+globs: "**/src/environments/**, **/src/app/core/guards/**, **/src/app/app.routes.ts, **/src/app/apps/share/**, **/src/app/apps/filelink/**, **/src/app/apps/time/**, **/src/app/apps/cg/**, **/src/app/apps/jaxfr/features/auth/**, **/src/app/pages/login/**, **/src/app/pages/reset-password/**"
 ---
 
 # Production hosts

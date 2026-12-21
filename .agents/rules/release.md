@@ -1,8 +1,7 @@
 ---
-description: Read when committing, pushing, or bumping the app version (Ver4.X.X, APP_CONFIG)
-globs:
-  - src/app/app.constants.ts
-alwaysApply: false
+trigger: glob
+description: Read when committing, pushing, or bumping the app version (Ver4.X.X, APP_CONFIG).
+globs: "**/src/app/app.constants.ts"
 ---
 
 # Release: version, commit, push
@@ -13,7 +12,7 @@ alwaysApply: false
 1. **What landed** — one short sentence.
 2. **Suggested bump** — minor or patch, plus the `Ver4.X.X-<description>` message. Do **not** edit `app.constants.ts` yet.
 3. **Choice** — `現在 commit + push`，還是 `先留著，等後面改完再一起`。
-If browser testing is warranted (`core.mdc`), add one recommend-testing sentence (L2 then `/verify`) in the same reply. Still ask this prompt — do not wait for `/verify` unless they said to test first. Do not open the browser in this turn.
+If browser testing is warranted (`AGENTS.md`), add one recommend-testing sentence in the same reply. Still ask this prompt — do not wait for verification unless the user said to test first. Do not open the browser in this turn.
 
 ## Bump kind
 - New feature / page / route → minor, patch = 0.
@@ -22,7 +21,7 @@ If browser testing is warranted (`core.mdc`), add one recommend-testing sentence
 
 ## If push now
 1. `git fetch origin`.
-2. Read `app.constants.ts` from origin/main (`git show origin/main:src/app/app.constants.ts`), `HEAD`, and the working tree. Take the highest `major.minor.patch`. Never use a version remembered from chat (other agents may have bumped it).
+2. Read `app.constants.ts` from `origin/main` (`git show origin/main:src/app/app.constants.ts`), `HEAD`, and the working tree. Take the highest `major.minor.patch`. Never use a version remembered from chat (other agents may have bumped it).
 3. If origin is ahead of HEAD, pull/rebase first. Never commit a lower or duplicate version.
 4. Bump **once** from that number, commit `Ver4.X.X-<description>`, push immediately.
 

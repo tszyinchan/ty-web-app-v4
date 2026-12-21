@@ -1,8 +1,7 @@
 ---
-description: Daily Log module naming and regression guidelines
-globs:
-  - src/app/apps/jaxfr/features/daily-log/**
-alwaysApply: false
+trigger: glob
+description: Daily Log module naming and regression guidelines.
+globs: "**/src/app/apps/jaxfr/features/daily-log/**"
 ---
 
 # Daily Log Module Rules

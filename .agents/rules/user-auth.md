@@ -1,14 +1,7 @@
 ---
-description: User lifecycle, auth, registration, and invitations
-globs:
-  - src/app/apps/jaxfr/features/user/**
-  - src/app/pages/login/**
-  - src/app/pages/register/**
-  - src/app/pages/reset-password/**
-  - supabase/functions/register-with-invite/**
-  - supabase/functions/send-password-reset/**
-  - supabase/functions/set-user-password/**
-alwaysApply: false
+trigger: glob
+description: User lifecycle, auth, registration, invitations, and permission RPCs.
+globs: "**/src/app/apps/jaxfr/features/user/**, **/src/app/pages/login/**, **/src/app/pages/register/**, **/src/app/pages/reset-password/**, **/supabase/functions/register-with-invite/**, **/supabase/functions/send-password-reset/**, **/supabase/functions/set-user-password/**"
 ---
 
 # User Lifecycle, Auth & Invitations
