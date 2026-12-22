@@ -12,7 +12,7 @@
                 matInput
                 [matDatepicker]="sessionDatePicker"
                 [ngModel]="fit.session_date"
-                (ngModelChange)="fit.session_date = $event"
+                (ngModelChange)="updateSessionField('session_date', $event)"
                 name="session_date"
                 required
               />
@@ -28,7 +28,8 @@
             <mat-label>{{ isPattern() ? "課表名稱" : "訓練標題" }}</mat-label>
             <input
               matInput
-              [(ngModel)]="fit.session_title"
+              [ngModel]="fit.session_title"
+              (ngModelChange)="updateSessionField('session_title', $event)"
               name="session_title"
               [placeholder]="
                 isPattern() ? '例如：A / B / 推胸日' : '例如：推胸日 / 晚間有氧'
@@ -43,7 +44,8 @@
             <mat-label>地點</mat-label>
             <input
               matInput
-              [(ngModel)]="fit.location"
+              [ngModel]="fit.location"
+              (ngModelChange)="updateSessionField('location', $event)"
               name="location"
               placeholder="例如：社區健身房 / 家中"
             />
@@ -51,7 +53,11 @@
 
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>狀態</mat-label>
-            <mat-select [(ngModel)]="fit.status" name="status">
+            <mat-select
+              [ngModel]="fit.status"
+              (ngModelChange)="updateSessionField('status', $event)"
+              name="status"
+            >
               <mat-option [value]="RecordStatus.Active">啟用</mat-option>
               <mat-option [value]="RecordStatus.Inactive">停用</mat-option>
             </mat-select>
@@ -67,7 +73,8 @@
           <textarea
             matInput
             rows="3"
-            [(ngModel)]="fit.remarks"
+            [ngModel]="fit.remarks"
+            (ngModelChange)="updateSessionField('remarks', $event)"
             name="session_remarks"
             placeholder="整個訓練的補充說明（可留空）"
           ></textarea>
@@ -405,6 +412,7 @@
                             type="text"
                             placeholder="分:秒，例如 10:30"
                             [ngModel]="formatSecToMmSs(set.duration_sec)"
+                            [ngModelOptions]="{ updateOn: 'blur' }"
                             (ngModelChange)="
                               updateSetDuration(entryIndex, setIndex, $event)
                             "

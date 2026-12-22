@@ -42,7 +42,6 @@ import {
   parseLocalDate,
   formatDate,
 } from '../../../../core/utils/date-time.util';
-import { AuthService } from '../../../../core/services/auth.service';
 import { FitService } from './fit.service';
 import {
   FitEditEntryInput,
@@ -85,7 +84,6 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private headerService = inject(HeaderService);
-  private authService = inject(AuthService);
 
   public fitService = inject(FitService);
 
@@ -103,6 +101,13 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
   exerciseNameSuggestions = signal<Array<{ name: string; type: FitEntryType }>>(
     [],
   );
+
+  private lastCheckedItem: FitEditVm | null = null;
+  private lastCheckedOriginal = '';
+  private lastCheckedLoading = false;
+  private lastSuggestionsRef: Array<{ name: string; type: FitEntryType }> | null =
+    null;
+  private filteredExercisesCache = new Map<string, string[]>();
 
   entryTypeOptions: { value: FitEntryType; label: string }[] = [
     { value: 'strength', label: '重量訓練' },
@@ -136,8 +141,21 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
   ngDoCheck() {
     const current = this.item();
     const original = this.originalDataStr();
+    const loading = this.fitService.loading();
 
     if (!current || !original) return;
+
+    if (
+      current === this.lastCheckedItem &&
+      original === this.lastCheckedOriginal &&
+      loading === this.lastCheckedLoading
+    ) {
+      return;
+    }
+
+    this.lastCheckedItem = current;
+    this.lastCheckedOriginal = original;
+    this.lastCheckedLoading = loading;
 
     const normalizedCurrentStr = JSON.stringify(this.normalizePayload(current));
     const currentlyDirty = normalizedCurrentStr !== original;
@@ -147,7 +165,7 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
     }
 
     const disabled =
-      this.fitService.loading() ||
+      loading ||
       (!!this.currentId && !currentlyDirty) ||
       !current.session_date ||
       (this.isPattern() && !current.session_title?.trim()) ||
@@ -218,6 +236,8 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
       actions,
     });
 
+    const suggestionsPromise = this.fitService.fetchUniqueExerciseNames();
+
     if (this.currentId) {
       const detail = await this.fitService.fetchSessionDetail(this.currentId);
 
@@ -249,9 +269,7 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
       this.originalDataStr.set(JSON.stringify(this.normalizePayload(newItem)));
     }
 
-    this.exerciseNameSuggestions.set(
-      await this.fitService.fetchUniqueExerciseNames(),
-    );
+    this.exerciseNameSuggestions.set(await suggestionsPromise);
   }
 
   ngOnDestroy() {
@@ -263,12 +281,23 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
   }
 
   getFilteredExercises(currentName: string | null | undefined): string[] {
-    const search = (currentName || '').toLowerCase().trim();
     const allObjects = this.exerciseNameSuggestions();
-    const allNames = allObjects.map((o) => o.name);
+    if (allObjects !== this.lastSuggestionsRef) {
+      this.lastSuggestionsRef = allObjects;
+      this.filteredExercisesCache.clear();
+    }
 
-    if (!search) return allNames;
-    return allNames.filter((name) => name.toLowerCase().includes(search));
+    const search = (currentName || '').toLowerCase().trim();
+    const cached = this.filteredExercisesCache.get(search);
+    if (cached) return cached;
+
+    const allNames = allObjects.map((o) => o.name);
+    const result = search
+      ? allNames.filter((name) => name.toLowerCase().includes(search))
+      : allNames;
+
+    this.filteredExercisesCache.set(search, result);
+    return result;
   }
 
   onExerciseNameChange(entryIndex: number, name: string) {
@@ -506,7 +535,15 @@ export class FitEdit implements OnInit, OnDestroy, DoCheck {
     });
   }
 
-  onRenameGroup() {}
+  updateSessionField<K extends keyof FitEditVm>(field: K, value: FitEditVm[K]) {
+    this.item.update((current) => {
+      if (!current) return current;
+      return {
+        ...current,
+        [field]: value,
+      };
+    });
+  }
 
   onEntryTypeChange(entryIndex: number, type: FitEntryType) {
     this.item.update((current) => {

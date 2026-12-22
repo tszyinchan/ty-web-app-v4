@@ -3,9 +3,9 @@ export const APP_CONFIG = {
   version: {
     major: 4,
     minor: 125,
-    patch: 2,
+    patch: 3,
   },
-  versionDate: '2026-12-21',
+  versionDate: '2026-12-22',
 };
 
 export const WORK_SCHEDULE_NEW_RECORD_SHORTCUT = {
