@@ -125,6 +125,15 @@ const JAXFR_ROUTES: Routes = [
           ),
       },
       {
+        path: 'blog',
+        canActivate: [featureAccessGuard],
+        data: { featureName: 'Blog' },
+        loadChildren: () =>
+          import('./apps/jaxfr/features/blog/blog.routes').then(
+            (m) => m.BLOG_ROUTES,
+          ),
+      },
+      {
         path: 'ledger',
         canActivate: [featureAccessGuard],
         data: { featureName: 'Ledger' },

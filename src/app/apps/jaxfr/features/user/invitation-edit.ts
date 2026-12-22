@@ -43,6 +43,7 @@ import { UserService } from './user.service';
 const ACCESS_FEATURE_NAMES = new Set([
   'Work',
   'Article',
+  'Blog',
   'Workout',
   'Filelink',
   'Tyweb',

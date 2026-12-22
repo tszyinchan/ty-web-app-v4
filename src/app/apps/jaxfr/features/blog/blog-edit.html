@@ -1,0 +1,221 @@
+<div class="split-workspace">
+  @if (item(); as post) {
+    <div class="form-scroll-area">
+      <section class="form-group">
+        <h3 class="group-header">Post Details</h3>
+
+        <mat-form-field
+          appearance="outline"
+          class="full-width"
+          subscriptSizing="dynamic"
+        >
+          <mat-label>Title</mat-label>
+          <input
+            matInput
+            required
+            [(ngModel)]="post.title"
+            (ngModelChange)="onTitleChange($event)"
+            placeholder="Why Google OAuth skips account selection"
+          />
+        </mat-form-field>
+
+        <div class="slug-row mt-16">
+          <mat-form-field
+            appearance="outline"
+            class="slug-field"
+            subscriptSizing="dynamic"
+          >
+            <mat-label>Slug (URL identifier)</mat-label>
+            <input
+              matInput
+              required
+              [(ngModel)]="post.slug"
+              (ngModelChange)="onSlugChange($event)"
+              placeholder="google-oauth-skip-account-picker"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              aria-label="Regenerate slug from title"
+              (click)="onResetSlugFromTitle()"
+            >
+              <mat-icon>auto_fix_high</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
+        @if (!slugValid()) {
+          <p class="field-error">
+            Use lowercase letters, numbers, and hyphens only (e.g.
+            google-oauth-retry). If your title is non-ASCII, enter an English
+            slug manually.
+          </p>
+        }
+
+        <div class="public-url-bar">
+          <mat-icon class="url-icon">public</mat-icon>
+          @if (canOpenLiveUrl()) {
+            <a
+              class="public-url-link"
+              [href]="publicUrl()"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ publicUrl() }}
+            </a>
+          } @else {
+            <span class="public-url-preview">{{ publicUrl() }}</span>
+          }
+        </div>
+
+        @if (slugChangeWarning()) {
+          <div class="slug-warning">
+            <mat-icon>warning_amber</mat-icon>
+            <span>
+              Changing the slug of a published post changes its public URL from
+              /{{ originalSlug }} to /{{ slugDraft().trim() }}.
+            </span>
+          </div>
+        }
+
+        <mat-form-field
+          appearance="outline"
+          class="full-width mt-16"
+          subscriptSizing="dynamic"
+        >
+          <mat-label>Summary (shown in list &amp; SEO description)</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            [(ngModel)]="post.summary"
+            placeholder="One or two sentences explaining what readers will learn."
+          ></textarea>
+        </mat-form-field>
+
+        <mat-form-field
+          appearance="outline"
+          class="full-width mt-16"
+          subscriptSizing="dynamic"
+        >
+          <mat-label>Tags (comma-separated)</mat-label>
+          <input
+            matInput
+            [(ngModel)]="tagsInput"
+            placeholder="oauth, supabase, debugging"
+          />
+        </mat-form-field>
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">Public Body (Markdown)</h3>
+        <div class="markdown-grid">
+          <mat-form-field
+            appearance="outline"
+            class="markdown-editor-field"
+            subscriptSizing="dynamic"
+          >
+            <mat-label>Markdown</mat-label>
+            <textarea
+              matInput
+              rows="18"
+              class="markdown-textarea"
+              [(ngModel)]="post.body"
+              (ngModelChange)="onBodyChange($event)"
+              placeholder="## What happened&#10;&#10;## Root cause&#10;&#10;## How to verify&#10;&#10;## How to prevent"
+            ></textarea>
+          </mat-form-field>
+
+          <div class="markdown-preview-pane">
+            <div class="preview-header">Preview</div>
+            @if (bodyDraft().trim()) {
+              <div class="preview-body" [innerHTML]="previewHtml()"></div>
+            } @else {
+              <div class="preview-empty">
+                Markdown preview will appear here.
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">Private Notes (Jaxfr Only)</h3>
+        <p class="private-hint">
+          Never exposed to tychan.net or the anonymous API. Safe for internal
+          URLs, account notes, and raw incident details.
+        </p>
+        <mat-form-field
+          appearance="outline"
+          class="full-width"
+          subscriptSizing="dynamic"
+        >
+          <mat-label>Private notes</mat-label>
+          <textarea
+            matInput
+            rows="6"
+            [(ngModel)]="post.private_notes"
+            placeholder="Raw logs, internal URLs, follow-up checklist..."
+          ></textarea>
+        </mat-form-field>
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">Publishing</h3>
+        <div class="fields-grid-2">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Status</mat-label>
+            <mat-select
+              [(ngModel)]="post.status"
+              (ngModelChange)="onStatusChange($event)"
+            >
+              <mat-option [value]="BlogPostStatus.Draft">Draft</mat-option>
+              <mat-option [value]="BlogPostStatus.Published">
+                Published
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div class="published-at-field">
+            <mat-form-field
+              appearance="outline"
+              class="published-at-input"
+              subscriptSizing="dynamic"
+            >
+              <mat-label>Published at (local time)</mat-label>
+              <input
+                matInput
+                type="datetime-local"
+                [(ngModel)]="publishedAtLocal"
+              />
+            </mat-form-field>
+            @if (publishedAtLocal) {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Clear published date"
+                (click)="clearPublishedAt()"
+              >
+                <mat-icon>clear</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+
+        <mat-form-field
+          appearance="outline"
+          class="full-width mt-16"
+          subscriptSizing="dynamic"
+        >
+          <mat-label>Internal remarks</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            [(ngModel)]="post.remarks"
+            placeholder="Optional admin notes (never public)."
+          ></textarea>
+        </mat-form-field>
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,123 @@
+<div class="standard-list-view">
+  <div class="list-search-container">
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="list-search-input"
+    >
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Search by title, slug, summary, or tag...</mat-label>
+      <input matInput [(ngModel)]="searchQuery" />
+      @if (searchQuery()) {
+        <button
+          mat-icon-button
+          matSuffix
+          aria-label="Clear search"
+          (click)="searchQuery.set('')"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <div class="filter-bar">
+      <button
+        mat-stroked-button
+        type="button"
+        class="filter-pill"
+        [class.active]="statusFilter() === 'all'"
+        (click)="setStatusFilter('all')"
+      >
+        All
+      </button>
+      <button
+        mat-stroked-button
+        type="button"
+        class="filter-pill"
+        [class.active]="statusFilter() === 'draft'"
+        (click)="setStatusFilter('draft')"
+      >
+        Draft
+      </button>
+      <button
+        mat-stroked-button
+        type="button"
+        class="filter-pill"
+        [class.active]="statusFilter() === 'published'"
+        (click)="setStatusFilter('published')"
+      >
+        Published
+      </button>
+    </div>
+  </div>
+
+  <div class="list-container">
+    @for (post of filteredPosts(); track post.tb_tyapp_blog_pst_id) {
+      <div class="blog-list-row">
+        <a
+          class="item-link blog-row-link"
+          [routerLink]="['../edit', post.tb_tyapp_blog_pst_id]"
+        >
+          <div class="item-content">
+            <div class="item-info-group">
+              <span class="main-text">{{ post.title }}</span>
+              <span class="sub-text">
+                /{{ post.slug }}
+                @if (post.published_at) {
+                  · {{ post.published_at | date: 'yyyy-MM-dd' }}
+                } @else if (post.updated_at) {
+                  · Updated {{ post.updated_at | date: 'yyyy-MM-dd' }}
+                }
+              </span>
+              @if (post.summary) {
+                <span class="post-summary">{{ post.summary }}</span>
+              }
+              @if (post.tags.length > 0) {
+                <div class="post-tags">
+                  @for (tag of post.tags; track tag) {
+                    <span class="tag-pill">{{ tag }}</span>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="item-status-group">
+              <span
+                class="status-tag"
+                [class.inactive]="post.status === BlogPostStatus.Draft"
+              >
+                {{
+                  post.status === BlogPostStatus.Published
+                    ? 'Published'
+                    : 'Draft'
+                }}
+              </span>
+              <mat-icon class="chevron">chevron_right</mat-icon>
+            </div>
+          </div>
+        </a>
+
+        <button
+          mat-icon-button
+          type="button"
+          class="row-delete-btn"
+          aria-label="Delete post"
+          [disabled]="blogService.loading()"
+          (click)="onDelete(post)"
+        >
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </div>
+    } @empty {
+      @if (!blogService.loading()) {
+        <div class="empty-placeholder">
+          @if (searchQuery() || statusFilter() !== 'all') {
+            No blog posts match your filter.
+          } @else {
+            No blog posts yet. Click "New Post" to write your first one.
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

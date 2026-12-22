@@ -23,6 +23,11 @@ export const LAUNCHER_REGISTRY: Record<string, LauncherRegistryEntry> = {
     group: 'features',
     shipped: true,
   },
+  Blog: {
+    image: '/icons/3d/blog.png',
+    group: 'features',
+    shipped: true,
+  },
   Workout: {
     image: '/icons/3d/fit.png',
     group: 'features',

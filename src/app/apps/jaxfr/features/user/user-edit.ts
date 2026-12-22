@@ -46,6 +46,7 @@ import { RecordStatus } from '../../../../core/models/status.enum';
 const ACCESS_FEATURE_NAMES = new Set([
   'Work',
   'Article',
+  'Blog',
   'Workout',
   'Filelink',
   'Tyweb',

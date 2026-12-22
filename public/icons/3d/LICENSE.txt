@@ -5,6 +5,7 @@ Used on Jaxfr Welcome launcher and Feature Hub tiles.
 Welcome / feature tiles:
 - work.png ← Office building
 - article.png ← Newspaper / document asset
+- blog.png ← Memo (Blog)
 - fit.png ← Running shoe
 - checklist.png ← Clipboard (Daily Log)
 - filelink.png ← Link

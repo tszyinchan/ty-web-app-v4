@@ -2,8 +2,8 @@ export const APP_CONFIG = {
   appName: 'Jaxfr',
   version: {
     major: 4,
-    minor: 125,
-    patch: 3,
+    minor: 126,
+    patch: 0,
   },
   versionDate: '2026-12-22',
 };
