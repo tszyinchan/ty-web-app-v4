@@ -249,6 +249,13 @@ const JAXFR_ROUTES: Routes = [
           import('./apps/jaxfr/features/cg/cg.routes').then((m) => m.CG_ROUTES),
       },
       {
+        path: 'ai',
+        canActivate: [featureAccessGuard],
+        data: { featureName: 'AI' },
+        loadChildren: () =>
+          import('./apps/jaxfr/features/ai/ai.routes').then((m) => m.AI_ROUTES),
+      },
+      {
         path: 'settings',
         canActivate: [featureAccessGuard],
         data: { featureName: 'Settings' },

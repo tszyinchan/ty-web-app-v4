@@ -1,0 +1,361 @@
+@use "../../../../styles/aero" as aero;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.ai-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 16px 16px;
+  box-sizing: border-box;
+  gap: 12px;
+}
+
+.ai-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.ai-empty {
+  margin: auto 0;
+  padding: 24px 12px;
+  text-align: center;
+
+  .empty-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: var(--app-accent);
+  }
+
+  h2 {
+    margin: 8px 0 6px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--app-text-primary);
+  }
+
+  .empty-desc {
+    max-width: 560px;
+    margin: 0 auto 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--app-text-muted);
+  }
+}
+
+.prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+
+.prompt-card {
+  @include aero.panel-surface;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+
+  &:hover {
+    border-color: var(--app-accent);
+    transform: translateY(-1px);
+  }
+
+  .prompt-badge {
+    align-self: flex-start;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--app-accent);
+    border: 1px solid var(--app-border-subtle);
+  }
+
+  .prompt-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--app-text-primary);
+  }
+
+  .prompt-text {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--app-text-muted);
+  }
+}
+
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message-row {
+  display: flex;
+
+  &.is-user {
+    justify-content: flex-end;
+  }
+
+  &.is-assistant {
+    justify-content: flex-start;
+  }
+}
+
+.message-bubble {
+  max-width: min(88%, 760px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--app-text-primary);
+  word-break: break-word;
+
+  .is-user & {
+    background: var(--app-mine-bg);
+    border: 1px solid var(--app-mine-border);
+    color: var(--app-mine-text);
+  }
+
+  .is-assistant & {
+    @include aero.panel-surface;
+    width: 100%;
+    max-width: min(92%, 760px);
+  }
+
+  &.is-error {
+    border-color: var(--app-danger);
+    color: var(--app-danger);
+  }
+
+  &.is-loading {
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--app-text-muted);
+  }
+}
+
+.message-plain {
+  white-space: pre-wrap;
+}
+
+:host ::ng-deep .message-markdown {
+  p {
+    margin: 0 0 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+  }
+
+  code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 12px;
+    background: var(--app-content-well-bg);
+    border: 1px solid var(--app-border-subtle);
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--app-content-well-bg);
+    border: 1px solid var(--app-border-subtle);
+
+    code {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 6px 8px;
+      border: 1px solid var(--app-border-subtle);
+      text-align: left;
+    }
+  }
+
+  a {
+    color: var(--app-link);
+  }
+}
+
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--app-border-subtle);
+}
+
+.model-tag {
+  font-size: 11px;
+  font-family: monospace;
+  color: var(--app-text-muted);
+}
+
+.trace-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--app-border-subtle);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    border-color: var(--app-accent);
+    color: var(--app-text-primary);
+  }
+}
+
+.trace-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--app-content-well-bg);
+  border: 1px solid var(--app-border-subtle);
+}
+
+.trace-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.trace-tool {
+  font-family: monospace;
+  font-weight: 600;
+  color: var(--app-accent);
+}
+
+.trace-summary {
+  color: var(--app-text-muted);
+}
+
+.trace-args {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-x: auto;
+  color: var(--app-text-secondary);
+}
+
+.setup-hint {
+  @include aero.panel-surface;
+  padding: 12px 14px;
+  border-color: var(--app-accent);
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--app-text-primary);
+  }
+
+  p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--app-text-secondary);
+  }
+
+  pre {
+    margin: 0;
+    padding: 8px 10px;
+    overflow-x: auto;
+    font-size: 12px;
+    border-radius: 6px;
+    background: var(--app-content-well-bg);
+    border: 1px solid var(--app-border-subtle);
+    color: var(--app-text-primary);
+  }
+}
+
+.ai-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.composer-input {
+  flex: 1;
+  min-height: 44px;
+  max-height: 160px;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--app-input-border);
+  background: var(--app-input-bg);
+  box-shadow: var(--app-input-shadow);
+  color: var(--app-text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  outline: none;
+
+  &:focus {
+    border-color: var(--app-accent);
+    box-shadow: var(--app-focus-ring);
+  }
+
+  &:disabled {
+    background: var(--app-input-disabled-bg);
+    border-color: var(--app-input-disabled-border);
+    color: var(--app-input-disabled-text);
+  }
+}
+
+.send-btn {
+  height: 44px;
+  flex-shrink: 0;
+}

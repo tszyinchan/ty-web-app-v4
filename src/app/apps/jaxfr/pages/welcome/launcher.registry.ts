@@ -73,6 +73,11 @@ export const LAUNCHER_REGISTRY: Record<string, LauncherRegistryEntry> = {
     group: 'features',
     shipped: true,
   },
+  AI: {
+    image: '/icons/3d/analytics.png',
+    group: 'features',
+    shipped: true,
+  },
   Settings: {
     image: '/icons/3d/settings.png',
     group: 'settings',

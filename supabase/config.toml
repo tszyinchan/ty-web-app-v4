@@ -14,3 +14,8 @@ verify_jwt = false
 
 [functions.send-password-reset]
 verify_jwt = false
+
+# ai-chat verifies the caller JWT itself via supabase.auth.getUser(jwt)
+# and runs every DB query with the caller's own token so RLS applies.
+[functions.ai-chat]
+verify_jwt = false

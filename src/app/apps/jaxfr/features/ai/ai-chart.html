@@ -1,0 +1,81 @@
+<div class="chart-card">
+  <div class="chart-header">
+    <div class="chart-title">{{ spec().title }}</div>
+    @if (spec().subtitle) {
+      <div class="chart-subtitle">{{ spec().subtitle }}</div>
+    }
+  </div>
+
+  @if (model().count > 0) {
+    <svg
+      class="chart-svg"
+      [attr.viewBox]="viewBox"
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      [attr.aria-label]="spec().title"
+    >
+      @for (tick of model().yTicks; track tick.value) {
+        <line
+          class="chart-grid"
+          [attr.x1]="padLeft"
+          [attr.x2]="plotRight"
+          [attr.y1]="tick.y"
+          [attr.y2]="tick.y"
+        />
+        <text class="chart-tick-label" [attr.x]="padLeft - 8" [attr.y]="tick.y + 4">
+          {{ tick.label }}
+        </text>
+      }
+
+      @if (spec().type === 'line') {
+        <path class="chart-area" [attr.d]="model().areaPath" />
+        <path class="chart-line" [attr.d]="model().linePath" />
+        @for (pt of model().points; track pt.label) {
+          <circle class="chart-dot" [attr.cx]="pt.cx" [attr.cy]="pt.cy" r="4">
+            <title>{{ pt.tooltip }}</title>
+          </circle>
+        }
+      } @else {
+        @for (bar of model().bars; track bar.label) {
+          <rect
+            class="chart-bar"
+            [attr.x]="bar.x"
+            [attr.y]="bar.y"
+            [attr.width]="bar.width"
+            [attr.height]="bar.height"
+            rx="4"
+          >
+            <title>{{ bar.tooltip }}</title>
+          </rect>
+        }
+      }
+
+      <line
+        class="chart-axis"
+        [attr.x1]="padLeft"
+        [attr.x2]="plotRight"
+        [attr.y1]="baselineY"
+        [attr.y2]="baselineY"
+      />
+
+      @for (xl of model().xLabels; track xl.x) {
+        <text class="chart-x-label" [attr.x]="xl.x" [attr.y]="xl.y">
+          {{ xl.text }}
+        </text>
+      }
+    </svg>
+  } @else {
+    <div class="chart-empty">No chart data.</div>
+  }
+
+  @if (spec().stats && spec().stats!.length > 0) {
+    <div class="chart-stats">
+      @for (st of spec().stats!; track st.label) {
+        <div class="chart-stat">
+          <span class="chart-stat-label">{{ st.label }}</span>
+          <span class="chart-stat-value">{{ st.value }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>
