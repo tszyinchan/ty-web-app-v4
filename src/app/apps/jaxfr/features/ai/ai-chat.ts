@@ -7,6 +7,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -28,19 +29,55 @@ const QUICK_PROMPTS: AiQuickPrompt[] = [
       '幫我把這段文字改寫得更精簡：「今天上班事情很多，下午開了兩個會，原本想早點下班但還是處理完報表才離開，回家覺得有點累。」',
   },
   {
-    level: 'L2',
-    label: '查 Article',
+    level: 'Article',
+    label: '查文章',
     prompt: '幫我查最近 10 篇儲存的 article，列出版日期、作者和標題。',
   },
   {
-    level: 'L3',
-    label: 'Attendance 趨勢圖',
+    level: 'Attendance',
+    label: '工時趨勢圖',
     prompt: '分析最近 6 個月我的 work attendance 工時與上班時間趨勢，用長條圖呈現。',
   },
   {
     level: 'yyHome',
     label: '去年聖誕節',
     prompt: '去年聖誕節（2025-12-25）我在 yyHome 有什麼消費或吃飯紀錄？',
+  },
+  {
+    level: 'Fridge',
+    label: '冰箱快過期',
+    prompt: '幫我看 yyHome 冰箱目前有哪些庫存，特別列出 14 天內快過期或已過期的品項。',
+  },
+  {
+    level: 'Price',
+    label: '歷史價格',
+    prompt: '查一下 yyHome 最近紀錄過的價格，例如雞蛋（egg / 蛋）在不同店的價格。',
+  },
+  {
+    level: 'Daily Log',
+    label: '近 7 天狀態',
+    prompt: '整理我最近 7 天的 Daily Log 心情與完成率，順便畫一張完成項目長條圖。',
+  },
+  {
+    level: 'Workout',
+    label: '近 30 天運動',
+    prompt: '整理最近 30 天我的 Workout 次數與最常練的動作，畫每週次數圖。',
+  },
+  {
+    level: 'Ledger',
+    label: '定期到期提醒',
+    prompt: '列出 Ledger 未來 90 天內會到期的項目，以及各幣別目前總額。',
+  },
+  {
+    level: 'Blog',
+    label: '文章草稿清單',
+    prompt: '列出我目前的 Blog 文章，區分已發佈與草稿。',
+  },
+  {
+    level: 'Cross',
+    label: '跨表月度回顧',
+    prompt:
+      '幫我做一份跨表回顧：整理上個月我的上班總時數、運動次數、Daily Log 心情與完成率，還有 yyHome 的主要花費總額。',
   },
 ];
 
@@ -61,6 +98,9 @@ const QUICK_PROMPTS: AiQuickPrompt[] = [
 export class AiChat implements OnInit, OnDestroy {
   public aiService = inject(AiService);
   private headerService = inject(HeaderService);
+
+  /** True when embedded in the right-hand slide-over drawer. */
+  compact = input(false);
 
   private threadRef = viewChild<ElementRef<HTMLDivElement>>('threadEl');
 
@@ -83,6 +123,7 @@ export class AiChat implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.compact()) return;
     this.headerService.setConfig({
       backLink: '/welcome',
       title: 'AI Assistant',
@@ -103,7 +144,9 @@ export class AiChat implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.headerService.clear();
+    if (!this.compact()) {
+      this.headerService.clear();
+    }
   }
 
   async onSend(): Promise<void> {

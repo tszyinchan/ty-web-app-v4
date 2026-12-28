@@ -2,7 +2,7 @@
 
 The `/ai` page calls the Supabase Edge Function `supabase/functions/ai-chat`.
 Every database query runs with the signed-in user's own JWT, so Postgres RLS still applies.
-All tools in V1 are read-only (`search_articles`, `attendance_stats`, `yyhome_activity`).
+All tools are read-only (`search_articles`, `search_blog`, `attendance_stats`, `yyhome_activity`, `yyhome_fridge`, `yyhome_prices`, `query_daily_log`, `query_workouts`, `query_ledger`).
 
 ## 1. Deploy the Edge Function
 

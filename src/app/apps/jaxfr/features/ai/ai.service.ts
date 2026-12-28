@@ -1,4 +1,5 @@
-import { Injectable, NgZone, inject, signal } from '@angular/core';
+import { Injectable, NgZone, effect, inject, signal } from '@angular/core';
+import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { SupabaseService } from '../../../../core/services/supabase.service';
 import { AiChatResponse, AiChatTurn, AiUiMessage } from './ai.model';
@@ -10,6 +11,42 @@ interface EdgeErrorBody {
 }
 
 const MAX_CONTEXT_TURNS = 12;
+const MAX_STORED_MESSAGES = 40;
+const HISTORY_KEY_PREFIX = 'jaxfr.ai.history.';
+
+function readStoredMessages(userId: string): AiUiMessage[] {
+  try {
+    const raw = localStorage.getItem(`${HISTORY_KEY_PREFIX}${userId}`);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (m): m is AiUiMessage =>
+          Boolean(m) &&
+          typeof m === 'object' &&
+          typeof (m as AiUiMessage).id === 'string' &&
+          ((m as AiUiMessage).role === 'user' ||
+            (m as AiUiMessage).role === 'assistant') &&
+          typeof (m as AiUiMessage).content === 'string',
+      )
+      .slice(-MAX_STORED_MESSAGES);
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredMessages(userId: string, list: AiUiMessage[]): void {
+  try {
+    const trimmed = list.filter((m) => !m.isError).slice(-MAX_STORED_MESSAGES);
+    localStorage.setItem(
+      `${HISTORY_KEY_PREFIX}${userId}`,
+      JSON.stringify(trimmed),
+    );
+  } catch {
+    // Storage quota or private mode; keep in-memory state working.
+  }
+}
 
 function friendlyErrorMessage(code: string, detail?: string): string {
   switch (code) {
@@ -33,6 +70,7 @@ function friendlyErrorMessage(code: string, detail?: string): string {
 @Injectable({ providedIn: 'root' })
 export class AiService {
   private supabase = inject(SupabaseService).client;
+  private auth = inject(AuthService);
   private notification = inject(NotificationService);
   private zone = inject(NgZone);
 
@@ -40,12 +78,45 @@ export class AiService {
   loading = signal(false);
   activeModel = signal<string | null>(null);
   setupRequired = signal(false);
+  drawerOpen = signal(false);
 
   private seq = 0;
+  private hydratedUserId: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const userId = this.auth.userProfile()?.user_id ?? null;
+      if (userId === this.hydratedUserId) return;
+      this.hydratedUserId = userId;
+      this.messages.set(userId ? readStoredMessages(userId) : []);
+      this.setupRequired.set(false);
+    });
+  }
+
+  toggleDrawer(): void {
+    this.drawerOpen.update((open) => !open);
+  }
+
+  openDrawer(): void {
+    this.drawerOpen.set(true);
+  }
+
+  closeDrawer(): void {
+    this.drawerOpen.set(false);
+  }
 
   clearConversation(): void {
     this.messages.set([]);
     this.setupRequired.set(false);
+    if (this.hydratedUserId) {
+      writeStoredMessages(this.hydratedUserId, []);
+    }
+  }
+
+  private persistMessages(): void {
+    if (this.hydratedUserId) {
+      writeStoredMessages(this.hydratedUserId, this.messages());
+    }
   }
 
   async sendMessage(rawText: string): Promise<void> {
@@ -124,6 +195,7 @@ export class AiService {
             createdAt: Date.now(),
           },
         ]);
+        this.persistMessages();
         this.loading.set(false);
       });
     } catch (err: unknown) {

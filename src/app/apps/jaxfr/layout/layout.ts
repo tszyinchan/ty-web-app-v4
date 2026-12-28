@@ -1,10 +1,12 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { filter, map, startWith } from 'rxjs/operators';
 
+import { AccessService } from '../../../core/services/access.service';
 import { AppSettingsService } from '../../../core/services/app-settings.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { PresenceService } from '../../../core/services/presence.service';
@@ -12,6 +14,9 @@ import { PushService } from '../../../core/services/push.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { AppToolbar } from '../../../core/components/app-toolbar/app-toolbar';
 import { isCgPanelPath } from '../../../core/domains/cg/cg.util';
+import { AiChat } from '../features/ai/ai-chat';
+import { AiService } from '../features/ai/ai.service';
+import { AppFeatureService } from '../features/development/app-feature/app-feature.service';
 import { ShellAccount } from './shell-account';
 import { ShellSidebar } from './shell-sidebar';
 
@@ -63,7 +68,16 @@ function writeDesktopSidebarOpen(open: boolean): void {
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [AppToolbar, RouterOutlet, ShellSidebar, ShellAccount, MatIconModule],
+  imports: [
+    AppToolbar,
+    RouterOutlet,
+    RouterLink,
+    ShellSidebar,
+    ShellAccount,
+    AiChat,
+    MatButtonModule,
+    MatIconModule,
+  ],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
   host: {
@@ -77,7 +91,10 @@ export class Layout {
   private readonly theme = inject(ThemeService);
   private readonly breakpoint = inject(BreakpointObserver);
   private readonly auth = inject(AuthService);
+  private readonly access = inject(AccessService);
+  private readonly appFeatures = inject(AppFeatureService);
   private readonly presence = inject(PresenceService);
+  readonly aiService = inject(AiService);
 
   readonly isDrawer = signal(this.breakpoint.isMatched(SHELL_DRAWER_MQ));
   readonly desktopOpen = signal(readDesktopSidebarOpen());
@@ -137,6 +154,29 @@ export class Layout {
     { initialValue: this.isDailyLog(this.router.url) },
   );
 
+  readonly isAiRoute = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => this.isAi(event.urlAfterRedirects)),
+      startWith(this.isAi(this.router.url)),
+    ),
+    { initialValue: this.isAi(this.router.url) },
+  );
+
+  readonly canUseAi = computed(() => {
+    if (this.auth.isSuperAdmin()) return true;
+    const feature = this.appFeatures.features().find((f) => f.name === 'AI');
+    if (!feature) return false;
+    return (
+      this.access.hasFeature(feature.tb_tyapp_ap_ftr_id) &&
+      this.access.isAppActive(feature.app_id)
+    );
+  });
+
+  readonly showAiDrawer = computed(
+    () => this.aiService.drawerOpen() && !this.isAiRoute() && this.canUseAi(),
+  );
+
   /** CG Panel and Daily Log keep their own full-screen surface. */
   readonly showShellTop = computed(
     () => !this.isDailyLogRoute() && !this.isCgPanelRoute(),
@@ -162,7 +202,12 @@ export class Layout {
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.closeDrawer());
+      .subscribe((event) => {
+        this.closeDrawer();
+        if (this.isAi(event.urlAfterRedirects)) {
+          this.aiService.closeDrawer();
+        }
+      });
   }
 
   toggleSidebar(): void {
@@ -228,6 +273,10 @@ export class Layout {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.aiService.drawerOpen()) {
+      this.aiService.closeDrawer();
+      return;
+    }
     this.closeDrawer();
   }
 
@@ -242,5 +291,9 @@ export class Layout {
 
   private isDailyLog(url: string): boolean {
     return url.split('?')[0].startsWith('/daily-log');
+  }
+
+  private isAi(url: string): boolean {
+    return url.split(/[?#]/)[0].startsWith('/ai');
   }
 }

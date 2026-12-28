@@ -1,4 +1,4 @@
-<div class="ai-workspace">
+<div class="ai-workspace" [class.is-compact]="compact()">
   <div class="ai-thread" #threadEl>
     @if (aiService.messages().length === 0) {
       <div class="ai-empty">
@@ -6,7 +6,7 @@
         <h2>Jaxfr AI (V1 Read-Only)</h2>
         <p class="empty-desc">
           查詢透過你目前的登入權限（RLS）執行，不會修改或刪除任何資料。
-          支援純文字處理、Article 查詢、Work Attendance 統計與圖表、yyHome 紀錄查詢。
+          支援 Article、Blog、Work Attendance、yyHome（消費/飲食/冰箱/價格）、Daily Log、Workout 與 Ledger，對話會自動儲存在這台瀏覽器。
         </p>
 
         <div class="prompt-grid">

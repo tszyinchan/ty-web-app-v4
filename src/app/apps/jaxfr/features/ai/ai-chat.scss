@@ -14,6 +14,25 @@
   padding: 12px 16px 16px;
   box-sizing: border-box;
   gap: 12px;
+
+  &.is-compact {
+    max-width: none;
+    padding: 8px 12px 12px;
+    gap: 10px;
+
+    .ai-empty {
+      padding: 12px 4px;
+      margin: 0;
+    }
+
+    .prompt-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .message-bubble {
+      max-width: 96%;
+    }
+  }
 }
 
 .ai-thread {

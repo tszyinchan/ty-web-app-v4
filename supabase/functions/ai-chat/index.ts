@@ -20,7 +20,7 @@ const CORS_HEADERS = {
     'authorization, x-client-info, apikey, content-type',
 };
 
-const MAX_TOOL_ROUNDS = 4;
+const MAX_TOOL_ROUNDS = 6;
 const MAX_HISTORY_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 4000;
 
@@ -85,9 +85,16 @@ function buildSystemPrompt(timeZone: string): string {
     'Do not use em dashes.',
     'Available read-only tools:',
     '- search_articles: query saved articles (tyapp_article) by author, keyword, date range.',
+    '- search_blog: search personal blog posts (tyapp_blog_post) by keyword, tag, or status.',
     '- attendance_stats: compute work hours/shifts/days-off/avg start time trends and generate a chart from tyapp_work_attendance.',
     '- yyhome_activity: look up yyHome bills and meal/consumption records (tyapp_yyhome_bill, tyapp_yyhome_eat) for a date range, optionally with a spending chart.',
+    '- yyhome_fridge: check current yyHome fridge/pantry stock and expiring items.',
+    '- yyhome_prices: look up historical item/product prices in yyHome.',
+    '- query_daily_log: check moods, titles, and checklist completion in Daily Log, optionally with a chart.',
+    '- query_workouts: read Workout (fit) sessions, exercises, and sets, optionally with a weekly chart.',
+    '- query_ledger: read Ledger financial entries (deposits, savings, investments, FX, transfers) and maturing dates.',
     'Rules:',
+    '- For cross-table questions, call multiple relevant tools before synthesizing one clear summary.',
     '- For pure text tasks (rewrite, translate, summarize text the user pasted), reply directly without calling a tool.',
     '- Never invent database records, dates, or numbers. Call the matching tool first.',
     '- Never do your own totals when a tool already returns totals or statistics; quote the tool numbers.',
@@ -213,7 +220,13 @@ Deno.serve(async (req) => {
       for (const call of normalizedCalls) {
         const name = call.function?.name ?? '';
         const rawArgs = call.function?.arguments;
-        const result = await executeTool(supabase, name, rawArgs, timeZone);
+        const result = await executeTool(
+          supabase,
+          name,
+          rawArgs,
+          authData.user.id,
+          timeZone,
+        );
 
         trace.push({
           tool: name,

@@ -21,6 +21,13 @@ const MAX_ATTENDANCE_ROWS = 1000;
 const MAX_ATTENDANCE_BUCKETS = 60;
 const MAX_SNIPPET_LEN = 240;
 const MAX_YYHOME_SCAN_ROWS = 200;
+const MAX_DAILY_LOG_RANGE_DAYS = 93;
+const MAX_WORKOUT_RANGE_DAYS = 180;
+const MAX_WORKOUT_LIMIT = 25;
+const MAX_FRIDGE_LIMIT = 60;
+const MAX_PRICE_LIMIT = 30;
+const MAX_LEDGER_LIMIT = 60;
+const MAX_BLOG_LIMIT = 20;
 
 export interface ChartSeries {
   name: string;
@@ -69,6 +76,37 @@ export const TOOL_SPECS: ToolSpec[] = [
           date_to: {
             type: 'string',
             description: 'Inclusive end publish_date in YYYY-MM-DD format.',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max rows to return (1 to 20, default 10).',
+          },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'search_blog',
+      description:
+        'Search personal blog posts in tyapp_blog_post by keyword, tag, or status (draft, published, all). Does not expose private_notes.',
+      parameters: {
+        type: 'object',
+        properties: {
+          keyword: {
+            type: 'string',
+            description: 'Keyword matching title, summary, or body.',
+          },
+          tag: {
+            type: 'string',
+            description: 'Filter posts containing this tag.',
+          },
+          status: {
+            type: 'string',
+            enum: ['all', 'published', 'draft'],
+            description: 'Post status filter. Default all.',
           },
           limit: {
             type: 'number',
@@ -156,6 +194,174 @@ export const TOOL_SPECS: ToolSpec[] = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'yyhome_fridge',
+      description:
+        'Check current yyHome fridge/pantry stock (remaining items via tyapp_yyhome_fridge RPC). Supports keyword filter and expiring_within_days.',
+      parameters: {
+        type: 'object',
+        properties: {
+          keyword: {
+            type: 'string',
+            description:
+              'Optional substring filter for item, product, brand, or vendor name.',
+          },
+          expiring_within_days: {
+            type: 'number',
+            description:
+              'If set, only return items with an expiry_date on or before today + N days (includes already expired items).',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max rows to return (1 to 60, default 30).',
+          },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'yyhome_prices',
+      description:
+        'Search historical product prices in tyapp_yyhome_price by item name, product name, brand, or vendor.',
+      parameters: {
+        type: 'object',
+        properties: {
+          keyword: {
+            type: 'string',
+            description:
+              'Substring to match item name (zh/en), product name, brand, or vendor.',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max rows to return (1 to 30, default 15).',
+          },
+        },
+        required: ['keyword'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'query_daily_log',
+      description:
+        'Read the signed-in user Daily Log moods, titles, and checklist completion for a date range (max 93 days). Computes completion stats and can output a chart.',
+      parameters: {
+        type: 'object',
+        properties: {
+          date_from: {
+            type: 'string',
+            description:
+              'Inclusive start log_date in YYYY-MM-DD format. Defaults to 6 days ago.',
+          },
+          date_to: {
+            type: 'string',
+            description:
+              'Inclusive end log_date in YYYY-MM-DD format. Defaults to today.',
+          },
+          keyword: {
+            type: 'string',
+            description:
+              'Optional substring filter for item text, title, or remarks.',
+          },
+          with_chart: {
+            type: 'boolean',
+            description:
+              'Set true to include a bar chart of completed items per day.',
+          },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'query_workouts',
+      description:
+        'Read workout sessions, exercises, and sets from tyapp_fit_session for a date range (max 180 days). Computes session count and exercise frequency and can output a weekly bar chart.',
+      parameters: {
+        type: 'object',
+        properties: {
+          date_from: {
+            type: 'string',
+            description:
+              'Inclusive start session_date in YYYY-MM-DD format. Defaults to 30 days ago.',
+          },
+          date_to: {
+            type: 'string',
+            description:
+              'Inclusive end session_date in YYYY-MM-DD format. Defaults to today.',
+          },
+          exercise: {
+            type: 'string',
+            description:
+              'Optional substring filter on exercise_name or session_title.',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max sessions returned (1 to 25, default 15).',
+          },
+          with_chart: {
+            type: 'boolean',
+            description:
+              'Set true to include a weekly workout session chart.',
+          },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'query_ledger',
+      description:
+        'Read Ledger financial entries (fixed deposits, savings, investments, FX conversions, transfers) and summarize totals by currency and type. Can filter by maturing_within_days or entry_type.',
+      parameters: {
+        type: 'object',
+        properties: {
+          entry_type: {
+            type: 'string',
+            enum: [
+              'all',
+              'fixed_deposit',
+              'savings',
+              'investment',
+              'fx',
+              'transfer_out',
+            ],
+            description: 'Optional entry type filter. Default all.',
+          },
+          currency: {
+            type: 'string',
+            enum: ['all', 'USD', 'CAD', 'HKD'],
+            description: 'Optional currency filter. Default all.',
+          },
+          institution: {
+            type: 'string',
+            description: 'Optional substring filter on institution name.',
+          },
+          maturing_within_days: {
+            type: 'number',
+            description:
+              'If set, only return entries whose end_date is between today and today + N days.',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max detail rows returned (1 to 60, default 30).',
+          },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
 ];
 
 export const KNOWN_TOOL_NAMES: ReadonlySet<string> = new Set(
@@ -166,7 +372,12 @@ function asTrimmedString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-function clampInt(value: unknown, min: number, max: number, fallback: number): number {
+function clampInt(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.max(min, Math.min(max, Math.floor(n)));
@@ -181,7 +392,10 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-function snippetOf(text: string | null | undefined, max = MAX_SNIPPET_LEN): string {
+function snippetOf(
+  text: string | null | undefined,
+  max = MAX_SNIPPET_LEN,
+): string {
   const clean = (text ?? '').replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
   return `${clean.slice(0, max - 1)}…`;
@@ -215,6 +429,27 @@ function calculateWorkingHours(
 function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
   if (!value) return null;
   return Array.isArray(value) ? (value[0] ?? null) : value;
+}
+
+function clampDateRange(
+  rawFrom: unknown,
+  rawTo: unknown,
+  defaultDaysBack: number,
+  maxDays: number,
+  timeZone: string,
+): { dateFrom: string; dateTo: string } {
+  const today = todayIn(timeZone);
+  let dateTo = isDateString(rawTo) ? rawTo : today;
+  let dateFrom = isDateString(rawFrom)
+    ? rawFrom
+    : addDays(dateTo, -defaultDaysBack);
+  if (dateFrom > dateTo) {
+    [dateFrom, dateTo] = [dateTo, dateFrom];
+  }
+  if (daysBetween(dateFrom, dateTo) > maxDays) {
+    dateFrom = addDays(dateTo, -maxDays);
+  }
+  return { dateFrom, dateTo };
 }
 
 interface ArticleRow {
@@ -292,6 +527,71 @@ async function runSearchArticles(
   };
 }
 
+interface BlogRow {
+  tb_tyapp_blog_pst_id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string | null;
+  tags: string[] | null;
+  status: number;
+  published_at: string | null;
+  remarks: string | null;
+}
+
+async function runSearchBlog(
+  supabase: SupabaseClient,
+  args: Record<string, unknown>,
+): Promise<ToolExecutionResult> {
+  const keyword = sanitizeSearchTerm(asTrimmedString(args['keyword']));
+  const tag = asTrimmedString(args['tag']);
+  const statusArg = asTrimmedString(args['status']);
+  const limit = clampInt(args['limit'], 1, MAX_BLOG_LIMIT, 10);
+
+  let query = supabase
+    .from('tyapp_blog_post')
+    .select(
+      'tb_tyapp_blog_pst_id, slug, title, summary, body, tags, status, published_at, remarks',
+    )
+    .is('deleted_at', null)
+    .order('published_at', { ascending: false, nullsFirst: true })
+    .limit(limit);
+
+  if (statusArg === 'published') query = query.eq('status', 1);
+  if (statusArg === 'draft') query = query.eq('status', 0);
+  if (tag) query = query.contains('tags', [tag]);
+  if (keyword) {
+    query = query.or(
+      `title.ilike.%${keyword}%,summary.ilike.%${keyword}%,body.ilike.%${keyword}%`,
+    );
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    return {
+      payload: { error: error.message },
+      rowCount: 0,
+      summary: `Blog query failed: ${error.message}`,
+    };
+  }
+
+  const rows = ((data as BlogRow[] | null) ?? []).map((r) => ({
+    slug: r.slug,
+    title: r.title,
+    status: r.status === 1 ? 'published' : 'draft',
+    published_at: r.published_at,
+    tags: r.tags ?? [],
+    summary: r.summary,
+    snippet: snippetOf(r.body),
+  }));
+
+  return {
+    payload: { count: rows.length, posts: rows },
+    rowCount: rows.length,
+    summary: `Found ${rows.length} blog post(s)`,
+  };
+}
+
 interface AttendanceRow {
   work_date: string;
   start_time: string | null;
@@ -313,18 +613,13 @@ async function runAttendanceStats(
   args: Record<string, unknown>,
   timeZone: string,
 ): Promise<ToolExecutionResult> {
-  const today = todayIn(timeZone);
-  let dateTo = isDateString(args['date_to']) ? args['date_to'] : today;
-  let dateFrom = isDateString(args['date_from'])
-    ? args['date_from']
-    : addDays(dateTo, -180);
-
-  if (dateFrom > dateTo) {
-    [dateFrom, dateTo] = [dateTo, dateFrom];
-  }
-  if (daysBetween(dateFrom, dateTo) > MAX_ATTENDANCE_RANGE_DAYS) {
-    dateFrom = addDays(dateTo, -MAX_ATTENDANCE_RANGE_DAYS);
-  }
+  const { dateFrom, dateTo } = clampDateRange(
+    args['date_from'],
+    args['date_to'],
+    180,
+    MAX_ATTENDANCE_RANGE_DAYS,
+    timeZone,
+  );
 
   const rawGroup = asTrimmedString(args['group_by']);
   const groupBy: 'day' | 'week' | 'month' =
@@ -383,7 +678,10 @@ async function runAttendanceStats(
   }
 
   const bucketMap = new Map<string, BucketAcc>();
-  const empMap = new Map<string, { name: string; hours: number; shifts: number }>();
+  const empMap = new Map<
+    string,
+    { name: string; hours: number; shifts: number }
+  >();
 
   let totalHours = 0;
   let totalShifts = 0;
@@ -468,7 +766,8 @@ async function runAttendanceStats(
     }));
 
   const roundedTotal = round2(totalHours);
-  const avgHoursPerShift = totalShifts > 0 ? round2(totalHours / totalShifts) : 0;
+  const avgHoursPerShift =
+    totalShifts > 0 ? round2(totalHours / totalShifts) : 0;
   const avgStartTime =
     startHourCount > 0 ? formatHour(startHourSum / startHourCount) : null;
 
@@ -734,13 +1033,19 @@ async function runYyhomeActivity(
   }
 
   let chart: ChartSpec | undefined;
-  if (withChart && daysBetween(dateFrom, dateTo) >= 1 && currencyOutTotal.size > 0) {
+  if (
+    withChart &&
+    daysBetween(dateFrom, dateTo) >= 1 &&
+    currencyOutTotal.size > 0
+  ) {
     const dominantCurrency = Array.from(currencyOutTotal.entries()).sort(
       (a, b) => b[1] - a[1],
     )[0][0];
     const byDate = dailyOutByCurrency.get(dominantCurrency);
     if (byDate && byDate.size >= 2) {
-      const labels = Array.from(byDate.keys()).sort().slice(-MAX_ATTENDANCE_BUCKETS);
+      const labels = Array.from(byDate.keys())
+        .sort()
+        .slice(-MAX_ATTENDANCE_BUCKETS);
       const values = labels.map((d) => byDate.get(d) ?? 0);
       chart = {
         title: `yyHome Spending (${dominantCurrency})`,
@@ -780,10 +1085,705 @@ async function runYyhomeActivity(
   };
 }
 
+interface FridgeRpcRow {
+  home_amount: number;
+  home_unit: string | null;
+  expiry_date: string | null;
+  eat_priority: number;
+  remaining: number;
+  eaten: number;
+  item_name_zh: string | null;
+  item_name_en: string | null;
+  vendor_name: string | null;
+  product_name: string | null;
+  product_name_zh: string | null;
+  brand: string | null;
+}
+
+async function runYyhomeFridge(
+  supabase: SupabaseClient,
+  args: Record<string, unknown>,
+  timeZone: string,
+): Promise<ToolExecutionResult> {
+  const keyword = asTrimmedString(args['keyword']).toLowerCase();
+  const hasExpiryFilter =
+    args['expiring_within_days'] !== undefined &&
+    args['expiring_within_days'] !== null;
+  const expiringDays = hasExpiryFilter
+    ? clampInt(args['expiring_within_days'], 0, 365, 14)
+    : null;
+  const limit = clampInt(args['limit'], 1, MAX_FRIDGE_LIMIT, 30);
+
+  const { data, error } = await supabase.rpc('tyapp_yyhome_fridge');
+  if (error) {
+    return {
+      payload: { error: error.message },
+      rowCount: 0,
+      summary: `Fridge query failed: ${error.message}`,
+    };
+  }
+
+  const today = todayIn(timeZone);
+  const cutoff = expiringDays !== null ? addDays(today, expiringDays) : null;
+
+  const all = ((data as FridgeRpcRow[] | null) ?? []).map((r) => ({
+    item_zh: r.item_name_zh ?? '',
+    item_en: r.item_name_en ?? '',
+    product_name: r.product_name_zh || r.product_name || '',
+    brand: r.brand ?? '',
+    vendor: r.vendor_name ?? '',
+    remaining: round2(Number(r.remaining) || 0),
+    unit: r.home_unit ?? '',
+    expiry_date: r.expiry_date,
+    eat_priority: r.eat_priority,
+    days_to_expiry: r.expiry_date ? daysBetween(today, r.expiry_date) : null,
+  }));
+
+  let filtered = all.filter((r) => r.remaining > 0);
+  if (keyword) {
+    filtered = filtered.filter((r) =>
+      `${r.item_zh} ${r.item_en} ${r.product_name} ${r.brand} ${r.vendor}`
+        .toLowerCase()
+        .includes(keyword),
+    );
+  }
+  if (cutoff) {
+    filtered = filtered.filter(
+      (r) => r.expiry_date !== null && r.expiry_date <= cutoff,
+    );
+  }
+
+  filtered.sort((a, b) => {
+    if (a.expiry_date && b.expiry_date)
+      return a.expiry_date.localeCompare(b.expiry_date);
+    if (a.expiry_date) return -1;
+    if (b.expiry_date) return 1;
+    return b.eat_priority - a.eat_priority;
+  });
+
+  const expiringSoonCount = all.filter(
+    (r) => r.remaining > 0 && r.days_to_expiry !== null && r.days_to_expiry <= 7,
+  ).length;
+
+  return {
+    payload: {
+      total_in_stock: all.filter((r) => r.remaining > 0).length,
+      expiring_within_7_days: expiringSoonCount,
+      matched_count: filtered.length,
+      items: filtered.slice(0, limit),
+    },
+    rowCount: filtered.length,
+    summary: `Found ${filtered.length} fridge item(s)`,
+  };
+}
+
+interface PriceEmbedRow {
+  priced_at: string;
+  product_name: string | null;
+  product_name_zh: string | null;
+  brand: string | null;
+  currency: string;
+  packed_price: number | null;
+  marked_price: number | null;
+  marked_amount: number | null;
+  marked_unit: string | null;
+  packed_amount: number | null;
+  packed_unit: string | null;
+  is_organic: boolean | null;
+  remarks: string | null;
+  item:
+    | { name_zh: string; name_en: string | null }
+    | { name_zh: string; name_en: string | null }[]
+    | null;
+  vendor: { name: string } | { name: string }[] | null;
+}
+
+async function runYyhomePrices(
+  supabase: SupabaseClient,
+  args: Record<string, unknown>,
+): Promise<ToolExecutionResult> {
+  const keyword = asTrimmedString(args['keyword']).toLowerCase();
+  const limit = clampInt(args['limit'], 1, MAX_PRICE_LIMIT, 15);
+  if (!keyword) {
+    return {
+      payload: { error: 'keyword_required' },
+      rowCount: 0,
+      summary: 'Keyword is required for price lookup',
+    };
+  }
+
+  const { data, error } = await supabase
+    .from('tyapp_yyhome_price')
+    .select(
+      'priced_at, product_name, product_name_zh, brand, currency, packed_price, marked_price, marked_amount, marked_unit, packed_amount, packed_unit, is_organic, remarks, item:tyapp_yyhome_item(name_zh, name_en), vendor:tyapp_yyhome_vendor(name)',
+    )
+    .is('deleted_at', null)
+    .order('priced_at', { ascending: false })
+    .limit(MAX_YYHOME_SCAN_ROWS);
+
+  if (error) {
+    return {
+      payload: { error: error.message },
+      rowCount: 0,
+      summary: `Price query failed: ${error.message}`,
+    };
+  }
+
+  const matched = ((data as PriceEmbedRow[] | null) ?? [])
+    .map((p) => {
+      const item = unwrapOne(p.item);
+      const vendor = unwrapOne(p.vendor);
+      return {
+        priced_at: p.priced_at,
+        item_zh: item?.name_zh ?? '',
+        item_en: item?.name_en ?? '',
+        product_name: p.product_name_zh || p.product_name || '',
+        brand: p.brand ?? '',
+        vendor: vendor?.name ?? '',
+        currency: p.currency,
+        packed_price: p.packed_price,
+        packed_amount: p.packed_amount,
+        packed_unit: p.packed_unit,
+        marked_price: p.marked_price,
+        marked_amount: p.marked_amount,
+        marked_unit: p.marked_unit,
+        is_organic: p.is_organic,
+        remarks: p.remarks,
+      };
+    })
+    .filter((p) =>
+      `${p.item_zh} ${p.item_en} ${p.product_name} ${p.brand} ${p.vendor} ${p.remarks ?? ''}`
+        .toLowerCase()
+        .includes(keyword),
+    );
+
+  return {
+    payload: {
+      keyword,
+      matched_count: matched.length,
+      prices: matched.slice(0, limit),
+    },
+    rowCount: matched.length,
+    summary: `Found ${matched.length} price record(s)`,
+  };
+}
+
+interface DailyLogDayRow {
+  log_date: string;
+  mood_key: string | null;
+  title: string | null;
+}
+
+interface DailyLogDayItemRow {
+  log_date: string;
+  item_id: string;
+  completed_at: string | null;
+  remarks: string | null;
+}
+
+interface DailyLogLibRow {
+  tb_tyapp_dl_itm_id: string;
+  item_text: string;
+  emoji: string | null;
+}
+
+async function runQueryDailyLog(
+  supabase: SupabaseClient,
+  args: Record<string, unknown>,
+  userId: string,
+  timeZone: string,
+): Promise<ToolExecutionResult> {
+  const { dateFrom, dateTo } = clampDateRange(
+    args['date_from'],
+    args['date_to'],
+    6,
+    MAX_DAILY_LOG_RANGE_DAYS,
+    timeZone,
+  );
+  const keyword = asTrimmedString(args['keyword']).toLowerCase();
+  const withChart = args['with_chart'] === true;
+
+  const [daysRes, itemsRes, libRes] = await Promise.all([
+    supabase
+      .from('tyapp_daily_log_day')
+      .select('log_date, mood_key, title')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      .gte('log_date', dateFrom)
+      .lte('log_date', dateTo)
+      .order('log_date', { ascending: true }),
+    supabase
+      .from('tyapp_daily_log_day_item')
+      .select('log_date, item_id, completed_at, remarks')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      .gte('log_date', dateFrom)
+      .lte('log_date', dateTo)
+      .order('log_date', { ascending: true })
+      .order('sort_order', { ascending: true })
+      .limit(500),
+    supabase
+      .from('tyapp_daily_log_item')
+      .select('tb_tyapp_dl_itm_id, item_text, emoji')
+      .eq('user_id', userId)
+      .is('deleted_at', null),
+  ]);
+
+  if (daysRes.error || itemsRes.error || libRes.error) {
+    const msg =
+      daysRes.error?.message ||
+      itemsRes.error?.message ||
+      libRes.error?.message ||
+      'error';
+    return {
+      payload: { error: msg },
+      rowCount: 0,
+      summary: `Daily Log query failed: ${msg}`,
+    };
+  }
+
+  const libMap = new Map<string, DailyLogLibRow>();
+  for (const l of (libRes.data as DailyLogLibRow[] | null) ?? []) {
+    libMap.set(l.tb_tyapp_dl_itm_id, l);
+  }
+
+  interface DayAcc {
+    date: string;
+    mood: string | null;
+    title: string | null;
+    completed: number;
+    total: number;
+    items: { text: string; done: boolean; remarks: string | null }[];
+  }
+
+  const dayMap = new Map<string, DayAcc>();
+  const moodCounts = new Map<string, number>();
+
+  for (const d of (daysRes.data as DailyLogDayRow[] | null) ?? []) {
+    dayMap.set(d.log_date, {
+      date: d.log_date,
+      mood: d.mood_key,
+      title: d.title,
+      completed: 0,
+      total: 0,
+      items: [],
+    });
+    if (d.mood_key)
+      moodCounts.set(d.mood_key, (moodCounts.get(d.mood_key) ?? 0) + 1);
+  }
+
+  let totalItems = 0;
+  let totalCompleted = 0;
+
+  for (const row of (itemsRes.data as DailyLogDayItemRow[] | null) ?? []) {
+    const lib = libMap.get(row.item_id);
+    const label = lib
+      ? `${lib.emoji ? `${lib.emoji} ` : ''}${lib.item_text}`
+      : row.item_id;
+    let day = dayMap.get(row.log_date);
+    if (!day) {
+      day = {
+        date: row.log_date,
+        mood: null,
+        title: null,
+        completed: 0,
+        total: 0,
+        items: [],
+      };
+      dayMap.set(row.log_date, day);
+    }
+    const done = Boolean(row.completed_at);
+    if (
+      keyword &&
+      !`${label} ${row.remarks ?? ''} ${day.title ?? ''}`
+        .toLowerCase()
+        .includes(keyword)
+    ) {
+      continue;
+    }
+    day.total += 1;
+    totalItems += 1;
+    if (done) {
+      day.completed += 1;
+      totalCompleted += 1;
+    }
+    day.items.push({ text: label, done, remarks: row.remarks });
+  }
+
+  const days = Array.from(dayMap.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter(
+      (d) =>
+        !keyword ||
+        d.items.length > 0 ||
+        (d.title ?? '').toLowerCase().includes(keyword),
+    );
+
+  const completionRate =
+    totalItems > 0 ? round2((totalCompleted / totalItems) * 100) : 0;
+
+  const moodSummary: Record<string, number> = {};
+  for (const [k, v] of moodCounts.entries()) moodSummary[k] = v;
+
+  const chart: ChartSpec | undefined =
+    withChart && days.length > 0
+      ? {
+          title: 'Daily Log Completed Items',
+          subtitle: `${dateFrom} to ${dateTo}`,
+          type: 'bar',
+          unit: 'items',
+          labels: days.slice(-MAX_ATTENDANCE_BUCKETS).map((d) => d.date),
+          series: [
+            {
+              name: 'Completed',
+              values: days
+                .slice(-MAX_ATTENDANCE_BUCKETS)
+                .map((d) => d.completed),
+            },
+          ],
+          stats: [
+            { label: 'Days', value: `${days.length}` },
+            { label: 'Completed', value: `${totalCompleted}/${totalItems}` },
+            { label: 'Rate', value: `${completionRate}%` },
+          ],
+        }
+      : undefined;
+
+  return {
+    payload: {
+      date_from: dateFrom,
+      date_to: dateTo,
+      days_count: days.length,
+      total_items: totalItems,
+      total_completed: totalCompleted,
+      completion_rate_pct: completionRate,
+      mood_counts: moodSummary,
+      days: days.slice(-31).map((d) => ({
+        date: d.date,
+        mood: d.mood,
+        title: d.title,
+        completed: d.completed,
+        total: d.total,
+        items: d.items.slice(0, 12),
+      })),
+    },
+    rowCount: days.length,
+    summary: `Found ${days.length} daily log day(s), ${totalCompleted}/${totalItems} done`,
+    chart,
+  };
+}
+
+interface FitSetRow {
+  set_no: number;
+  weight_value: number | null;
+  weight_unit: string | null;
+  reps_value: number | null;
+  duration_sec: number | null;
+  distance_value: number | null;
+  distance_unit: string | null;
+  calories_value: number | null;
+  deleted_at: string | null;
+}
+
+interface FitEntryRow {
+  exercise_name: string;
+  entry_type: string;
+  remarks: string | null;
+  deleted_at: string | null;
+  sets: FitSetRow[] | null;
+}
+
+interface FitSessionRow {
+  session_date: string;
+  session_title: string | null;
+  location: string | null;
+  remarks: string | null;
+  entries: FitEntryRow[] | null;
+}
+
+async function runQueryWorkouts(
+  supabase: SupabaseClient,
+  args: Record<string, unknown>,
+  userId: string,
+  timeZone: string,
+): Promise<ToolExecutionResult> {
+  const { dateFrom, dateTo } = clampDateRange(
+    args['date_from'],
+    args['date_to'],
+    30,
+    MAX_WORKOUT_RANGE_DAYS,
+    timeZone,
+  );
+  const exerciseFilter = asTrimmedString(args['exercise']).toLowerCase();
+  const limit = clampInt(args['limit'], 1, MAX_WORKOUT_LIMIT, 15);
+  const withChart = args['with_chart'] === true;
+
+  const { data, error } = await supabase
+    .from('tyapp_fit_session')
+    .select(
+      'session_date, session_title, location, remarks, entries:tyapp_fit_entry(exercise_name, entry_type, remarks, deleted_at, sets:tyapp_fit_entry_set(set_no, weight_value, weight_unit, reps_value, duration_sec, distance_value, distance_unit, calories_value, deleted_at))',
+    )
+    .eq('user_id', userId)
+    .eq('is_pattern', false)
+    .is('deleted_at', null)
+    .gte('session_date', dateFrom)
+    .lte('session_date', dateTo)
+    .order('session_date', { ascending: false })
+    .limit(100);
+
+  if (error) {
+    return {
+      payload: { error: error.message },
+      rowCount: 0,
+      summary: `Workout query failed: ${error.message}`,
+    };
+  }
+
+  const weekCounts = new Map<string, number>();
+  const exerciseCounts = new Map<string, number>();
+
+  const sessions = ((data as FitSessionRow[] | null) ?? [])
+    .map((s) => {
+      const liveEntries = (s.entries ?? [])
+        .filter((e) => !e.deleted_at)
+        .map((e) => {
+          const liveSets = (e.sets ?? [])
+            .filter((st) => !st.deleted_at)
+            .sort((a, b) => a.set_no - b.set_no)
+            .map((st) => ({
+              set_no: st.set_no,
+              weight:
+                st.weight_value !== null
+                  ? `${st.weight_value}${st.weight_unit ?? ''}`
+                  : null,
+              reps: st.reps_value,
+              duration_sec: st.duration_sec,
+              distance:
+                st.distance_value !== null
+                  ? `${st.distance_value}${st.distance_unit ?? ''}`
+                  : null,
+              calories: st.calories_value,
+            }));
+          return {
+            exercise: e.exercise_name,
+            type: e.entry_type,
+            set_count: liveSets.length,
+            sets: liveSets.slice(0, 6),
+          };
+        });
+      return {
+        date: s.session_date,
+        title: s.session_title,
+        location: s.location,
+        remarks: s.remarks ? snippetOf(s.remarks, 100) : null,
+        exercises: liveEntries,
+      };
+    })
+    .filter((s) => {
+      if (!exerciseFilter) return true;
+      return (
+        (s.title ?? '').toLowerCase().includes(exerciseFilter) ||
+        s.exercises.some((e) =>
+          e.exercise.toLowerCase().includes(exerciseFilter),
+        )
+      );
+    });
+
+  for (const s of sessions) {
+    const wk = weekStartOf(s.date);
+    weekCounts.set(wk, (weekCounts.get(wk) ?? 0) + 1);
+    for (const e of s.exercises) {
+      exerciseCounts.set(e.exercise, (exerciseCounts.get(e.exercise) ?? 0) + 1);
+    }
+  }
+
+  const topExercises = Array.from(exerciseCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([name, count]) => ({ name, count }));
+
+  const weekLabels = Array.from(weekCounts.keys())
+    .sort()
+    .slice(-MAX_ATTENDANCE_BUCKETS);
+  const chart: ChartSpec | undefined =
+    withChart && weekLabels.length > 0
+      ? {
+          title: 'Workouts per Week',
+          subtitle: `${dateFrom} to ${dateTo}`,
+          type: 'bar',
+          unit: 'sessions',
+          labels: weekLabels,
+          series: [
+            {
+              name: 'Sessions',
+              values: weekLabels.map((wk) => weekCounts.get(wk) ?? 0),
+            },
+          ],
+          stats: [
+            { label: 'Sessions', value: `${sessions.length}` },
+            { label: 'Weeks', value: `${weekLabels.length}` },
+          ],
+        }
+      : undefined;
+
+  return {
+    payload: {
+      date_from: dateFrom,
+      date_to: dateTo,
+      session_count: sessions.length,
+      top_exercises: topExercises,
+      sessions: sessions.slice(0, limit),
+    },
+    rowCount: sessions.length,
+    summary: `Found ${sessions.length} workout session(s)`,
+    chart,
+  };
+}
+
+interface LedgerRow {
+  entry_major: number;
+  entry_minor: number | null;
+  entry_type: number;
+  money_owner: number;
+  institution: string;
+  currency: string;
+  amount: number;
+  start_date: string;
+  end_date: string | null;
+  term_label: string | null;
+  annual_rate: number | null;
+  interest: number | null;
+  fx_to_currency: string | null;
+  fx_to_amount: number | null;
+  needs_review: boolean;
+  remarks: string | null;
+}
+
+const LEDGER_TYPE_NAME: Record<number, string> = {
+  1: 'fixed_deposit',
+  2: 'savings',
+  3: 'investment',
+  4: 'fx',
+  5: 'transfer_out',
+};
+
+const LEDGER_TYPE_CODE: Record<string, number> = {
+  fixed_deposit: 1,
+  savings: 2,
+  investment: 3,
+  fx: 4,
+  transfer_out: 5,
+};
+
+async function runQueryLedger(
+  supabase: SupabaseClient,
+  args: Record<string, unknown>,
+  timeZone: string,
+): Promise<ToolExecutionResult> {
+  const typeArg = asTrimmedString(args['entry_type']);
+  const currencyArg = asTrimmedString(args['currency']);
+  const institutionFilter = asTrimmedString(args['institution']).toLowerCase();
+  const hasMaturing =
+    args['maturing_within_days'] !== undefined &&
+    args['maturing_within_days'] !== null;
+  const maturingDays = hasMaturing
+    ? clampInt(args['maturing_within_days'], 0, 730, 60)
+    : null;
+  const limit = clampInt(args['limit'], 1, MAX_LEDGER_LIMIT, 30);
+
+  let query = supabase
+    .from('tyapp_ledger_entry')
+    .select(
+      'entry_major, entry_minor, entry_type, money_owner, institution, currency, amount, start_date, end_date, term_label, annual_rate, interest, fx_to_currency, fx_to_amount, needs_review, remarks',
+    )
+    .is('deleted_at', null)
+    .eq('status', RECORD_ACTIVE)
+    .order('end_date', { ascending: true, nullsFirst: false })
+    .order('start_date', { ascending: false })
+    .limit(200);
+
+  if (typeArg && typeArg !== 'all' && LEDGER_TYPE_CODE[typeArg]) {
+    query = query.eq('entry_type', LEDGER_TYPE_CODE[typeArg]);
+  }
+  if (currencyArg && currencyArg !== 'all') {
+    query = query.eq('currency', currencyArg);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    return {
+      payload: { error: error.message },
+      rowCount: 0,
+      summary: `Ledger query failed: ${error.message}`,
+    };
+  }
+
+  const today = todayIn(timeZone);
+  const cutoff = maturingDays !== null ? addDays(today, maturingDays) : null;
+
+  const filtered = ((data as LedgerRow[] | null) ?? [])
+    .filter((r) => {
+      if (
+        institutionFilter &&
+        !r.institution.toLowerCase().includes(institutionFilter)
+      ) {
+        return false;
+      }
+      if (cutoff) {
+        if (!r.end_date) return false;
+        if (r.end_date < today || r.end_date > cutoff) return false;
+      }
+      return true;
+    })
+    .map((r) => ({
+      ref:
+        r.entry_minor !== null
+          ? `${r.entry_major}.${r.entry_minor}`
+          : `${r.entry_major}`,
+      type: LEDGER_TYPE_NAME[r.entry_type] ?? String(r.entry_type),
+      owner: r.money_owner === 1 ? 'parents' : 'self',
+      institution: r.institution,
+      currency: r.currency,
+      amount: round2(Number(r.amount) || 0),
+      start_date: r.start_date,
+      end_date: r.end_date,
+      term_label: r.term_label,
+      annual_rate: r.annual_rate,
+      interest: r.interest,
+      fx_to: r.fx_to_currency
+        ? `${r.fx_to_amount ?? ''} ${r.fx_to_currency}`.trim()
+        : null,
+      needs_review: r.needs_review,
+      remarks: r.remarks ? snippetOf(r.remarks, 100) : null,
+    }));
+
+  const totalsByCurrencyType = new Map<string, number>();
+  for (const r of filtered) {
+    const key = `${r.type}:${r.currency}`;
+    totalsByCurrencyType.set(
+      key,
+      round2((totalsByCurrencyType.get(key) ?? 0) + r.amount),
+    );
+  }
+  const totalsObj: Record<string, number> = {};
+  for (const [k, v] of totalsByCurrencyType.entries()) totalsObj[k] = v;
+
+  return {
+    payload: {
+      count: filtered.length,
+      totals_by_type_currency: totalsObj,
+      entries: filtered.slice(0, limit),
+    },
+    rowCount: filtered.length,
+    summary: `Found ${filtered.length} ledger entry(s)`,
+  };
+}
+
 export async function executeTool(
   supabase: SupabaseClient,
   name: string,
   rawArgs: string,
+  userId: string,
   timeZone: string,
 ): Promise<ToolExecutionResult> {
   let args: Record<string, unknown> = {};
@@ -805,10 +1805,22 @@ export async function executeTool(
   switch (name) {
     case 'search_articles':
       return runSearchArticles(supabase, args);
+    case 'search_blog':
+      return runSearchBlog(supabase, args);
     case 'attendance_stats':
       return runAttendanceStats(supabase, args, timeZone);
     case 'yyhome_activity':
       return runYyhomeActivity(supabase, args, timeZone);
+    case 'yyhome_fridge':
+      return runYyhomeFridge(supabase, args, timeZone);
+    case 'yyhome_prices':
+      return runYyhomePrices(supabase, args);
+    case 'query_daily_log':
+      return runQueryDailyLog(supabase, args, userId, timeZone);
+    case 'query_workouts':
+      return runQueryWorkouts(supabase, args, userId, timeZone);
+    case 'query_ledger':
+      return runQueryLedger(supabase, args, timeZone);
     default:
       return {
         payload: { error: `unknown_tool: ${name}` },
