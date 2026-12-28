@@ -1,11 +1,11 @@
 @use '../../../../styles/shared-calendar';
-@use '../../../../styles/aero' as aero;
+@use '../../../../styles/surface' as surface;
 
 :host {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  @include aero.body-surface;
+  @include surface.body-surface;
 }
 
 .public-washlog-page {
@@ -13,7 +13,7 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--app-font);
 }
 
 app-toolbar {
@@ -25,9 +25,9 @@ app-toolbar {
   min-height: 0;
   overflow: auto;
   margin: 8px;
-  border: 1px solid #c5d5e4;
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), #eaf4fc);
+  border: 1px solid var(--app-border-subtle);
+  border-radius: var(--app-radius);
+  background: var(--app-surface-raised);
 }
 
 .standard-list-view {
@@ -37,12 +37,12 @@ app-toolbar {
 }
 
 .wash-title {
-  color: #1b5fa8;
+  color: var(--app-accent);
   margin-left: 8px;
 }
 
 .wash-icon {
-  color: #1b5fa8;
+  color: var(--app-accent);
   font-size: 20px;
   width: 20px;
   height: 20px;

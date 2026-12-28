@@ -1,4 +1,4 @@
-@use "../../../styles/aero" as aero;
+@use "../../../styles/surface" as surface;
 
 :host {
   display: block;
@@ -32,7 +32,7 @@
   min-height: 56px;
   padding: 0 8px 0 var(--shell-toggle-w);
   gap: 4px;
-  @include aero.chrome-surface;
+  @include surface.chrome-surface;
 }
 
 .shell-toggle {
@@ -133,7 +133,7 @@
   flex-shrink: 0;
   min-height: 52px;
   padding: 0 8px 0 14px;
-  @include aero.chrome-surface;
+  @include surface.chrome-surface;
   border-bottom: 1px solid var(--app-border-subtle);
 }
 

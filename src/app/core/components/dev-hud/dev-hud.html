@@ -10,22 +10,6 @@
   </div>
 
   <div class="hud-row">
-    <span class="hud-label">Theme</span>
-    <div class="hud-chips">
-      @for (theme of themes; track theme) {
-        <button
-          type="button"
-          class="hud-chip"
-          [class.selected]="hud.previewTheme() === theme"
-          (click)="onTheme(theme)"
-        >
-          {{ theme }}
-        </button>
-      }
-    </div>
-  </div>
-
-  <div class="hud-row">
     <span class="hud-label">Mode</span>
     <div class="hud-chips">
       @for (mode of colorModes; track mode) {

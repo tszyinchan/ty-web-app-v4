@@ -79,6 +79,14 @@
   color: var(--app-text-secondary);
 }
 
+.demo-link {
+  text-decoration: none;
+}
+
+.demo-link:hover {
+  border-color: var(--app-accent);
+}
+
 @media (max-width: 768px) {
   .pref-option {
     padding: 14px 12px;

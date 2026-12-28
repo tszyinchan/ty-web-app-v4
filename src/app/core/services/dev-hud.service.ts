@@ -9,10 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { SUBDOMAINS } from '../../app.constants';
-import {
-  ColorMode,
-  VisualTheme,
-} from '../models/user-preference.model';
+import { ColorMode } from '../models/user-preference.model';
 import { UserPreferenceService } from '../../apps/jaxfr/features/settings/user-preference.service';
 import { AuthService } from './auth.service';
 import { getCurrentSubdomain } from '../utils/app-env.util';
@@ -20,7 +17,6 @@ import { getCurrentSubdomain } from '../utils/app-env.util';
 export const DEV_HUD_STORAGE_KEY = 'jaxfr.dev-hud.v1';
 
 export interface AppearanceOverride {
-  visual_theme: VisualTheme;
   color_mode: ColorMode;
 }
 
@@ -35,9 +31,6 @@ export class DevHudService {
   readonly enabled = signal(this.readEnabled());
   readonly appearanceOverride = signal<AppearanceOverride | null>(null);
 
-  readonly previewTheme = computed(
-    () => this.appearanceOverride()?.visual_theme ?? this.prefs.visualTheme(),
-  );
   readonly previewColorMode = computed(
     () => this.appearanceOverride()?.color_mode ?? this.prefs.colorMode(),
   );
@@ -68,12 +61,9 @@ export class DevHudService {
     if (!next) this.appearanceOverride.set(null);
   }
 
-  previewThemeChoice(visual_theme: VisualTheme): void {
-    this.setOverride({ visual_theme });
-  }
-
   previewColorModeChoice(color_mode: ColorMode): void {
-    this.setOverride({ color_mode });
+    if (!this.enabled()) return;
+    this.appearanceOverride.set({ color_mode });
   }
 
   clearPreview(): void {
@@ -86,15 +76,6 @@ export class DevHudService {
     const ok = await this.prefs.updatePreference(override);
     if (ok) this.appearanceOverride.set(null);
     return ok;
-  }
-
-  private setOverride(patch: Partial<AppearanceOverride>): void {
-    if (!this.enabled()) return;
-    const current = this.appearanceOverride() ?? {
-      visual_theme: this.prefs.visualTheme(),
-      color_mode: this.prefs.colorMode(),
-    };
-    this.appearanceOverride.set({ ...current, ...patch });
   }
 
   private listenHotkey(): void {

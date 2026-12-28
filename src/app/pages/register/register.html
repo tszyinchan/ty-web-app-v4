@@ -1,131 +1,141 @@
-<div class="aero-stage">
-  <div class="aero-frame">
-    <main class="aero-body">
-      <div class="login-wrap">
-        <h1>Register for {{ appName }}</h1>
-        <p class="aero-sub">
-          You need an invitation code to create an account.
-        </p>
+<div class="auth-page">
+  <mat-card class="auth-card" appearance="outlined">
+    <mat-card-content>
+      <h1>Register for {{ appName }}</h1>
+      <p class="auth-sub">You need an invitation code to create an account.</p>
 
-        <form (ngSubmit)="onSubmit()" class="aero-login-form">
-          <label>
-            Invitation code
+      <form (ngSubmit)="onSubmit()" class="auth-form">
+        <div class="field-wrap">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Invitation code</mat-label>
             <input
-              class="aero-input"
+              matInput
               type="text"
               name="code"
               autocomplete="off"
               [(ngModel)]="model.code"
             />
-            @if (showCodeRequired()) {
-              <span class="aero-field-error">Invitation code is required</span>
-            }
-          </label>
+          </mat-form-field>
+          @if (showCodeRequired()) {
+            <span class="field-error">Invitation code is required</span>
+          }
+        </div>
 
-          <label>
-            Email address
+        <div class="field-wrap">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Email address</mat-label>
             <input
-              class="aero-input"
+              matInput
               type="email"
               name="email"
               autocomplete="username"
               [(ngModel)]="model.email"
             />
-            @if (showEmailRequired()) {
-              <span class="aero-field-error">Email is required</span>
-            }
-            @if (showEmailInvalid()) {
-              <span class="aero-field-error">Please enter a valid email</span>
-            }
-          </label>
+          </mat-form-field>
+          @if (showEmailRequired()) {
+            <span class="field-error">Email is required</span>
+          }
+          @if (showEmailInvalid()) {
+            <span class="field-error">Please enter a valid email</span>
+          }
+        </div>
 
-          <label>
-            Password
-            <span class="pwd-row">
-              <input
-                class="aero-input"
-                [type]="hidePassword() ? 'password' : 'text'"
-                name="password"
-                autocomplete="new-password"
-                [(ngModel)]="model.password"
-              />
-              <button
-                class="gloss-btn"
-                type="button"
-                (click)="togglePasswordVisibility($event)"
-                tabindex="-1"
-              >
-                {{ hidePassword() ? 'Show' : 'Hide' }}
-              </button>
-            </span>
-            @if (showPasswordRequired()) {
-              <span class="aero-field-error">Password is required</span>
-            }
-            @if (showPasswordMin()) {
-              <span class="aero-field-error">At least 6 characters</span>
-            }
-          </label>
-
-          <label>
-            Display name
+        <div class="field-wrap">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Password</mat-label>
             <input
-              class="aero-input"
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              name="password"
+              autocomplete="new-password"
+              [(ngModel)]="model.password"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              tabindex="-1"
+              [attr.aria-label]="hidePassword() ? 'Show' : 'Hide'"
+              (click)="togglePasswordVisibility($event)"
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+          </mat-form-field>
+          @if (showPasswordRequired()) {
+            <span class="field-error">Password is required</span>
+          }
+          @if (showPasswordMin()) {
+            <span class="field-error">At least 6 characters</span>
+          }
+        </div>
+
+        <div class="field-wrap">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Display name</mat-label>
+            <input
+              matInput
               type="text"
               name="display_name"
               autocomplete="nickname"
               [(ngModel)]="model.display_name"
             />
-            @if (showNameRequired()) {
-              <span class="aero-field-error">A name is required</span>
-            }
-          </label>
+          </mat-form-field>
+          @if (showNameRequired()) {
+            <span class="field-error">A name is required</span>
+          }
+        </div>
 
-          <button
-            class="aero-optional-toggle"
-            type="button"
-            (click)="toggleOptional($event)"
-          >
-            {{ showOptional() ? 'Hide optional details' : 'Add optional details' }}
-          </button>
+        <button
+          mat-button
+          class="optional-toggle"
+          type="button"
+          (click)="toggleOptional($event)"
+        >
+          {{ showOptional() ? 'Hide optional details' : 'Add optional details' }}
+        </button>
 
-          @if (showOptional()) {
-            <label>
-              Legal first name
+        @if (showOptional()) {
+          <div class="field-wrap">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Legal first name</mat-label>
               <input
-                class="aero-input"
+                matInput
                 type="text"
                 name="legal_first_name"
                 autocomplete="given-name"
                 [(ngModel)]="model.legal_first_name"
               />
-            </label>
+            </mat-form-field>
+          </div>
 
-            <label>
-              Legal last name
+          <div class="field-wrap">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Legal last name</mat-label>
               <input
-                class="aero-input"
+                matInput
                 type="text"
                 name="legal_last_name"
                 autocomplete="family-name"
                 [(ngModel)]="model.legal_last_name"
               />
-            </label>
-          }
+            </mat-form-field>
+          </div>
+        }
 
-          <button
-            class="gloss-btn primary wide"
-            type="submit"
-            [disabled]="isLoading()"
-          >
-            {{ isLoading() ? 'Creating account...' : 'Register' }}
-          </button>
-        </form>
+        <button
+          mat-flat-button
+          class="submit-btn"
+          type="submit"
+          [disabled]="isLoading()"
+        >
+          {{ isLoading() ? 'Creating account...' : 'Register' }}
+        </button>
+      </form>
 
-        <p class="aero-register-link">
-          Already have an account?
-          <a routerLink="/login">Sign in</a>
-        </p>
-      </div>
-    </main>
-  </div>
+      <p class="auth-link">
+        Already have an account?
+        <a routerLink="/login">Sign in</a>
+      </p>
+    </mat-card-content>
+  </mat-card>
 </div>

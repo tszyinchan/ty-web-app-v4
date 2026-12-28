@@ -1,4 +1,4 @@
-@use "../../../../styles/aero" as aero;
+@use "../../../../styles/surface" as surface;
 
 :host {
   display: block;
@@ -81,7 +81,7 @@
 }
 
 .prompt-card {
-  @include aero.panel-surface;
+  @include surface.panel-surface;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -152,7 +152,7 @@
   }
 
   .is-assistant & {
-    @include aero.panel-surface;
+    @include surface.panel-surface;
     width: 100%;
     max-width: min(92%, 760px);
   }
@@ -311,7 +311,7 @@
 }
 
 .setup-hint {
-  @include aero.panel-surface;
+  @include surface.panel-surface;
   padding: 12px 14px;
   border-color: var(--app-accent);
 

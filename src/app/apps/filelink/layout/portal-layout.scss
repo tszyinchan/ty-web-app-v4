@@ -1,11 +1,11 @@
-@use "../../../styles/aero" as aero;
+@use "../../../styles/surface" as surface;
 
 .portal-shell {
   display: flex;
   flex-direction: column;
   height: 100dvh;
   font-family: var(--app-font);
-  @include aero.body-surface;
+  @include surface.body-surface;
 }
 
 .portal-main {

@@ -71,11 +71,9 @@
 @mixin paper {
   @include paper-grain;
   color: var(--dl-ink);
-  // Fixed regardless of Aero/Material — same "content on a physical page"
+  // Fixed regardless of app theme: same "content on a physical page"
   // rule as Doc Sign's --app-paper-font. This whole page is its own
-  // notebook-paper design language (--dl-* tokens); the typed/reading text
-  // shouldn't switch typeface just because the user picked a different
-  // app theme.
+  // notebook-paper design language (--dl-* tokens).
   font-family: var(--app-paper-font);
   border: 1px solid var(--dl-line);
   box-shadow: var(--dl-paper-shadow);

@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
 import {
   Component,
   ElementRef,
@@ -34,7 +35,7 @@ import {
 @Component({
   selector: 'app-docsign-print',
   standalone: true,
-  imports: [DatePipe, RouterModule, DocsignDocumentView],
+  imports: [DatePipe, MatButtonModule, RouterModule, DocsignDocumentView],
   providers: [DisplayNamePipe],
   templateUrl: './docsign-print.html',
   styleUrl: './docsign-print.scss',

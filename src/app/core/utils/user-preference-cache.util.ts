@@ -1,7 +1,6 @@
 import {
   DEFAULT_USER_PREFERENCE,
   isColorMode,
-  isVisualTheme,
   isWelcomeLauncherMode,
   UserPreferenceValues,
 } from '../models/user-preference.model';
@@ -23,14 +22,12 @@ export function readUserPreferenceCache(
     if (!parsed || typeof parsed !== 'object') return null;
     const row = parsed as Record<string, unknown>;
     if (
-      !isVisualTheme(row['visual_theme']) ||
       !isColorMode(row['color_mode']) ||
       !isWelcomeLauncherMode(row['welcome_launcher_mode'])
     ) {
       return null;
     }
     return {
-      visual_theme: row['visual_theme'],
       color_mode: row['color_mode'],
       welcome_launcher_mode: row['welcome_launcher_mode'],
     };
@@ -46,7 +43,6 @@ export function writeUserPreferenceCache(
   localStorage.setItem(
     userPreferenceCacheKey(userId),
     JSON.stringify({
-      visual_theme: values.visual_theme,
       color_mode: values.color_mode,
       welcome_launcher_mode: values.welcome_launcher_mode,
     }),

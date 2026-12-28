@@ -8,7 +8,7 @@ import {
 } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 
-/** Affirmative button. Confirm is glossy primary; Delete is glossy danger. */
+/** Affirmative button tone. Delete uses the shared danger-btn style. */
 export enum ConfirmDialogTone {
   Confirm = 'confirm',
   Delete = 'delete',

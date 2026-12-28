@@ -1,4 +1,4 @@
-@use "../../../../styles/aero" as aero;
+@use "../../../../styles/surface" as surface;
 
 .section-header {
   display: flex;
@@ -28,7 +28,7 @@
 .entry-block {
   margin-top: 20px;
   padding: 16px;
-  @include aero.panel-surface;
+  @include surface.panel-surface;
 
   &:first-of-type {
     margin-top: 0;
@@ -155,7 +155,7 @@
 .set-block {
   margin-top: 12px;
   padding: 16px;
-  @include aero.panel-surface;
+  @include surface.panel-surface;
 }
 
 .set-block__header {
@@ -201,7 +201,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  @include aero.panel-surface;
+  @include surface.panel-surface;
   padding: 8px;
 }
 

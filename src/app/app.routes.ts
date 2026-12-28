@@ -27,6 +27,12 @@ const JAXFR_ROUTES: Routes = [
       ),
   },
   {
+    path: 'aero-demo',
+    canActivate: [authGuard, appAccessGuard],
+    loadComponent: () =>
+      import('./pages/aero-demo/aero-demo').then((m) => m.AeroDemo),
+  },
+  {
     path: '',
     component: Layout,
     canActivate: [authGuard, appAccessGuard],

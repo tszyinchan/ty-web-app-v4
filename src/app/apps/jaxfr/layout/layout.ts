@@ -11,7 +11,6 @@ import { AppSettingsService } from '../../../core/services/app-settings.service'
 import { AuthService } from '../../../core/services/auth.service';
 import { PresenceService } from '../../../core/services/presence.service';
 import { PushService } from '../../../core/services/push.service';
-import { ThemeService } from '../../../core/services/theme.service';
 import { AppToolbar } from '../../../core/components/app-toolbar/app-toolbar';
 import { isCgPanelPath } from '../../../core/domains/cg/cg.util';
 import { AiChat } from '../features/ai/ai-chat';
@@ -88,7 +87,6 @@ function writeDesktopSidebarOpen(open: boolean): void {
 })
 export class Layout {
   private readonly router = inject(Router);
-  private readonly theme = inject(ThemeService);
   private readonly breakpoint = inject(BreakpointObserver);
   private readonly auth = inject(AuthService);
   private readonly access = inject(AccessService);
@@ -113,10 +111,6 @@ export class Layout {
   private dragOriginTop = 50;
   private dragMoved = false;
   private pointerHandled = false;
-
-  readonly toolbarAppearance = computed(() =>
-    this.theme.visualTheme() === 'aero' ? 'aero' : 'default',
-  );
 
   readonly isPrintRoute = toSignal(
     this.router.events.pipe(

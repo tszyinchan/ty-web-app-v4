@@ -1,0 +1,315 @@
+<div class="aero-demo" [class.aero-dark]="mode() === 'dark'">
+  <div class="aero-stage">
+    <div class="aero-frame">
+      <header class="aero-chrome demo-chrome">
+        <div class="chrome-left">
+          <a routerLink="/settings" class="gloss-btn demo-back-link">Back</a>
+          <span class="aero-chrome-title">Aero Style Reference</span>
+        </div>
+
+        <div class="chrome-right">
+          <div class="view-toggle" role="group" aria-label="Aero color mode">
+            <button
+              type="button"
+              class="view-btn"
+              [class.active]="mode() === 'light'"
+              [attr.aria-pressed]="mode() === 'light'"
+              (click)="setMode('light')"
+            >
+              Light
+            </button>
+            <button
+              type="button"
+              class="view-btn"
+              [class.active]="mode() === 'dark'"
+              [attr.aria-pressed]="mode() === 'dark'"
+              (click)="setMode('dark')"
+            >
+              Dark
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="aero-body">
+        <div class="demo-container">
+          <section class="demo-hero">
+            <div>
+              <h1>Aero Glass Design Kit</h1>
+              <p class="aero-sub">
+                Standalone native HTML and CSS reference for Aero light and dark themes. Zero Angular Material overrides.
+              </p>
+              <p class="aero-meta">
+                Tokens and mixins in aero-demo.scss are scoped under .aero-demo so they stay isolated from the main app.
+              </p>
+            </div>
+            <div class="demo-hero-actions">
+              <button type="button" class="gloss-btn primary" (click)="openDialog()">Open Dialog</button>
+              <button type="button" class="gloss-btn" (click)="showToast('Saved glass preference.', 'info')">Info Toast</button>
+              <button type="button" class="gloss-btn danger" (click)="showToast('Action failed. Check input.', 'error')">Error Toast</button>
+            </div>
+          </section>
+
+          <div class="demo-grid">
+            <section class="demo-panel">
+              <h2>Buttons</h2>
+              <div class="heading-rule"></div>
+              <div class="demo-row">
+                <button type="button" class="gloss-btn">Default</button>
+                <button type="button" class="gloss-btn primary">Primary</button>
+                <button type="button" class="gloss-btn danger">Danger</button>
+                <button type="button" class="gloss-btn shortcut">Shortcut</button>
+              </div>
+              <div class="demo-row">
+                <button type="button" class="gloss-btn" disabled>Disabled</button>
+                <button type="button" class="gloss-btn primary" disabled>Primary Off</button>
+                <button type="button" class="gloss-btn danger" disabled>Danger Off</button>
+              </div>
+              <p class="aero-meta">Tinted gloss variants (originally used for bill In / Out / Free toggles):</p>
+              <div class="demo-row">
+                <button
+                  type="button"
+                  class="gloss-btn kind-in"
+                  [attr.aria-pressed]="sampleKind === 'in'"
+                  (click)="sampleKind = 'in'"
+                >
+                  Income
+                </button>
+                <button
+                  type="button"
+                  class="gloss-btn kind-out"
+                  [attr.aria-pressed]="sampleKind === 'out'"
+                  (click)="sampleKind = 'out'"
+                >
+                  Expense
+                </button>
+                <button
+                  type="button"
+                  class="gloss-btn kind-free"
+                  [attr.aria-pressed]="sampleKind === 'free'"
+                  (click)="sampleKind = 'free'"
+                >
+                  Free
+                </button>
+              </div>
+            </section>
+
+            <section class="demo-panel">
+              <h2>Inputs &amp; Overlay Menu</h2>
+              <div class="heading-rule"></div>
+              <div class="demo-form">
+                <label class="demo-field">
+                  <span>Text input</span>
+                  <input class="aero-input" type="text" [(ngModel)]="sampleText" />
+                </label>
+
+                <label class="demo-field">
+                  <span>Disabled input</span>
+                  <input class="aero-input" type="text" value="Read only value" disabled />
+                </label>
+
+                <label class="demo-field">
+                  <span>Error state</span>
+                  <input class="aero-input is-error" type="text" [(ngModel)]="sampleErrorText" />
+                  <span class="aero-field-error">Please enter a valid email address.</span>
+                </label>
+
+                <label class="demo-field">
+                  <span>Select dropdown</span>
+                  <select class="aero-input" [(ngModel)]="sampleSelect">
+                    <option value="option-a">Sky Glass (Light)</option>
+                    <option value="option-b">Deep Ocean (Dark)</option>
+                    <option value="option-c">Compact Toolbar</option>
+                  </select>
+                </label>
+
+                <label class="demo-field">
+                  <span>Textarea with glossy scrollbar</span>
+                  <textarea class="aero-input demo-textarea" rows="3" [(ngModel)]="sampleNotes"></textarea>
+                </label>
+
+                <div class="menu-anchor">
+                  <button type="button" class="gloss-btn" (click)="toggleMenu()">
+                    {{ menuOpen() ? 'Hide Glass Menu' : 'Show Glass Menu' }}
+                  </button>
+                  @if (menuOpen()) {
+                    <div class="aero-menu-panel" role="menu">
+                      <button type="button" class="aero-menu-item" role="menuitem" (click)="closeMenu()">Duplicate item</button>
+                      <button type="button" class="aero-menu-item" role="menuitem" (click)="closeMenu()">Export CSS tokens</button>
+                      <button type="button" class="aero-menu-item" role="menuitem" (click)="closeMenu()">Archive snapshot</button>
+                    </div>
+                  }
+                </div>
+              </div>
+            </section>
+
+            <section class="demo-panel">
+              <h2>Launcher Tiles &amp; 3D Icons</h2>
+              <div class="heading-rule"></div>
+              <div class="tile-grid">
+                @for (tile of tiles; track tile.label) {
+                  <button type="button" class="demo-tile">
+                    <img [src]="tile.image" alt="" />
+                    <span>{{ tile.label }}</span>
+                  </button>
+                }
+              </div>
+
+              <div class="demo-add-card">
+                <span>Add-layer glass card (dotted border)</span>
+                <button type="button" class="gloss-btn shortcut">+ Add</button>
+              </div>
+            </section>
+
+            <section class="demo-panel">
+              <h2>Clock Face Specimen</h2>
+              <div class="heading-rule"></div>
+              <div class="clock-controls">
+                <div class="view-toggle" role="group" aria-label="Clock face">
+                  <button
+                    type="button"
+                    class="view-btn"
+                    [class.active]="clockFace() === 'digital'"
+                    (click)="setClockFace('digital')"
+                  >
+                    Digital
+                  </button>
+                  <button
+                    type="button"
+                    class="view-btn"
+                    [class.active]="clockFace() === 'analog'"
+                    (click)="setClockFace('analog')"
+                  >
+                    Analog
+                  </button>
+                </div>
+              </div>
+              <div class="clock-stage">
+                @if (clockFace() === 'digital') {
+                  <div class="clock-time">10:10:30</div>
+                } @else {
+                  <svg class="analog-face" viewBox="0 0 200 200" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="aeroDemoAnalogFace" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="48%" stop-color="#f7fbff" />
+                        <stop offset="100%" stop-color="#d5e6f4" />
+                      </linearGradient>
+                      <linearGradient id="aeroDemoAnalogGlass" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+                        <stop offset="42%" stop-color="#ffffff" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="analog-disk" cx="100" cy="100" r="96" fill="url(#aeroDemoAnalogFace)" />
+                    <circle class="analog-ring" cx="100" cy="100" r="88" />
+                    <ellipse cx="74" cy="64" rx="44" ry="24" fill="url(#aeroDemoAnalogGlass)" />
+                    @for (mark of minuteMarks; track mark) {
+                      <line
+                        class="analog-tick"
+                        [class.hour-mark]="mark % 5 === 0"
+                        x1="100"
+                        [attr.y1]="mark % 5 === 0 ? 16 : 12"
+                        x2="100"
+                        y2="8"
+                        [attr.transform]="'rotate(' + mark * 6 + ' 100 100)'"
+                      />
+                    }
+                    @for (num of hourNumbers; track num.hour) {
+                      <text class="analog-num" [attr.x]="num.x" [attr.y]="num.y">
+                        {{ num.hour }}
+                      </text>
+                    }
+                    <g transform="translate(100 100)">
+                      <line class="hand-hour" x1="0" y1="12" x2="0" y2="-46" transform="rotate(305)" />
+                      <line class="hand-minute" x1="0" y1="14" x2="0" y2="-68" transform="rotate(60)" />
+                      <line class="hand-second" x1="0" y1="18" x2="0" y2="-76" transform="rotate(180)" />
+                      <circle class="hand-hub" r="4" />
+                    </g>
+                  </svg>
+                }
+                <div class="clock-date">2026-12-28</div>
+              </div>
+            </section>
+          </div>
+
+          <section class="demo-panel demo-wide">
+            <h2>List Rows &amp; Hover Lighting</h2>
+            <div class="heading-rule"></div>
+            <div class="aero-list">
+              @for (row of rows; track row.id) {
+                <button type="button" class="aero-list-row">
+                  <div class="row-info">
+                    <span class="row-title">{{ row.title }}</span>
+                    <span class="row-meta">{{ row.meta }}</span>
+                  </div>
+                  <span class="row-status" [class.inactive]="row.inactive">{{ row.status }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <div class="demo-grid">
+            <section class="demo-panel">
+              <h2>Feed Card</h2>
+              <div class="heading-rule"></div>
+              <article class="aero-feed-card">
+                <h3>Glass Feed Surface</h3>
+                <p class="aero-meta">Posted 2026-12-28</p>
+                <p class="feed-body">
+                  Click and hold to check the pressed inset shadow, or hover to see the raised edge tint.
+                </p>
+              </article>
+            </section>
+
+            <section class="demo-panel">
+              <h2>Empty States</h2>
+              <div class="heading-rule"></div>
+              <div class="empty-grid">
+                <div class="aero-empty">No items yet</div>
+                <div class="aero-empty folded-doc">No documents signed</div>
+              </div>
+            </section>
+          </div>
+
+          <section class="demo-panel demo-wide">
+            <h2>Scrollable Surface Specimen</h2>
+            <div class="heading-rule"></div>
+            <div class="scroll-box">
+              @for (row of [1, 2, 3, 4, 5, 6, 7, 8]; track row) {
+                <div class="scroll-item">Sample glossy scrollbar row #{{ row }}</div>
+              }
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  @if (dialogOpen()) {
+    <div class="aero-dialog-backdrop" (click)="closeDialog()">
+      <div
+        class="aero-dialog-surface"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Aero dialog preview"
+        (click)="$event.stopPropagation()"
+      >
+        <h3>Glass Dialog</h3>
+        <p class="aero-sub">
+          Pure CSS overlay using backdrop blur, specular highlight, and inset border.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="gloss-btn" (click)="closeDialog()">Cancel</button>
+          <button type="button" class="gloss-btn primary" (click)="closeDialog()">Confirm</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (toastText(); as message) {
+    <div class="aero-toast" [class.error]="toastTone() === 'error'" role="status">
+      <span>{{ message }}</span>
+      <button type="button" class="gloss-btn shortcut" (click)="dismissToast()">Dismiss</button>
+    </div>
+  }
+</div>

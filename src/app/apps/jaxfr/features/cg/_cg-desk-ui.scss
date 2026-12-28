@@ -409,9 +409,7 @@ $cg-desk-monitor-narrow: 480px;
   }
 
   :host button.mat-mdc-button-base.mat-mdc-outlined-button.cg-seg-btn,
-  :host button.mat-mdc-button-base.mat-mdc-unelevated-button.cg-seg-btn,
-  :host-context(html.theme-aero) button.mat-mdc-button-base.mat-mdc-outlined-button.cg-seg-btn,
-  :host-context(html.theme-aero) button.mat-mdc-button-base.mat-mdc-unelevated-button.cg-seg-btn {
+  :host button.mat-mdc-button-base.mat-mdc-unelevated-button.cg-seg-btn {
     height: $cg-control-height;
     min-height: $cg-control-height;
     max-height: $cg-control-height;

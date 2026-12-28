@@ -74,8 +74,7 @@ mat-button-toggle-group.cg-seg-toggle {
   }
 }
 
-:host button.mat-mdc-button-base.mat-mdc-outlined-button.cg-seg-btn.cg-icon-btn,
-:host-context(html.theme-aero) button.mat-mdc-button-base.mat-mdc-outlined-button.cg-seg-btn.cg-icon-btn {
+:host button.mat-mdc-button-base.mat-mdc-outlined-button.cg-seg-btn.cg-icon-btn {
   width: 28px;
   min-width: 28px;
   max-width: 28px;

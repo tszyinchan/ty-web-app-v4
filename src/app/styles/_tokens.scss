@@ -1,333 +1,9 @@
-// Semantic UI tokens. Color values live on html.theme-* / html.mode-*.
-// Default (no class yet) matches Aero Light so first paint stays readable.
-// html.theme-aero repeats that light set; html.theme-aero.mode-dark replaces it.
+// Semantic UI tokens backed by Angular Material M3 system colors.
+// Color mode classes live on <html> as mode-light / mode-dark.
 
-html,
-html.theme-aero {
-  --app-font: "Segoe UI", Tahoma, sans-serif;
-  --app-weight-emphasis: 600;
-  --app-weight-strong: 700;
-  --app-radius: 3px;
-  --app-page-bg: #e7f4fc;
-  --app-stage-bg:
-    radial-gradient(ellipse 70% 50% at 20% 0%, #e7f6ff 0%, transparent 55%),
-    radial-gradient(ellipse 60% 40% at 90% 10%, #b9dff6 0%, transparent 50%),
-    linear-gradient(165deg, #d4ecfa 0%, #c5e3f6 40%, #d5eadc 100%);
-  // Page ground is the wallpaper. Panels, rows, and chrome keep the glass below.
-  --app-body-bg: transparent;
-  // Right-hand page well. Brighter than the wallpaper in light mode.
-  --app-content-well-bg: #f7fbfe;
-  --app-body-filter: none;
-  // Light glass: white gloss on top, then a pale sheet so the sky stays light.
-  --app-surface:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(255, 255, 255, 0.72) 18%,
-      rgba(232, 244, 252, 0.88) 100%
-    );
-  --app-surface-raised:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(255, 255, 255, 0.34) 18%,
-      rgba(214, 232, 246, 0.66) 100%
-    );
-  // "Card" — repeated content surfaces (feed cards, chat bubbles). Kept
-  // separate from --app-surface-raised (one-off panels/chrome) so it can
-  // stay calmer. Must stay a single color: CG mixes it with color-mix().
-  --app-card-bg: rgba(242, 248, 253, 0.8);
-  --app-card-border: rgba(156, 186, 210, 0.9);
-  --app-card-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 8px rgba(0, 40, 80, 0.1);
-  // "Mine" — accent-tinted, distinct from --app-card-bg (other people's
-  // content) and never shared with hover-state tokens. Used by chat's
-  // own-message bubble to make mine-vs-theirs obvious at a glance.
-  --app-mine-bg: #dcecfb;
-  --app-mine-border: rgba(27, 95, 168, 0.35);
-  --app-mine-text: var(--app-text-primary);
-  --app-text-primary: #1a1a1a;
-  --app-text-secondary: #555555;
-  --app-text-muted: #6a7a88;
-  --app-text-accent: #217346;
-  --app-border-subtle: rgba(140, 170, 196, 0.55);
-  --app-accent: #1b5fa8;
-  --app-accent-contrast: #ffffff;
-  --app-link: #0066cc;
-  --app-danger: #a31f1f;
-  --app-panel-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 8px 22px rgba(0, 40, 80, 0.14);
-  --app-chrome-bg:
-    linear-gradient(
-      115deg,
-      rgba(255, 255, 255, 0.38) 0%,
-      rgba(255, 255, 255, 0.08) 36%,
-      rgba(255, 255, 255, 0.22) 48%,
-      rgba(255, 255, 255, 0.05) 100%
-    ),
-    linear-gradient(180deg, rgba(210, 232, 252, 0.45), rgba(140, 180, 220, 0.2));
-  --app-chrome-blur: blur(18px) saturate(1.3);
-  --app-chrome-border: rgba(255, 255, 255, 0.35);
-  --app-chrome-title-shadow: 0 0 8px #fff, 0 1px 0 #fff;
-  --app-tile-hover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.9), #d6ebfa);
-  --app-tile-hover-border: #9cc4e4;
-  // List rows only. Brighter than --app-surface so hover reads as a lit sheet.
-  --app-list-row-hover-bg:
-    linear-gradient(
-      180deg,
-      #ffffff 0%,
-      rgba(255, 255, 255, 0.78) 16%,
-      rgba(255, 255, 255, 0.96) 100%
-    );
-  --app-input-bg: #ffffff;
-  --app-input-border: #8fb0cc;
-  --app-input-shadow: inset 1px 2px 3px rgba(0, 40, 80, 0.18);
-  --app-input-disabled-bg: rgba(232, 238, 242, 0.92);
-  --app-input-disabled-border: #b7c4d0;
-  --app-input-disabled-text: var(--app-button-disabled-text);
-  --app-focus-ring: 0 0 0 1px var(--app-accent);
-  --app-focus-ring-error: 0 0 0 1px var(--app-danger);
-  --app-button-bg: linear-gradient(180deg, #f7fbff 0%, #d5e6f4 48%, #b7cfe4 100%);
-  --app-button-bg-hover: linear-gradient(180deg, #fff 0%, #e3f2fc 50%, #c5e0f4 100%);
-  --app-button-bg-pressed: linear-gradient(180deg, #c5d8ea 0%, #a8c0d6 48%, #92aec8 100%);
-  --app-button-border: #6a8aaa;
-  --app-button-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.12);
-  --app-button-pressed-shadow: inset 0 2px 4px rgba(0, 40, 80, 0.28);
-  --app-button-primary-bg: linear-gradient(180deg, #7ec4f5 0%, #2f7dcc 48%, #1b5fa8 100%);
-  --app-button-primary-bg-hover: linear-gradient(180deg, #9ad2fa 0%, #3b8fe0 48%, #226bb8 100%);
-  --app-button-primary-bg-pressed: linear-gradient(180deg, #1b5fa8 0%, #226bb8 48%, #185090 100%);
-  --app-button-primary-border: #2b5c8a;
-  --app-button-primary-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 1px 1px rgba(0, 0, 0, 0.12);
-  --app-button-primary-pressed-shadow: inset 0 2px 4px rgba(0, 20, 50, 0.4);
-  --app-button-danger-bg: linear-gradient(180deg, #d45a5a 0%, #a31f1f 48%, #7a1515 100%);
-  --app-button-danger-bg-hover: linear-gradient(180deg, #e07070 0%, #b52828 48%, #8c1c1c 100%);
-  --app-button-danger-bg-pressed: linear-gradient(180deg, #7a1515 0%, #8c1c1c 48%, #5c1010 100%);
-  --app-button-danger-border: #6b1212;
-  --app-button-danger-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 1px 1px rgba(0, 0, 0, 0.16);
-  --app-button-danger-pressed-shadow: inset 0 2px 4px rgba(40, 0, 0, 0.45);
-  --app-button-danger-text: #ffffff;
-  --app-tile-pressed-bg: linear-gradient(180deg, #c5dceb 0%, #b0cee4 100%);
-  --app-button-disabled-bg: linear-gradient(180deg, #f4f5f6 0%, #e4e6e8 48%, #d0d3d6 100%);
-  --app-button-disabled-border: #b4bac0;
-  --app-button-disabled-text: #8a8f94;
-  --app-overlay-bg:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(255, 255, 255, 0.5) 14%,
-      rgba(226, 240, 250, 0.9) 100%
-    );
-  --app-overlay-border: rgba(255, 255, 255, 0.78);
-  --app-overlay-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 10px 28px rgba(0, 40, 80, 0.18);
-  --app-dialog-bg:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.97) 0%,
-      rgba(255, 255, 255, 0.62) 12%,
-      rgba(232, 244, 252, 0.92) 100%
-    );
-  --app-dialog-border: rgba(255, 255, 255, 0.85);
-  --app-dialog-shadow:
-    inset 0 1px 0 #fff,
-    0 16px 44px rgba(0, 40, 80, 0.26);
-  --app-scrollbar-track: rgba(255, 255, 255, 0.28);
-  --app-scrollbar-thumb: rgba(70, 120, 160, 0.45);
-  --app-scrollbar-thumb-hover: rgba(27, 95, 168, 0.68);
-  --app-toast-bg:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.96) 0%,
-      rgba(255, 255, 255, 0.58) 18%,
-      rgba(226, 240, 250, 0.92) 100%
-    );
-  --app-toast-border: rgba(255, 255, 255, 0.8);
-  --app-toast-error-bg:
-    linear-gradient(
-      180deg,
-      rgba(255, 246, 246, 0.98) 0%,
-      rgba(255, 226, 226, 0.94) 100%
-    );
-  --app-toast-error-border: #a31f1f;
-  --app-icon-filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
-  --app-heading-rule: linear-gradient(90deg, #c5c5c5, #e8e8e8);
-
-  // Fixed, non-per-theme tokens. Never redeclared inside html.theme-* /
-  // html.mode-* blocks below, so these stay constant across every
-  // theme/mode combination by design.
-
-  // "Paper" — Doc Sign's document surface (and its signature previews)
-  // must always read as a physical white page, regardless of app theme.
-  // Font is fixed for the same reason as the colors above: the document's
-  // typeface shouldn't change just because the user picked Aero vs Material.
-  --app-paper-bg: #fff;
-  --app-paper-text: #1a1a1a;
-  --app-paper-text-secondary: #3a4550;
-  --app-paper-text-muted: #6a7a88;
-  --app-paper-border: #c5d0d8;
-  --app-paper-link: #0b63b6;
-  --app-paper-accent: #1b5fa8;
-  --app-paper-font: Arial, Helvetica, sans-serif;
-
-  // Folder icon accent (Filelink) — an intentional warm constant, not a
-  // theme color, so it doesn't wash out against either theme's surfaces.
-  --app-icon-folder: #f2b705;
-}
-
-html.theme-aero.mode-dark {
-  --app-page-bg: #152230;
-  --app-stage-bg:
-    radial-gradient(ellipse 70% 50% at 20% 0%, #1a4a72 0%, transparent 55%),
-    radial-gradient(ellipse 60% 40% at 90% 10%, #0d2a40 0%, transparent 50%),
-    linear-gradient(165deg, #163a58 0%, #0e2438 40%, #1a3a32 100%);
-  --app-body-bg: var(--app-surface);
-  --app-body-filter: var(--app-chrome-blur);
-  // Right-hand page well. Darker than the wallpaper in dark mode.
-  --app-content-well-bg: #070d14;
-  --app-surface:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.04) 14%,
-      rgba(18, 36, 52, 0.62) 100%
-    );
-  --app-surface-raised:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      rgba(48, 74, 98, 0.55) 16%,
-      rgba(16, 30, 44, 0.72) 100%
-    );
-  --app-card-bg: rgba(28, 47, 64, 0.78);
-  --app-card-border: rgba(160, 196, 224, 0.28);
-  --app-card-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 6px 16px rgba(0, 0, 0, 0.28);
-  --app-mine-bg: #2a4a68;
-  --app-mine-border: rgba(126, 184, 240, 0.4);
-  --app-mine-text: var(--app-text-primary);
-  --app-text-primary: #e8eef4;
-  --app-text-secondary: #b3c2d1;
-  --app-text-muted: #8aa0b4;
-  --app-text-accent: #7dce9a;
-  --app-border-subtle: rgba(160, 196, 224, 0.28);
-  --app-accent: #7eb8f0;
-  --app-accent-contrast: #0b1c2c;
-  --app-link: #8ec4f7;
-  --app-danger: #f0a0a0;
-  --app-panel-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 10px 28px rgba(0, 0, 0, 0.36);
-  --app-chrome-bg:
-    linear-gradient(
-      115deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.03) 36%,
-      rgba(255, 255, 255, 0.08) 48%,
-      rgba(255, 255, 255, 0.02) 100%
-    ),
-    linear-gradient(180deg, rgba(30, 55, 80, 0.72), rgba(16, 32, 48, 0.55));
-  --app-chrome-border: rgba(255, 255, 255, 0.12);
-  --app-chrome-title-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
-  --app-tile-hover-bg: linear-gradient(
-    180deg,
-    rgba(70, 110, 150, 0.35),
-    rgba(30, 55, 80, 0.5)
-  );
-  --app-tile-hover-border: rgba(160, 196, 224, 0.4);
-  --app-list-row-hover-bg:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(170, 206, 232, 0.24) 16%,
-      rgba(32, 58, 82, 0.84) 100%
-    );
-  --app-input-bg: rgba(8, 16, 26, 0.78);
-  --app-input-border: rgba(160, 196, 224, 0.35);
-  --app-input-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.5);
-  --app-input-disabled-bg: rgba(16, 24, 32, 0.72);
-  --app-input-disabled-border: #4a5560;
-  --app-button-bg: linear-gradient(180deg, #3a5874 0%, #2a4258 48%, #1e3246 100%);
-  --app-button-bg-hover: linear-gradient(180deg, #4a6c8c 0%, #34506a 50%, #263c54 100%);
-  --app-button-bg-pressed: linear-gradient(180deg, #1e3246 0%, #182836 48%, #121e2a 100%);
-  --app-button-border: #6a8aaa;
-  --app-button-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 1px rgba(0, 0, 0, 0.28);
-  --app-button-pressed-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
-  --app-button-primary-bg: linear-gradient(180deg, #5aa8e0 0%, #2f7dcc 48%, #1b5fa8 100%);
-  --app-button-primary-bg-hover: linear-gradient(180deg, #7ec4f5 0%, #3b8fe0 48%, #226bb8 100%);
-  --app-button-primary-bg-pressed: linear-gradient(180deg, #1b5fa8 0%, #185090 48%, #124078 100%);
-  --app-button-primary-pressed-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
-  --app-button-danger-bg: linear-gradient(180deg, #c85858 0%, #9a2a2a 48%, #6e1a1a 100%);
-  --app-button-danger-bg-hover: linear-gradient(180deg, #d87070 0%, #b03434 48%, #802020 100%);
-  --app-button-danger-bg-pressed: linear-gradient(180deg, #6e1a1a 0%, #802020 48%, #501414 100%);
-  --app-button-danger-border: #5a1818;
-  --app-button-danger-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 1px 1px rgba(0, 0, 0, 0.32);
-  --app-button-danger-pressed-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
-  --app-button-danger-text: #ffffff;
-  --app-button-disabled-bg: linear-gradient(180deg, #2a3440 0%, #222a33 48%, #1b222a 100%);
-  --app-button-disabled-border: #4a5560;
-  --app-button-disabled-text: #7a858f;
-  --app-tile-pressed-bg: linear-gradient(
-    180deg,
-    rgba(20, 40, 60, 0.65),
-    rgba(12, 24, 36, 0.75)
-  );
-  --app-overlay-bg:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(36, 58, 78, 0.92) 16%,
-      rgba(18, 32, 46, 0.94) 100%
-    );
-  --app-overlay-border: rgba(255, 255, 255, 0.16);
-  --app-overlay-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 32px rgba(0, 0, 0, 0.48);
-  --app-dialog-bg:
-    linear-gradient(
-      180deg,
-      rgba(120, 160, 190, 0.42) 0%,
-      rgba(24, 42, 58, 0.94) 14%,
-      rgba(12, 24, 36, 0.96) 100%
-    );
-  --app-dialog-border: rgba(255, 255, 255, 0.18);
-  --app-dialog-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 18px 48px rgba(0, 0, 0, 0.55);
-  --app-scrollbar-track: rgba(0, 0, 0, 0.22);
-  --app-scrollbar-thumb: rgba(160, 196, 224, 0.38);
-  --app-scrollbar-thumb-hover: rgba(186, 216, 240, 0.62);
-  --app-toast-bg:
-    linear-gradient(
-      180deg,
-      rgba(90, 124, 152, 0.55) 0%,
-      rgba(22, 40, 56, 0.94) 18%,
-      rgba(14, 26, 38, 0.96) 100%
-    );
-  --app-toast-border: rgba(255, 255, 255, 0.18);
-  --app-toast-error-bg:
-    linear-gradient(
-      180deg,
-      rgba(160, 70, 70, 0.7) 0%,
-      rgba(62, 22, 22, 0.96) 100%
-    );
-  --app-toast-error-border: #f0a0a0;
-  --app-icon-filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
-  --app-heading-rule: linear-gradient(90deg, rgba(160, 196, 224, 0.35), transparent);
-}
-
-html.theme-material {
+html {
   --app-font: Roboto, "Helvetica Neue", sans-serif;
-  // Roboto is loaded at 300/400/500/700. Keep emphasis at 500 in the app chrome.
+  // Roboto is loaded at 300/400/500/700. Keep emphasis at 500 in app chrome.
   --app-weight-emphasis: 500;
   --app-weight-strong: 500;
   font-synthesis-weight: none;
@@ -339,13 +15,12 @@ html.theme-material {
   --app-body-filter: none;
   --app-surface: var(--mat-sys-surface);
   --app-surface-raised: var(--mat-sys-surface-container);
-  // One elevation step brighter than --app-surface-raised so repeated
-  // content cards (feed cards, chat bubbles) don't read as muddy/dark
-  // next to the plain page background.
+  // Repeated content surfaces (feed cards, chat bubbles). Must stay a single
+  // color because CG mixes it with color-mix().
   --app-card-bg: var(--mat-sys-surface-container-high);
   --app-card-border: var(--mat-sys-outline-variant);
-  // M3's standard "my message" pattern — primary-container reads clearly
-  // brighter/more saturated than the neutral --app-card-bg.
+  --app-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  // Own message bubble surface, distinct from --app-card-bg.
   --app-mine-bg: var(--mat-sys-primary-container);
   --app-mine-border: var(--mat-sys-primary);
   --app-mine-text: var(--mat-sys-on-primary-container);
@@ -365,17 +40,28 @@ html.theme-material {
   --app-chrome-title-shadow: none;
   --app-tile-hover-bg: var(--mat-sys-surface-container-high);
   --app-tile-hover-border: var(--mat-sys-outline-variant);
+  --app-tile-pressed-bg: var(--mat-sys-surface-container-highest);
+  --app-list-row-hover-bg: var(--mat-sys-surface-container-high);
   --app-input-bg: var(--mat-sys-surface-container-lowest);
   --app-input-border: var(--mat-sys-outline);
   --app-input-shadow: none;
+  --app-input-disabled-bg: var(--mat-sys-surface-container);
+  --app-input-disabled-border: var(--mat-sys-outline-variant);
+  --app-input-disabled-text: var(--mat-sys-outline);
+  --app-focus-ring: 0 0 0 1px var(--app-accent);
+  --app-focus-ring-error: 0 0 0 1px var(--app-danger);
   --app-button-bg: var(--mat-sys-surface-container-high);
   --app-button-bg-hover: var(--mat-sys-surface-container-highest);
+  --app-button-bg-pressed: var(--mat-sys-surface-container-highest);
   --app-button-border: var(--mat-sys-outline-variant);
   --app-button-shadow: none;
+  --app-button-pressed-shadow: none;
   --app-button-primary-bg: var(--mat-sys-primary);
   --app-button-primary-bg-hover: var(--mat-sys-primary);
+  --app-button-primary-bg-pressed: var(--mat-sys-primary);
   --app-button-primary-border: var(--mat-sys-primary);
   --app-button-primary-shadow: none;
+  --app-button-primary-pressed-shadow: none;
   --app-button-danger-bg: var(--mat-sys-error);
   --app-button-danger-bg-hover: var(--mat-sys-error);
   --app-button-danger-bg-pressed: var(--mat-sys-error);
@@ -389,14 +75,22 @@ html.theme-material {
   --app-overlay-bg: var(--mat-sys-surface-container);
   --app-overlay-border: var(--mat-sys-outline-variant);
   --app-overlay-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  --app-dialog-bg: var(--mat-sys-surface-container-high);
+  --app-dialog-border: var(--mat-sys-outline-variant);
+  --app-dialog-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   --app-icon-filter: none;
   --app-heading-rule: var(--mat-sys-outline-variant);
-}
 
-html.theme-material.mode-dark {
-  --app-content-well-bg: #0c0c0e;
-  --app-panel-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --app-overlay-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  // Fixed tokens for physical-page surfaces (Doc Sign, Daily Log) and folder icons.
+  --app-paper-bg: #fff;
+  --app-paper-text: #1a1a1a;
+  --app-paper-text-secondary: #3a4550;
+  --app-paper-text-muted: #6a7a88;
+  --app-paper-border: #c5d0d8;
+  --app-paper-link: #0b63b6;
+  --app-paper-accent: #1b5fa8;
+  --app-paper-font: Arial, Helvetica, sans-serif;
+  --app-icon-folder: #f2b705;
 }
 
 html.mode-light {
@@ -405,4 +99,9 @@ html.mode-light {
 
 html.mode-dark {
   color-scheme: dark;
+  --app-content-well-bg: #0c0c0e;
+  --app-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --app-panel-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --app-overlay-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --app-dialog-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

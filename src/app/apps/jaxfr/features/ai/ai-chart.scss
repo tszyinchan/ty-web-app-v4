@@ -1,7 +1,7 @@
-@use "../../../../styles/aero" as aero;
+@use "../../../../styles/surface" as surface;
 
 .chart-card {
-  @include aero.panel-surface;
+  @include surface.panel-surface;
   padding: 12px 14px;
   margin-top: 10px;
 }

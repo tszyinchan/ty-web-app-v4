@@ -1,6 +1,10 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import {
   ANALOG_HOUR_NUMBERS,
   ANALOG_MINUTE_MARKS,
@@ -17,7 +21,13 @@ import {
 @Component({
   selector: 'app-time-clock',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [
+    MatButtonToggleModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatToolbarModule,
+  ],
   templateUrl: './time-clock.html',
   styleUrl: './time-clock.scss',
 })

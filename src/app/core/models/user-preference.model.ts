@@ -1,8 +1,5 @@
 import { RecordStatus } from './status.enum';
 
-export const VISUAL_THEMES = ['aero', 'material'] as const;
-export type VisualTheme = (typeof VISUAL_THEMES)[number];
-
 export const COLOR_MODES = ['light', 'dark', 'system'] as const;
 export type ColorMode = (typeof COLOR_MODES)[number];
 
@@ -13,7 +10,6 @@ export type ResolvedColorMode = 'light' | 'dark';
 export type ResolvedWelcomeLauncherMode = 'compact' | 'detailed';
 
 export interface UserPreferenceValues {
-  visual_theme: VisualTheme;
   color_mode: ColorMode;
   welcome_launcher_mode: WelcomeLauncherMode;
 }
@@ -30,14 +26,9 @@ export interface UserPreference extends UserPreferenceValues {
 }
 
 export const DEFAULT_USER_PREFERENCE: UserPreferenceValues = {
-  visual_theme: 'aero',
   color_mode: 'system',
   welcome_launcher_mode: 'auto',
 };
-
-export function isVisualTheme(value: unknown): value is VisualTheme {
-  return value === 'aero' || value === 'material';
-}
 
 export function isColorMode(value: unknown): value is ColorMode {
   return value === 'light' || value === 'dark' || value === 'system';

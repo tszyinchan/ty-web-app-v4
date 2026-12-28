@@ -1,0 +1,16 @@
+// Shared flat Material surface helpers backed by --app-* tokens.
+
+@mixin chrome-surface {
+  background: var(--app-chrome-bg);
+  border-bottom: 1px solid var(--app-chrome-border);
+}
+
+@mixin body-surface {
+  background: var(--app-body-bg, var(--app-surface));
+}
+
+@mixin panel-surface {
+  background: var(--app-surface-raised);
+  border: 1px solid var(--app-border-subtle);
+  border-radius: var(--app-radius);
+}

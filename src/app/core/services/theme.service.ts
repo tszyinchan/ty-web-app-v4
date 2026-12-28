@@ -13,7 +13,6 @@ import { resolveColorMode } from '../models/user-preference.model';
 import { UserPreferenceService } from '../../apps/jaxfr/features/settings/user-preference.service';
 import { DevHudService } from './dev-hud.service';
 
-const THEME_CLASSES = ['theme-aero', 'theme-material'] as const;
 const MODE_CLASSES = ['mode-light', 'mode-dark'] as const;
 
 @Injectable({ providedIn: 'root' })
@@ -26,9 +25,6 @@ export class ThemeService {
 
   private osPrefersDark = signal(this.readOsPrefersDark());
 
-  readonly visualTheme = computed(
-    () => this.devHud.appearanceOverride()?.visual_theme ?? this.prefs.visualTheme(),
-  );
   readonly resolvedColorMode = computed(() =>
     resolveColorMode(
       this.devHud.appearanceOverride()?.color_mode ?? this.prefs.colorMode(),
@@ -40,24 +36,16 @@ export class ThemeService {
     this.listenToOsColorScheme();
 
     effect(() => {
-      const theme = this.visualTheme();
       const mode = this.resolvedColorMode();
-      untracked(() => this.apply(theme, mode));
+      untracked(() => this.apply(mode));
     });
   }
 
-  private apply(theme: 'aero' | 'material', mode: 'light' | 'dark'): void {
+  private apply(mode: 'light' | 'dark'): void {
     const root = this.document.documentElement;
-    for (const className of THEME_CLASSES) {
-      this.renderer.removeClass(root, className);
-    }
     for (const className of MODE_CLASSES) {
       this.renderer.removeClass(root, className);
     }
-    this.renderer.addClass(
-      root,
-      theme === 'material' ? 'theme-material' : 'theme-aero',
-    );
     this.renderer.addClass(root, mode === 'dark' ? 'mode-dark' : 'mode-light');
   }
 

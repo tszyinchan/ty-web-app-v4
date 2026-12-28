@@ -31,7 +31,7 @@ Layer content (Logo and Subtitle) is always Live: edits write through to DB, the
 ## Controls & heights (Panel & Desk)
 - `.cg-seg-btn`, `.cg-seg-toggle`, `.cg-pill`, `input`, `select`: uniform **28px** outer height, `box-sizing: border-box`.
 - Inputs/selects: 1px border. `.cg-pill` is one recessed track (`--app-input-bg`, 1px `--app-button-border`, plus `--app-input-shadow`). Only the selected option is a button (`--app-button-primary-bg`); unselected options are text or icons with no fill, border, or shadow. Icon options sit in equal 24px cells so the glyphs share one center line. Multi-select text paint stays a merged button row.
-- `.cg-seg-btn`: `height/min-height/max-height/line-height: 28px` (overrides Aero 32px).
+- `.cg-seg-btn`: `height/min-height/max-height/line-height: 28px`.
 - `.cg-monitor-toolbar` locked to 28px (`flex-shrink: 0; overflow: hidden`) so preview position is stable with or without Apply / Discard.
 
 ## Mouse wheel (every number input and dropdown)
@@ -43,7 +43,7 @@ Hover is enough (no focus needed); the field swallows the wheel. Directives `app
 `/cg/new`, `/cg/edit/…` lock the phone viewport `width=1280`. The Panel itself has no `min-width`: it reflows on its own width with `@container` (≥1120px side by side; narrower stacks, big/small tabs wrap to two rows, monitors shrink, 收起 monitor buttons). **List** is responsive. Overlay `/o` and `/cg-live` stay `width=device-width`. Unlock when leaving Panel.
 
 ## Theme and buttons
-- No fixed CG palette; follow the operator's Aero/Material + light/dark. Do not recreate `_cg-theme.scss`.
+- No fixed CG palette; follow the operator's Material light/dark mode. Do not recreate `_cg-theme.scss`.
 - Real Angular Material only, not hand-rolled `.cg-btn`:
   - Either-choice groups (Channel/Source, Fade/Cut, Color/B&W, Alpha/Dim, Live/Custom, Solid/Gradient, Cue Fade/Cut, Align, Anchor, Title tabs, Studio/Direct): `mat-button-toggle-group.cg-pill` (text groups also keep `cg-seg-toggle`). Anchor is the 3×3 `app-cg-anchor-grid` everywhere (stored values 1–9 unchanged); Layer / Title tabs use `.vb-tabs` instead of dropdowns.
   - One-shot actions (Delete / Copy OBS `content_copy` / Choose local image / catalog / cue / Copy): `mat-stroked-button.cg-seg-btn`.

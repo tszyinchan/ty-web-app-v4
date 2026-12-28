@@ -1,4 +1,5 @@
--- Per-user UI preference (visual theme, color mode, welcome launcher density).
+-- Per-user UI preference (color mode, welcome launcher density).
+-- visual_theme column is kept for backward compatibility and no longer read/written by the app.
 -- Paste this entire file into the Supabase SQL Editor and run top to bottom.
 -- Safe to re-run: CREATE IF NOT EXISTS / DROP POLICY IF EXISTS / CREATE OR REPLACE.
 --

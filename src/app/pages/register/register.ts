@@ -1,5 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { APP_CONFIG, DEFAULT_ROUTES } from '../../app.constants';
@@ -11,7 +16,16 @@ import { getCurrentSubdomain } from '../../core/utils/app-env.util';
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule, MatSnackBarModule, RouterModule],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatSnackBarModule,
+    RouterModule,
+  ],
   templateUrl: './register.html',
   styleUrl: './register.scss',
 })

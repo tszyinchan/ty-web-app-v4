@@ -1,8 +1,4 @@
-<mat-toolbar
-  class="dynamic-navbar"
-  [class.aero]="appearance() === 'aero'"
-  [class.embedded]="embedded()"
->
+<mat-toolbar class="dynamic-navbar" [class.embedded]="embedded()">
   <div class="nav-slot">
     @if (brandIcon() || brandLabel()) {
       <a class="brand" [routerLink]="homeLink()">

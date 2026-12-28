@@ -2,8 +2,6 @@
 @use "app/styles/tokens";
 @use "app/styles/shared-list";
 @use "app/styles/shared-form";
-@use "app/styles/aero-controls";
-@use "app/styles/aero-motion";
 @use "app/apps/jaxfr/features/daily-log/daily-log-theme" as dl;
 
 @include dl.log-globals;
@@ -201,8 +199,16 @@ body {
   color: var(--mat-sys-outline);
 }
 
+div.mat-mdc-menu-panel,
+div.mat-mdc-select-panel {
+  background: var(--app-overlay-bg);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-overlay-border);
+  box-shadow: var(--app-overlay-shadow);
+}
+
 // App-wide destructive CTA: dark red fill + white label.
-// Use with `mat-flat-button` + class `danger-btn` (Aero gets gloss via _aero-controls).
+// Use with `mat-flat-button` + class `danger-btn`.
 button.mat-mdc-unelevated-button.danger-btn {
   --mdc-filled-button-container-color: var(--app-danger);
   --mdc-filled-button-label-text-color: var(--app-button-danger-text, #fff);

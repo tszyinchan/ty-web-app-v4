@@ -18,7 +18,6 @@
   <script>
     (function () {
       try {
-        var theme = 'aero';
         var mode = window.matchMedia('(prefers-color-scheme: dark)').matches
           ? 'dark'
           : 'light';
@@ -27,17 +26,14 @@
           var raw = localStorage.getItem('jaxfr.user-preference.v1.' + uid);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed.visual_theme === 'material' || parsed.visual_theme === 'aero') {
-              theme = parsed.visual_theme;
-            }
             if (parsed.color_mode === 'light' || parsed.color_mode === 'dark') {
               mode = parsed.color_mode;
             }
           }
         }
-        document.documentElement.classList.add('theme-' + theme, 'mode-' + mode);
+        document.documentElement.classList.add('mode-' + mode);
       } catch (e) {
-        document.documentElement.classList.add('theme-aero', 'mode-light');
+        document.documentElement.classList.add('mode-light');
       }
     })();
   </script>

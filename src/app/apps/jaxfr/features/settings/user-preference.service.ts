@@ -5,7 +5,6 @@ import {
   UserPreference,
   UserPreferenceValues,
   isColorMode,
-  isVisualTheme,
   isWelcomeLauncherMode,
 } from '../../../../core/models/user-preference.model';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -32,7 +31,6 @@ export class UserPreferenceService {
   });
 
   readonly preference = this._preference.asReadonly();
-  readonly visualTheme = computed(() => this._preference().visual_theme);
   readonly colorMode = computed(() => this._preference().color_mode);
   readonly welcomeLauncherMode = computed(
     () => this._preference().welcome_launcher_mode,
@@ -216,7 +214,6 @@ export class UserPreferenceService {
         .upsert(
           {
             user_id: userId,
-            visual_theme: values.visual_theme,
             color_mode: values.color_mode,
             welcome_launcher_mode: values.welcome_launcher_mode,
             status: RecordStatus.Active,
@@ -239,7 +236,6 @@ export class UserPreferenceService {
 
   private toValues(row: UserPreference): UserPreferenceValues {
     return {
-      visual_theme: row.visual_theme,
       color_mode: row.color_mode,
       welcome_launcher_mode: row.welcome_launcher_mode,
     };
@@ -250,7 +246,6 @@ export class UserPreferenceService {
     const row = raw as Record<string, unknown>;
     if (typeof row['tb_tyapp_usr_prf_id'] !== 'string') return null;
     if (typeof row['user_id'] !== 'string') return null;
-    if (!isVisualTheme(row['visual_theme'])) return null;
     if (!isColorMode(row['color_mode'])) return null;
     if (!isWelcomeLauncherMode(row['welcome_launcher_mode'])) return null;
 
@@ -261,7 +256,6 @@ export class UserPreferenceService {
           ? row['tb_tyapp_usr_prf_seq_no']
           : 0,
       user_id: row['user_id'],
-      visual_theme: row['visual_theme'],
       color_mode: row['color_mode'],
       welcome_launcher_mode: row['welcome_launcher_mode'],
       remarks: typeof row['remarks'] === 'string' ? row['remarks'] : null,

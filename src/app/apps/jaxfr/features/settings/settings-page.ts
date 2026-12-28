@@ -1,6 +1,10 @@
 import { Component, OnDestroy, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { ColorMode, VisualTheme, WelcomeLauncherMode } from '../../../../core/models/user-preference.model';
+import {
+  ColorMode,
+  WelcomeLauncherMode,
+} from '../../../../core/models/user-preference.model';
 import { HeaderService } from '../../../../core/services/header.service';
 import { NotificationSettings } from './notification-settings';
 import { UserPreferenceService } from './user-preference.service';
@@ -14,26 +18,13 @@ interface PreferenceOption<T extends string> {
 @Component({
   selector: 'app-settings-page',
   standalone: true,
-  imports: [NotificationSettings],
+  imports: [NotificationSettings, RouterLink],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
 export class SettingsPage implements OnDestroy {
   private header = inject(HeaderService);
   readonly prefs = inject(UserPreferenceService);
-
-  readonly visualThemeOptions: PreferenceOption<VisualTheme>[] = [
-    {
-      value: 'aero',
-      label: 'Aero',
-      description: 'Glass, gradients, and layered panels.',
-    },
-    {
-      value: 'material',
-      label: 'Material',
-      description: 'Flat surfaces that stay easy to read on phones.',
-    },
-  ];
 
   readonly colorModeOptions: PreferenceOption<ColorMode>[] = [
     {
@@ -78,10 +69,6 @@ export class SettingsPage implements OnDestroy {
 
   ngOnDestroy() {
     this.header.clear();
-  }
-
-  onVisualTheme(value: VisualTheme) {
-    void this.prefs.updatePreference({ visual_theme: value });
   }
 
   onColorMode(value: ColorMode) {
