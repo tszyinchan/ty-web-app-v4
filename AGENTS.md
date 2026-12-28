@@ -24,6 +24,7 @@ Feature- and workflow-specific rules live in `.agents/rules/*.md`. Read only the
 - yyHome (`features/yyems`) → `.agents/rules/yyhome.md`
 - Production hosts / subdomains / redirects → `.agents/rules/deployment-hosts.md`
 - Daily Log → `.agents/rules/daily-log.md`
+- Blog / drafting posts → `.agents/rules/blog.md`
 - Anything else: follow this file only; if the request fits no category, ask ONE clarifying question.
 
 ## 0. Philosophy: Hold the Line vs. Let It Go
