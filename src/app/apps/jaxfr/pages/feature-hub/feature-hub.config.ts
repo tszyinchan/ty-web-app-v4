@@ -108,12 +108,6 @@ export const FEATURE_HUBS: Record<string, FeatureHubConfig> = {
         route: '/yyems/home',
       },
       {
-        title: 'Prices',
-        icon: 'sell',
-        image: '/icons/3d/payments.png',
-        route: '/yyems/prices/list',
-      },
-      {
         title: 'Buys',
         icon: 'shopping_cart',
         image: '/icons/3d/cart.png',
@@ -124,6 +118,12 @@ export const FEATURE_HUBS: Record<string, FeatureHubConfig> = {
         icon: 'fastfood',
         image: '/icons/3d/kitchen.png',
         route: '/yyems/eats/list',
+      },
+      {
+        title: 'Prices',
+        icon: 'sell',
+        image: '/icons/3d/payments.png',
+        route: '/yyems/prices/list',
       },
       {
         title: 'Files',
