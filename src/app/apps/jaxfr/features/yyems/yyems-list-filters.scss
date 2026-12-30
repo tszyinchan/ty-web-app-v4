@@ -1,0 +1,29 @@
+.yyems-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+
+  .filter-search {
+    flex: 2 1 220px;
+    min-width: 180px;
+  }
+
+  .filter-control {
+    flex: 1 1 160px;
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 768px) {
+  .yyems-list-filters {
+    gap: 8px;
+
+    .filter-search,
+    .filter-control {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+  }
+}

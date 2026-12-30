@@ -6,19 +6,24 @@ import { SupabaseService } from '../../../../core/services/supabase.service';
 import {
   YyemsBill,
   YyemsBillEmbed,
+  YyemsBillSummary,
   YyemsBuy,
   YyemsBuyEmbed,
   YyemsCurrency,
   YyemsEat,
   YyemsEatAmount,
   YyemsEatEmbed,
+  YyemsFile,
+  YyemsFileEmbed,
   YyemsFinancialAccount,
   YyemsFxRate,
   YyemsFridgeRow,
   YyemsFridgeRpcRow,
   YyemsItem,
   YyemsItemCategory,
+  YyemsPagedResult,
   YyemsPrice,
+  YyemsPriceEmbed,
   YyemsPriceWithVendor,
   YyemsVendor,
   YyemsVendorCategory,
@@ -28,6 +33,16 @@ import type { SplitCurrencyBreakdown } from './yyems.util';
 
 const BUY_EMBED =
   '*, price:tyapp_yyhome_price(*, item:tyapp_yyhome_item(*), vendor:tyapp_yyhome_vendor(*))';
+const BUY_EMBED_INNER_PRICE =
+  '*, price:tyapp_yyhome_price!inner(*, item:tyapp_yyhome_item(*), vendor:tyapp_yyhome_vendor(*))';
+
+const PRICE_EMBED =
+  '*, item:tyapp_yyhome_item(*), vendor:tyapp_yyhome_vendor(*)';
+
+const BILL_SUMMARY_EMBED =
+  'tb_tyapp_yhbl_id, occurred_at, currency, amount, remark, vendor:tyapp_yyhome_vendor(name)';
+
+const FILE_EMBED = `*, bill:tyapp_yyhome_bill(${BILL_SUMMARY_EMBED})`;
 
 const BILL_EMBED =
   '*, vendor:tyapp_yyhome_vendor(*, category:tyapp_yyhome_vendor_category!category_id(display_name, level1, level2, level3)), wallet:tyapp_yyhome_wallet(*)';
@@ -35,6 +50,10 @@ const BILL_EMBED =
 const EAT_EMBED = `*, buy:tyapp_yyhome_buy(${BUY_EMBED})`;
 const EAT_HOME_EMBED =
   '*, buy:tyapp_yyhome_buy(home_unit, price:tyapp_yyhome_price(item:tyapp_yyhome_item(name_zh, name_en)))';
+
+function sanitizeOrSearch(raw: string): string {
+  return raw.replace(/[,()%*\\"]/g, ' ').trim();
+}
 
 @Injectable({ providedIn: 'root' })
 export class YyemsService {
@@ -47,6 +66,10 @@ export class YyemsService {
   fridgeLoading = signal(false);
   billsLoading = signal(false);
   homeLoading = signal(false);
+  pricesLoading = signal(false);
+  buysLoading = signal(false);
+  eatsLoading = signal(false);
+  filesLoading = signal(false);
 
   readonly busy = computed(
     () =>
@@ -54,7 +77,11 @@ export class YyemsService {
       this.dictsLoading() ||
       this.fridgeLoading() ||
       this.billsLoading() ||
-      this.homeLoading(),
+      this.homeLoading() ||
+      this.pricesLoading() ||
+      this.buysLoading() ||
+      this.eatsLoading() ||
+      this.filesLoading(),
   );
 
   itemCategories = signal<YyemsItemCategory[]>([]);
@@ -518,6 +545,311 @@ export class YyemsService {
     }
   }
 
+  async fetchPricesPage(
+    pageIndex: number,
+    pageSize: number,
+    filter: { search?: string; itemId?: string; vendorId?: string } = {},
+  ): Promise<YyemsPagedResult<YyemsPriceEmbed>> {
+    this.pricesLoading.set(true);
+    try {
+      const from = pageIndex * pageSize;
+      const to = from + pageSize - 1;
+      let query = this.supabase
+        .from('tyapp_yyhome_price')
+        .select(PRICE_EMBED, { count: 'exact' })
+        .is('deleted_at', null);
+
+      if (filter.itemId) query = query.eq('item_id', filter.itemId);
+      if (filter.vendorId) query = query.eq('vendor_id', filter.vendorId);
+
+      const q = sanitizeOrSearch(filter.search ?? '');
+      if (q) {
+        query = query.or(
+          `product_name.ilike.%${q}%,product_name_zh.ilike.%${q}%,brand.ilike.%${q}%,barcode.ilike.%${q}%,tag.ilike.%${q}%,remarks.ilike.%${q}%,legacy_id.ilike.%${q}%`,
+        );
+      }
+
+      const { data, count, error } = await query
+        .order('priced_at', { ascending: false })
+        .order('tb_tyapp_yhpr_seq_no', { ascending: false })
+        .range(from, to);
+      if (error) throw error;
+      return this.zone.run(() => {
+        this.pricesLoading.set(false);
+        return {
+          rows: (data as YyemsPriceEmbed[]) ?? [],
+          total: count ?? 0,
+        };
+      });
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch prices failed', error);
+      return this.zone.run(() => {
+        this.pricesLoading.set(false);
+        return { rows: [], total: 0 };
+      });
+    }
+  }
+
+  async fetchPriceById(id: string): Promise<YyemsPriceEmbed | null> {
+    this.loading.set(true);
+    try {
+      const { data, error } = await this.supabase
+        .from('tyapp_yyhome_price')
+        .select(PRICE_EMBED)
+        .eq('tb_tyapp_yhpr_id', id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (error) throw error;
+      return this.zone.run(() => {
+        this.loading.set(false);
+        return (data as YyemsPriceEmbed | null) ?? null;
+      });
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch price failed', error);
+      return this.zone.run(() => {
+        this.loading.set(false);
+        return null;
+      });
+    }
+  }
+
+  async fetchRecentBills(limit = 200): Promise<YyemsBillSummary[]> {
+    try {
+      const { data, error } = await this.supabase
+        .from('tyapp_yyhome_bill')
+        .select(BILL_SUMMARY_EMBED)
+        .is('deleted_at', null)
+        .order('occurred_at', { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return (data as unknown as YyemsBillSummary[]) ?? [];
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch bills failed', error);
+      return [];
+    }
+  }
+
+  async fetchBillSummaryById(id: string): Promise<YyemsBillSummary | null> {
+    try {
+      const { data, error } = await this.supabase
+        .from('tyapp_yyhome_bill')
+        .select(BILL_SUMMARY_EMBED)
+        .eq('tb_tyapp_yhbl_id', id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as unknown as YyemsBillSummary | null) ?? null;
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch bill failed', error);
+      return null;
+    }
+  }
+
+  async fetchBuysPage(
+    pageIndex: number,
+    pageSize: number,
+    filter: { search?: string; itemId?: string; billId?: string } = {},
+  ): Promise<YyemsPagedResult<YyemsBuyEmbed>> {
+    this.buysLoading.set(true);
+    try {
+      const from = pageIndex * pageSize;
+      const to = from + pageSize - 1;
+      const selectStr = filter.itemId ? BUY_EMBED_INNER_PRICE : BUY_EMBED;
+      let query = this.supabase
+        .from('tyapp_yyhome_buy')
+        .select(selectStr, { count: 'exact' })
+        .is('deleted_at', null);
+
+      if (filter.itemId) query = query.eq('price.item_id', filter.itemId);
+      if (filter.billId) query = query.eq('bill_id', filter.billId);
+
+      const q = sanitizeOrSearch(filter.search ?? '');
+      if (q) {
+        query = query.or(
+          `remarks.ilike.%${q}%,home_unit.ilike.%${q}%,paid_adjust_note.ilike.%${q}%,paid_adjust_reason.ilike.%${q}%,legacy_id.ilike.%${q}%`,
+        );
+      }
+
+      const { data, count, error } = await query
+        .order('tb_tyapp_yhby_seq_no', { ascending: false })
+        .range(from, to);
+      if (error) throw error;
+      return this.zone.run(() => {
+        this.buysLoading.set(false);
+        return {
+          rows: (data as unknown as YyemsBuyEmbed[]) ?? [],
+          total: count ?? 0,
+        };
+      });
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch buys failed', error);
+      return this.zone.run(() => {
+        this.buysLoading.set(false);
+        return { rows: [], total: 0 };
+      });
+    }
+  }
+
+  async fetchRecentBuys(limit = 200): Promise<YyemsBuyEmbed[]> {
+    try {
+      const { data, error } = await this.supabase
+        .from('tyapp_yyhome_buy')
+        .select(BUY_EMBED)
+        .is('deleted_at', null)
+        .order('tb_tyapp_yhby_seq_no', { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return (data as YyemsBuyEmbed[]) ?? [];
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch buys failed', error);
+      return [];
+    }
+  }
+
+  async fetchEatsPage(
+    pageIndex: number,
+    pageSize: number,
+    filter: { search?: string; eatDate?: string; meal?: string } = {},
+  ): Promise<YyemsPagedResult<YyemsEatEmbed>> {
+    this.eatsLoading.set(true);
+    try {
+      const from = pageIndex * pageSize;
+      const to = from + pageSize - 1;
+      let query = this.supabase
+        .from('tyapp_yyhome_eat')
+        .select(EAT_EMBED, { count: 'exact' })
+        .is('deleted_at', null);
+
+      if (filter.eatDate) query = query.eq('eat_date', filter.eatDate);
+      if (filter.meal) query = query.eq('meal', filter.meal);
+
+      const q = sanitizeOrSearch(filter.search ?? '');
+      if (q) {
+        query = query.or(`description.ilike.%${q}%,legacy_id.ilike.%${q}%`);
+      }
+
+      const { data, count, error } = await query
+        .order('eat_date', { ascending: false })
+        .order('added_at', { ascending: false })
+        .range(from, to);
+      if (error) throw error;
+      return this.zone.run(() => {
+        this.eatsLoading.set(false);
+        return {
+          rows: (data as YyemsEatEmbed[]) ?? [],
+          total: count ?? 0,
+        };
+      });
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch eats failed', error);
+      return this.zone.run(() => {
+        this.eatsLoading.set(false);
+        return { rows: [], total: 0 };
+      });
+    }
+  }
+
+  async fetchFilesPage(
+    pageIndex: number,
+    pageSize: number,
+    filter: { search?: string; kind?: string; billId?: string } = {},
+  ): Promise<YyemsPagedResult<YyemsFileEmbed>> {
+    this.filesLoading.set(true);
+    try {
+      const from = pageIndex * pageSize;
+      const to = from + pageSize - 1;
+      let query = this.supabase
+        .from('tyapp_yyhome_file')
+        .select(FILE_EMBED, { count: 'exact' })
+        .is('deleted_at', null);
+
+      if (filter.kind) query = query.eq('kind', filter.kind);
+      if (filter.billId) query = query.eq('bill_id', filter.billId);
+
+      const q = sanitizeOrSearch(filter.search ?? '');
+      if (q) {
+        query = query.or(
+          `original_filename.ilike.%${q}%,drive_file_id.ilike.%${q}%,legacy_path.ilike.%${q}%,legacy_id.ilike.%${q}%`,
+        );
+      }
+
+      const { data, count, error } = await query
+        .order('created_at', { ascending: false })
+        .order('tb_tyapp_yhfl_seq_no', { ascending: false })
+        .range(from, to);
+      if (error) throw error;
+      return this.zone.run(() => {
+        this.filesLoading.set(false);
+        return {
+          rows: (data as unknown as YyemsFileEmbed[]) ?? [],
+          total: count ?? 0,
+        };
+      });
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch files failed', error);
+      return this.zone.run(() => {
+        this.filesLoading.set(false);
+        return { rows: [], total: 0 };
+      });
+    }
+  }
+
+  async fetchFileById(id: string): Promise<YyemsFileEmbed | null> {
+    this.loading.set(true);
+    try {
+      const { data, error } = await this.supabase
+        .from('tyapp_yyhome_file')
+        .select(FILE_EMBED)
+        .eq('tb_tyapp_yhfl_id', id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (error) throw error;
+      return this.zone.run(() => {
+        this.loading.set(false);
+        return (data as unknown as YyemsFileEmbed | null) ?? null;
+      });
+    } catch (error: unknown) {
+      this.notification.handleError('Fetch file failed', error);
+      return this.zone.run(() => {
+        this.loading.set(false);
+        return null;
+      });
+    }
+  }
+
+  async saveFile(row: Partial<YyemsFile>): Promise<YyemsFile | null> {
+    const isNew = !row.tb_tyapp_yhfl_id;
+    const {
+      tb_tyapp_yhfl_seq_no: _seq,
+      created_at: _c,
+      updated_at: _u,
+      deleted_at: _d,
+      ...payload
+    } = row;
+    this.loading.set(true);
+    const query = isNew
+      ? this.supabase.from('tyapp_yyhome_file').insert(payload).select().single()
+      : this.supabase
+          .from('tyapp_yyhome_file')
+          .update(payload)
+          .eq('tb_tyapp_yhfl_id', row.tb_tyapp_yhfl_id)
+          .select()
+          .single();
+    try {
+      const { data, error } = await query;
+      if (error) throw error;
+      this.zone.run(() => {
+        this.loading.set(false);
+        this.notification.showSuccess(isNew ? 'File created' : 'File saved');
+      });
+      return data as YyemsFile;
+    } catch (error: unknown) {
+      this.notification.handleError('Save file failed', error);
+      this.zone.run(() => this.loading.set(false));
+      return null;
+    }
+  }
+
   async saveBill(row: Partial<YyemsBill>): Promise<YyemsBill | null> {
     const isNew = !row.tb_tyapp_yhbl_id;
     const {
@@ -936,6 +1268,12 @@ export class YyemsService {
     });
   }
 
+  async deletePrice(id: string): Promise<boolean> {
+    return this.rpcDelete('tyapp_yyhome_price_soft_delete_single_record', id, 'Price', () => {
+      this.fridgeLoaded = false;
+    });
+  }
+
   async deleteBuy(id: string): Promise<boolean> {
     return this.rpcDelete('tyapp_yyhome_buy_soft_delete_single_record', id, 'Buy', () => {
       this.fridgeLoaded = false;
@@ -945,6 +1283,12 @@ export class YyemsService {
   async deleteEat(id: string): Promise<boolean> {
     return this.rpcDelete('tyapp_yyhome_eat_soft_delete_single_record', id, 'Eat', () => {
       this.fridgeLoaded = false;
+    });
+  }
+
+  async deleteFile(id: string): Promise<boolean> {
+    return this.rpcDelete('tyapp_yyhome_file_soft_delete_single_record', id, 'File', () => {
+      // No cached list signal to clear for files.
     });
   }
 

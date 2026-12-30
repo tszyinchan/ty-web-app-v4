@@ -67,9 +67,35 @@ export const YYEMS_MEALS: readonly YyemsMeal[] = [
   YYEMS_MEAL.Wash,
 ];
 
-export type YyemsFileKind = 'receipt' | 'photo' | 'file';
+export const YYEMS_FILE_KIND = {
+  Receipt: 'receipt',
+  Photo: 'photo',
+  File: 'file',
+} as const;
 
-export type YyemsBarcodeType = 'upc' | 'plu' | 'price_embedded';
+export type YyemsFileKind =
+  (typeof YYEMS_FILE_KIND)[keyof typeof YYEMS_FILE_KIND];
+
+export const YYEMS_FILE_KINDS: readonly YyemsFileKind[] = [
+  YYEMS_FILE_KIND.Receipt,
+  YYEMS_FILE_KIND.Photo,
+  YYEMS_FILE_KIND.File,
+];
+
+export const YYEMS_BARCODE_TYPE = {
+  Upc: 'upc',
+  Plu: 'plu',
+  PriceEmbedded: 'price_embedded',
+} as const;
+
+export type YyemsBarcodeType =
+  (typeof YYEMS_BARCODE_TYPE)[keyof typeof YYEMS_BARCODE_TYPE];
+
+export const YYEMS_BARCODE_TYPES: readonly YyemsBarcodeType[] = [
+  YYEMS_BARCODE_TYPE.Upc,
+  YYEMS_BARCODE_TYPE.Plu,
+  YYEMS_BARCODE_TYPE.PriceEmbedded,
+];
 
 export interface YyemsItemCategory {
   tb_tyapp_yhic_id: string;
@@ -343,6 +369,24 @@ export interface YyemsBillEmbed extends YyemsBill {
 
 export interface YyemsEatEmbed extends YyemsEat {
   buy: YyemsBuyEmbed | null;
+}
+
+export interface YyemsBillSummary {
+  tb_tyapp_yhbl_id: string;
+  occurred_at: string;
+  currency: string;
+  amount: number;
+  remark: string | null;
+  vendor: Pick<YyemsVendor, 'name'> | null;
+}
+
+export interface YyemsFileEmbed extends YyemsFile {
+  bill: YyemsBillSummary | null;
+}
+
+export interface YyemsPagedResult<T> {
+  rows: T[];
+  total: number;
 }
 
 export interface YyemsEatAmount {

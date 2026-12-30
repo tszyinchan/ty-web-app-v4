@@ -1,0 +1,64 @@
+<div class="standard-list-view">
+  <div class="list-search-container">
+    <div class="yyems-list-filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="list-search-input filter-search">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Search filename, drive id, legacy path…</mat-label>
+        <input
+          matInput
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchChange($event)"
+        />
+        @if (searchQuery()) {
+          <button mat-icon-button matSuffix type="button" (click)="clearSearch()" aria-label="Clear search">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-control">
+        <mat-label>Kind</mat-label>
+        <mat-select [(ngModel)]="kindFilter" (ngModelChange)="onFilterChange()">
+          <mat-option value="">All kinds</mat-option>
+          @for (k of kinds; track k) {
+            <mat-option [value]="k">{{ k }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="list-container">
+    @if (yyems.filesLoading()) {
+      <div class="list-loading">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span>Loading files…</span>
+      </div>
+    } @else {
+      @for (row of rows(); track row.tb_tyapp_yhfl_id) {
+        <a class="item-link" [routerLink]="['../edit', row.tb_tyapp_yhfl_id]">
+          <div class="item-content">
+            <div class="item-info-group">
+              <span class="main-text">{{ fileSummaryLabel(row) }}</span>
+              <span class="sub-text">{{ rowSubtitle(row) }}</span>
+            </div>
+            <mat-icon class="chevron">chevron_right</mat-icon>
+          </div>
+        </a>
+      } @empty {
+        <div class="empty-placeholder">No files found.</div>
+      }
+    }
+  </div>
+
+  <footer class="list-footer paginated">
+    <div class="divider"></div>
+    <mat-paginator
+      [length]="total()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageIndex()"
+      [pageSizeOptions]="[25, 50, 100]"
+      (page)="onPageChange($event)"
+    />
+  </footer>
+</div>

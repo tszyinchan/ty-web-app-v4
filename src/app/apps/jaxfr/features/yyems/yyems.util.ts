@@ -7,16 +7,63 @@ import {
   YYEMS_MEAL,
   YYEMS_OWNERSHIP,
   YyemsBillEmbed,
+  YyemsBillSummary,
+  YyemsBuyEmbed,
   YyemsEat,
   YyemsEatAmount,
   YyemsEatenOther,
+  YyemsFile,
   YyemsFridgeRow,
   YyemsInOrOut,
   YyemsItem,
   YyemsMeal,
   YyemsOwnership,
+  YyemsPrice,
+  YyemsVendor,
   YyemsVendorEmbed,
 } from './yyems.model';
+
+export function billSummaryLabel(bill: YyemsBillSummary | null | undefined): string {
+  if (!bill) return 'No bill';
+  const date = bill.occurred_at ? bill.occurred_at.slice(0, 10) : '';
+  const vendor = bill.vendor?.name || 'No vendor';
+  const amt = formatYyemsAmount(bill.currency, Number(bill.amount));
+  const remark = bill.remark?.trim() ? ` · ${bill.remark.trim()}` : '';
+  return `${date} · ${vendor} · ${amt}${remark}`;
+}
+
+export function priceSummaryLabel(
+  price: YyemsPrice | null | undefined,
+  vendor?: YyemsVendor | null,
+): string {
+  if (!price) return 'No price';
+  const when = price.priced_at?.slice(0, 10) || '';
+  const vendorName = vendor?.name || 'No vendor';
+  const amount = price.packed_price ?? price.marked_price;
+  const priceText =
+    amount !== null && amount !== undefined ? `${price.currency} ${amount}` : price.currency;
+  const pack = [price.packed_amount, price.packed_unit].filter((v) => v !== null && v !== '').join(' ');
+  return [when, vendorName, priceText, pack].filter(Boolean).join(' · ');
+}
+
+export function buySummaryLabel(buy: YyemsBuyEmbed | null | undefined): string {
+  if (!buy) return 'Unknown buy';
+  const name = itemLabel(buy.price?.item);
+  const vendor = buy.price?.vendor?.name ? ` · ${buy.price.vendor.name}` : '';
+  const amt = `${buy.home_amount}${buy.home_unit ? ' ' + buy.home_unit : ''}`;
+  const exp = buy.expiry_date ? ` · exp ${buy.expiry_date}` : '';
+  return `${name} · ${amt}${vendor}${exp}`;
+}
+
+export function fileSummaryLabel(file: YyemsFile | null | undefined): string {
+  if (!file) return 'Unknown file';
+  return (
+    file.original_filename?.trim() ||
+    file.drive_file_id?.trim() ||
+    file.legacy_path?.trim() ||
+    'Untitled file'
+  );
+}
 
 export function itemLabel(item: YyemsItem | null | undefined): string {
   if (!item) return 'Unknown item';

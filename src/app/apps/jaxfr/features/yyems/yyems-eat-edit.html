@@ -3,7 +3,28 @@
     <div class="form-scroll-area">
       <section class="form-group">
         <h3 class="group-header">{{ buyLabel() }}</h3>
+        @if (showBuyPicker()) {
+          <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+            <mat-label>Filter buys</mat-label>
+            <input matInput [(ngModel)]="buyFilter" placeholder="Type to search…" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width mt-16" subscriptSizing="dynamic">
+            <mat-label>Buy</mat-label>
+            <mat-select
+              [(ngModel)]="eat.buy_id"
+              (ngModelChange)="onBuyChange($event)"
+              required
+            >
+              @for (b of filteredBuys(); track b.tb_tyapp_yhby_id) {
+                <mat-option [value]="b.tb_tyapp_yhby_id">{{ buySummaryLabel(b) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
         <p class="group-note">Remaining available: {{ remaining() }}</p>
+        @if (eat.buy_id && remaining() <= 0) {
+          <p class="text-muted">No remaining stock on this buy.</p>
+        }
         <div class="fields-grid-2 mt-16">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Amount</mat-label>

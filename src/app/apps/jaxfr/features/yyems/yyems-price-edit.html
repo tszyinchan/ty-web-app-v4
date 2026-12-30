@@ -1,0 +1,209 @@
+<div class="split-workspace">
+  @if (item(); as price) {
+    <div class="form-scroll-area">
+      <section class="form-group">
+        <h3 class="group-header">Core</h3>
+        <div class="fields-grid-2">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Priced at</mat-label>
+            <input matInput type="datetime-local" [(ngModel)]="price.priced_local" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Currency</mat-label>
+            <mat-select [(ngModel)]="price.currency" required>
+              @for (c of yyems.currencies(); track c.code) {
+                <mat-option [value]="c.code">{{ c.code }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width mt-16" subscriptSizing="dynamic">
+          <mat-label>Filter items</mat-label>
+          <input matInput [(ngModel)]="itemFilter" placeholder="Type to search…" />
+        </mat-form-field>
+
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Item</mat-label>
+            <mat-select [(ngModel)]="price.item_id" required>
+              @for (it of filteredItems(); track it.tb_tyapp_yhit_id) {
+                <mat-option [value]="it.tb_tyapp_yhit_id">{{ itemLabel(it) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Vendor</mat-label>
+            <mat-select [(ngModel)]="price.vendor_id">
+              <mat-option value="">None</mat-option>
+              @for (v of yyems.vendors(); track v.tb_tyapp_yhvd_id) {
+                <mat-option [value]="v.tb_tyapp_yhvd_id">{{ v.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Product name (en)</mat-label>
+            <input matInput [(ngModel)]="price.product_name" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Product name (zh)</mat-label>
+            <input matInput [(ngModel)]="price.product_name_zh" />
+          </mat-form-field>
+        </div>
+
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Brand</mat-label>
+            <input matInput [(ngModel)]="price.brand" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Origin</mat-label>
+            <input matInput [(ngModel)]="price.origin" />
+          </mat-form-field>
+        </div>
+
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Tag</mat-label>
+            <input matInput [(ngModel)]="price.tag" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Remarks</mat-label>
+            <input matInput [(ngModel)]="price.remarks" />
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">Pricing and pack</h3>
+        <div class="fields-grid-2">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Packed price</mat-label>
+            <input matInput type="number" step="0.01" [(ngModel)]="price.packed_price" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Marked price</mat-label>
+            <input matInput type="number" step="0.01" [(ngModel)]="price.marked_price" />
+          </mat-form-field>
+        </div>
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Tax rate</mat-label>
+            <input matInput type="number" step="0.001" [(ngModel)]="price.tax_rate" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Discount rate</mat-label>
+            <input matInput type="number" step="0.001" [(ngModel)]="price.discount_rate" />
+          </mat-form-field>
+        </div>
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Packed amount</mat-label>
+            <input matInput type="number" step="0.01" [(ngModel)]="price.packed_amount" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Packed unit</mat-label>
+            <input matInput [(ngModel)]="price.packed_unit" />
+          </mat-form-field>
+        </div>
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Marked amount</mat-label>
+            <input matInput type="number" step="0.01" [(ngModel)]="price.marked_amount" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Marked unit</mat-label>
+            <input matInput [(ngModel)]="price.marked_unit" />
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">Barcode and flags</h3>
+        <div class="fields-grid-2">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Barcode</mat-label>
+            <input matInput [(ngModel)]="price.barcode" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Barcode type</mat-label>
+            <mat-select [(ngModel)]="price.barcode_type">
+              <mat-option value="">None</mat-option>
+              @for (bt of barcodeTypes; track bt) {
+                <mat-option [value]="bt">{{ bt }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Organic</mat-label>
+            <mat-select [(ngModel)]="price.is_organic">
+              <mat-option value="">Unset</mat-option>
+              <mat-option value="true">Yes</mat-option>
+              <mat-option value="false">No</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Has MSG</mat-label>
+            <mat-select [(ngModel)]="price.has_msg">
+              <mat-option value="">Unset</mat-option>
+              <mat-option value="true">Yes</mat-option>
+              <mat-option value="false">No</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-group">
+        <h3 class="group-header">Nutrition</h3>
+        <div class="fields-grid-2">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Basis amount</mat-label>
+            <input matInput type="number" step="0.01" [(ngModel)]="price.nutri_basis_amount" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Basis unit</mat-label>
+            <input matInput [(ngModel)]="price.nutri_basis_unit" />
+          </mat-form-field>
+        </div>
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Calories (kcal)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="price.calories_kcal" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Protein (g)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="price.protein_g" />
+          </mat-form-field>
+        </div>
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Carb (g)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="price.carb_g" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Fat (g)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="price.fat_g" />
+          </mat-form-field>
+        </div>
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Fiber (g)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="price.fiber_g" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Sodium (mg)</mat-label>
+            <input matInput type="number" step="0.1" [(ngModel)]="price.sodium_mg" />
+          </mat-form-field>
+        </div>
+        <div class="mt-16">
+          <mat-checkbox [(ngModel)]="price.nutri_is_estimated">Estimated nutrition values</mat-checkbox>
+        </div>
+      </section>
+    </div>
+  }
+</div>

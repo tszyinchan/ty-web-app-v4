@@ -1,0 +1,49 @@
+<div class="split-workspace">
+  @if (item(); as file) {
+    <div class="form-scroll-area">
+      <section class="form-group">
+        <h3 class="group-header">File record</h3>
+        <div class="fields-grid-2">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Bill</mat-label>
+            <mat-select [(ngModel)]="file.bill_id" required>
+              @for (b of billOptions(); track b.tb_tyapp_yhbl_id) {
+                <mat-option [value]="b.tb_tyapp_yhbl_id">{{ billSummaryLabel(b) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Kind</mat-label>
+            <mat-select [(ngModel)]="file.kind" required>
+              @for (k of kinds; track k) {
+                <mat-option [value]="k">{{ k }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        @if (file.bill_id) {
+          <p class="text-muted mt-8">
+            <a [routerLink]="['/yyems/bills/edit', file.bill_id]">Open bill</a>
+          </p>
+        }
+
+        <mat-form-field appearance="outline" class="full-width mt-16" subscriptSizing="dynamic">
+          <mat-label>Original filename</mat-label>
+          <input matInput [(ngModel)]="file.original_filename" />
+        </mat-form-field>
+
+        <div class="fields-grid-2 mt-16">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Google Drive file ID</mat-label>
+            <input matInput [(ngModel)]="file.drive_file_id" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Legacy path</mat-label>
+            <input matInput [(ngModel)]="file.legacy_path" />
+          </mat-form-field>
+        </div>
+        <p class="text-muted mt-8">At least one of Google Drive file ID or Legacy path is required.</p>
+      </section>
+    </div>
+  }
+</div>

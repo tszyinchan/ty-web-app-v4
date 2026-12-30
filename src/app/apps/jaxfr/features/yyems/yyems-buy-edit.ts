@@ -30,12 +30,13 @@ import {
   HeaderService,
 } from '../../../../core/services/header.service';
 import {
+  YyemsBillSummary,
   YyemsBuy,
   YyemsPrice,
   YyemsPriceWithVendor,
 } from './yyems.model';
 import { YyemsService } from './yyems.service';
-import { itemLabel } from './yyems.util';
+import { billSummaryLabel, itemLabel, priceSummaryLabel } from './yyems.util';
 
 interface BuyForm {
   tb_tyapp_yhby_id?: string;
@@ -45,8 +46,11 @@ interface BuyForm {
   paid: number | null;
   home_amount: number | null;
   home_unit: string;
+  marked_amount_count: number | null;
   expiry_date: string;
   remarks: string;
+  paid_adjust_note: string;
+  paid_adjust_reason: string;
   eat_priority: number;
   use_new_price: boolean;
   packed_price: number | null;
@@ -55,6 +59,12 @@ interface BuyForm {
   barcode: string;
   vendor_id: string;
   currency: string;
+}
+
+function toNullableNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isNaN(n) ? null : n;
 }
 
 @Component({
@@ -82,10 +92,12 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
   readonly yyems = inject(YyemsService);
 
   readonly itemLabel = itemLabel;
+  readonly billSummaryLabel = billSummaryLabel;
 
   currentId: string | null = null;
   item = signal<BuyForm | null>(null);
   prices = signal<YyemsPriceWithVendor[]>([]);
+  billOptions = signal<YyemsBillSummary[]>([]);
   itemFilter = signal('');
   originalDataStr = signal('');
   isDirty = signal(false);
@@ -94,11 +106,16 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
 
   filteredItems = computed(() => {
     const q = this.itemFilter().toLowerCase().trim();
+    const selectedId = this.item()?.item_id ?? '';
     const items = this.yyems.items();
-    if (!q) return items.slice(0, 80);
-    return items
-      .filter((it) => itemLabel(it).toLowerCase().includes(q))
-      .slice(0, 80);
+    const matches = q
+      ? items.filter((it) => itemLabel(it).toLowerCase().includes(q)).slice(0, 80)
+      : items.slice(0, 80);
+    if (selectedId && !matches.some((it) => it.tb_tyapp_yhit_id === selectedId)) {
+      const selected = items.find((it) => it.tb_tyapp_yhit_id === selectedId);
+      if (selected) return [selected, ...matches];
+    }
+    return matches;
   });
 
   syncStatus = computed<'loading' | 'up-to-date' | 'unsaved' | 'none'>(() => {
@@ -124,26 +141,31 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
     const currentlyDirty = JSON.stringify(current) !== original;
     if (this.isDirty() !== currentlyDirty) this.isDirty.set(currentlyDirty);
     const hasPrice = current.use_new_price
-      ? current.packed_price !== null && current.packed_price !== undefined
+      ? toNullableNumber(current.packed_price) !== null
       : !!current.price_id;
     const disabled =
       this.yyems.busy() ||
       (!!this.currentId && !currentlyDirty) ||
       !current.item_id ||
       !hasPrice ||
-      current.home_amount === null ||
-      current.home_amount === undefined;
+      toNullableNumber(current.home_amount) === null;
     if (this.isSaveDisabled() !== disabled) this.isSaveDisabled.set(disabled);
   }
 
   async ngOnInit() {
     this.currentId = this.route.snapshot.paramMap.get('id');
     const billId = this.route.snapshot.queryParamMap.get('billId');
-    this.returnUrl = billId
-      ? `/yyems/bills/edit/${billId}`
-      : '/yyems/fridge';
+    const from = this.route.snapshot.queryParamMap.get('from');
+    this.returnUrl =
+      from === 'list'
+        ? '/yyems/buys/list'
+        : billId
+          ? `/yyems/bills/edit/${billId}`
+          : '/yyems/fridge';
 
     await this.yyems.fetchDicts();
+    const recentBills = await this.yyems.fetchRecentBills(200);
+    let linkedBillId = billId || '';
 
     if (this.currentId) {
       const buy = await this.yyems.fetchBuyById(this.currentId);
@@ -152,16 +174,20 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
         return;
       }
       const itemId = buy.price?.item_id || '';
+      linkedBillId = buy.bill_id || billId || '';
       this.item.set({
         tb_tyapp_yhby_id: buy.tb_tyapp_yhby_id,
         item_id: itemId,
         price_id: buy.price_id,
-        bill_id: buy.bill_id || billId || '',
+        bill_id: linkedBillId,
         paid: buy.paid,
         home_amount: buy.home_amount,
         home_unit: buy.home_unit || '',
+        marked_amount_count: buy.marked_amount_count,
         expiry_date: buy.expiry_date || '',
         remarks: buy.remarks || '',
+        paid_adjust_note: buy.paid_adjust_note || '',
+        paid_adjust_reason: buy.paid_adjust_reason || '',
         eat_priority: buy.eat_priority,
         use_new_price: false,
         packed_price: null,
@@ -172,17 +198,22 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
         currency: buy.price?.currency || 'CAD',
       });
       if (itemId) this.prices.set(await this.yyems.fetchPricesForItem(itemId));
-      if (buy.bill_id) this.returnUrl = `/yyems/bills/edit/${buy.bill_id}`;
+      if (from !== 'list' && buy.bill_id) {
+        this.returnUrl = `/yyems/bills/edit/${buy.bill_id}`;
+      }
     } else {
       this.item.set({
         item_id: '',
         price_id: '',
-        bill_id: billId || '',
+        bill_id: linkedBillId,
         paid: null,
         home_amount: null,
         home_unit: '',
+        marked_amount_count: null,
         expiry_date: '',
         remarks: '',
+        paid_adjust_note: '',
+        paid_adjust_reason: '',
         eat_priority: 50,
         use_new_price: false,
         packed_price: null,
@@ -193,6 +224,15 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
         currency: 'CAD',
       });
     }
+
+    if (
+      linkedBillId &&
+      !recentBills.some((b) => b.tb_tyapp_yhbl_id === linkedBillId)
+    ) {
+      const linked = await this.yyems.fetchBillSummaryById(linkedBillId);
+      if (linked) recentBills.unshift(linked);
+    }
+    this.billOptions.set(recentBills);
     this.originalDataStr.set(JSON.stringify(this.item()));
 
     const actions: HeaderAction[] = [];
@@ -228,16 +268,15 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
   }
 
   priceCaption(p: YyemsPriceWithVendor): string {
-    const when = p.priced_at?.slice(0, 10) || '';
-    const vendor = p.vendor?.name || 'no vendor';
-    const price = p.packed_price ?? p.marked_price;
-    return `${when} · ${vendor} · ${p.currency} ${price ?? '—'} · ${p.packed_amount ?? ''} ${p.packed_unit ?? ''}`;
+    return priceSummaryLabel(p, p.vendor);
   }
 
   async onSave() {
     const form = this.item();
     const userId = this.auth.userProfile()?.user_id;
-    if (!form || !userId || form.home_amount === null) return;
+    const homeAmount = form ? toNullableNumber(form.home_amount) : null;
+    if (!form || homeAmount === null) return;
+    if ((!this.currentId || form.use_new_price) && !userId) return;
 
     let priceId = form.price_id;
     if (form.use_new_price) {
@@ -246,8 +285,8 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
         vendor_id: form.vendor_id || null,
         item_id: form.item_id,
         currency: form.currency || 'CAD',
-        packed_price: form.packed_price,
-        packed_amount: form.packed_amount,
+        packed_price: toNullableNumber(form.packed_price),
+        packed_amount: toNullableNumber(form.packed_amount),
         packed_unit: form.packed_unit.trim() || null,
         barcode: form.barcode.trim() || null,
         created_by: userId,
@@ -264,15 +303,18 @@ export class YyemsBuyEdit implements OnInit, OnDestroy, DoCheck {
       tb_tyapp_yhby_id: form.tb_tyapp_yhby_id,
       price_id: priceId,
       bill_id: form.bill_id || null,
-      paid: form.paid,
-      home_amount: form.home_amount,
+      paid: toNullableNumber(form.paid),
+      home_amount: homeAmount,
       home_unit: form.home_unit.trim() || null,
+      marked_amount_count: toNullableNumber(form.marked_amount_count),
       expiry_date: form.expiry_date || null,
       remarks: form.remarks.trim() || null,
-      eat_priority: form.eat_priority || 50,
-      created_by: userId,
+      paid_adjust_note: form.paid_adjust_note.trim() || null,
+      paid_adjust_reason: form.paid_adjust_reason.trim() || null,
+      eat_priority: toNullableNumber(form.eat_priority) ?? 50,
       status: RecordStatus.Active,
     };
+    if (!this.currentId && userId) payload.created_by = userId;
     const saved = await this.yyems.saveBuy(payload);
     if (!saved) return;
     this.originalDataStr.set(JSON.stringify(this.item()));

@@ -34,11 +34,13 @@ import { formatDate } from '../../../../core/utils/date-time.util';
 import {
   YYEMS_EATEN_OTHER,
   YYEMS_MEALS,
+  YyemsBuyEmbed,
   YyemsEat,
   YyemsMeal,
 } from './yyems.model';
 import { YyemsService } from './yyems.service';
 import {
+  buySummaryLabel,
   eatenByKey,
   itemLabel,
   parseEatenByKey,
@@ -84,15 +86,33 @@ export class YyemsEatEdit implements OnInit, OnDestroy, DoCheck {
   readonly meals = YYEMS_MEALS;
   readonly YYEMS_EATEN_OTHER = YYEMS_EATEN_OTHER;
   readonly itemLabel = itemLabel;
+  readonly buySummaryLabel = buySummaryLabel;
 
   currentId: string | null = null;
   item = signal<EatForm | null>(null);
-  buyLabel = signal('—');
+  buyLabel = signal('Select a buy');
+  buyOptions = signal<YyemsBuyEmbed[]>([]);
+  buyFilter = signal('');
   remaining = signal(0);
+  showBuyPicker = signal(false);
   originalDataStr = signal('');
   isDirty = signal(false);
   isSaveDisabled = signal(true);
   returnUrl = '/yyems/fridge';
+
+  filteredBuys = computed(() => {
+    const q = this.buyFilter().toLowerCase().trim();
+    const selectedId = this.item()?.buy_id ?? '';
+    const rows = this.buyOptions();
+    const matches = q
+      ? rows.filter((b) => buySummaryLabel(b).toLowerCase().includes(q)).slice(0, 80)
+      : rows.slice(0, 80);
+    if (selectedId && !matches.some((b) => b.tb_tyapp_yhby_id === selectedId)) {
+      const selected = rows.find((b) => b.tb_tyapp_yhby_id === selectedId);
+      if (selected) return [selected, ...matches];
+    }
+    return matches;
+  });
 
   householdUsers = computed(() =>
     this.users.users().filter((u) => !!u.appsheet_525_user_id),
@@ -138,7 +158,13 @@ export class YyemsEatEdit implements OnInit, OnDestroy, DoCheck {
     const qBuy = this.route.snapshot.queryParamMap.get('buyId');
     const qMeal = this.route.snapshot.queryParamMap.get('meal') as YyemsMeal | null;
     const qDate = this.route.snapshot.queryParamMap.get('date');
-    this.returnUrl = qDate ? `/yyems/home?date=${qDate}` : '/yyems/fridge';
+    const from = this.route.snapshot.queryParamMap.get('from');
+    this.returnUrl =
+      from === 'list'
+        ? '/yyems/eats/list'
+        : qDate
+          ? `/yyems/home?date=${qDate}`
+          : '/yyems/fridge';
 
     await this.users.fetchAllUsers();
 
@@ -161,14 +187,10 @@ export class YyemsEatEdit implements OnInit, OnDestroy, DoCheck {
         eat_date: eat.eat_date,
         description: eat.description || '',
       });
-    } else {
-      if (!qBuy) {
-        void this.router.navigateByUrl('/yyems/fridge');
-        return;
-      }
+    } else if (qBuy) {
       const buy = await this.yyems.fetchBuyById(qBuy);
       if (!buy) {
-        void this.router.navigateByUrl('/yyems/fridge');
+        void this.router.navigateByUrl(this.returnUrl);
         return;
       }
       this.buyLabel.set(itemLabel(buy.price?.item));
@@ -178,6 +200,18 @@ export class YyemsEatEdit implements OnInit, OnDestroy, DoCheck {
       this.item.set({
         buy_id: qBuy,
         home_amount: this.remaining(),
+        meal: qMeal && this.meals.includes(qMeal) ? qMeal : '5晚',
+        eaten_by_key: me,
+        eat_date: qDate || formatDate(new Date()),
+        description: '',
+      });
+    } else {
+      this.showBuyPicker.set(true);
+      this.buyOptions.set(await this.yyems.fetchRecentBuys(200));
+      const me = this.auth.userProfile()?.user_id || YYEMS_EATEN_OTHER.Shared;
+      this.item.set({
+        buy_id: '',
+        home_amount: null,
         meal: qMeal && this.meals.includes(qMeal) ? qMeal : '5晚',
         eaten_by_key: me,
         eat_date: qDate || formatDate(new Date()),
@@ -210,24 +244,48 @@ export class YyemsEatEdit implements OnInit, OnDestroy, DoCheck {
     });
   }
 
+  async onBuyChange(buyId: string) {
+    const form = this.item();
+    if (!form) return;
+    form.buy_id = buyId;
+    if (!buyId) {
+      this.buyLabel.set('Select a buy');
+      this.remaining.set(0);
+      form.home_amount = null;
+      return;
+    }
+    const buy =
+      this.buyOptions().find((b) => b.tb_tyapp_yhby_id === buyId) ??
+      (await this.yyems.fetchBuyById(buyId));
+    if (!buy) return;
+    this.buyLabel.set(itemLabel(buy.price?.item));
+    const amounts = await this.yyems.fetchEatAmountsForBuy(buyId);
+    const rem = remainingOf(Number(buy.home_amount), amounts);
+    this.remaining.set(rem);
+    form.home_amount = rem > 0 ? rem : null;
+  }
+
   async onSave() {
     const form = this.item();
     const userId = this.auth.userProfile()?.user_id;
-    if (!form || !userId || form.home_amount === null) return;
+    if (!form || !form.buy_id || form.home_amount === null) return;
+    if (!this.currentId && !userId) return;
     const who = parseEatenByKey(form.eaten_by_key);
     const payload: Partial<YyemsEat> = {
       tb_tyapp_yhet_id: form.tb_tyapp_yhet_id,
       buy_id: form.buy_id,
-      home_amount: form.home_amount,
+      home_amount: Number(form.home_amount),
       meal: form.meal,
       eaten_by_user_id: who.eaten_by_user_id,
       eaten_by_other: who.eaten_by_other,
       eat_date: form.eat_date,
-      added_at: new Date().toISOString(),
       description: form.description.trim() || null,
-      created_by: userId,
       status: RecordStatus.Active,
     };
+    if (!this.currentId && userId) {
+      payload.created_by = userId;
+      payload.added_at = new Date().toISOString();
+    }
     const saved = await this.yyems.saveEat(payload);
     if (!saved) return;
     this.originalDataStr.set(JSON.stringify(this.item()));

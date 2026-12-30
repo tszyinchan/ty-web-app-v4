@@ -5,9 +5,13 @@ import { YyemsBillEdit } from './yyems-bill-edit';
 import { YyemsBillList } from './yyems-bill-list';
 import { YyemsSplit } from './yyems-split';
 import { YyemsBuyEdit } from './yyems-buy-edit';
+import { YyemsBuyList } from './yyems-buy-list';
 import { YyemsCurrencyEdit } from './yyems-currency-edit';
 import { YyemsCurrencyList } from './yyems-currency-list';
 import { YyemsEatEdit } from './yyems-eat-edit';
+import { YyemsEatList } from './yyems-eat-list';
+import { YyemsFileEdit } from './yyems-file-edit';
+import { YyemsFileList } from './yyems-file-list';
 import { YyemsFinancialAccountEdit } from './yyems-financial-account-edit';
 import { YyemsFinancialAccountList } from './yyems-financial-account-list';
 import { YyemsFridge } from './yyems-fridge';
@@ -18,6 +22,8 @@ import { YyemsItemCategoryEdit } from './yyems-item-category-edit';
 import { YyemsItemCategoryList } from './yyems-item-category-list';
 import { YyemsItemEdit } from './yyems-item-edit';
 import { YyemsItemList } from './yyems-item-list';
+import { YyemsPriceEdit } from './yyems-price-edit';
+import { YyemsPriceList } from './yyems-price-list';
 import { YyemsVendorCategoryEdit } from './yyems-vendor-category-edit';
 import { YyemsVendorCategoryList } from './yyems-vendor-category-list';
 import { YyemsVendorEdit } from './yyems-vendor-edit';
@@ -46,6 +52,7 @@ export const YYEMS_ROUTES: Routes = [
     component: YyemsBillEdit,
     canDeactivate: [unsavedChangesGuard],
   },
+  { path: 'buys/list', component: YyemsBuyList },
   {
     path: 'buys/new',
     component: YyemsBuyEdit,
@@ -56,6 +63,7 @@ export const YYEMS_ROUTES: Routes = [
     component: YyemsBuyEdit,
     canDeactivate: [unsavedChangesGuard],
   },
+  { path: 'eats/list', component: YyemsEatList },
   {
     path: 'eats/new',
     component: YyemsEatEdit,
@@ -64,6 +72,28 @@ export const YYEMS_ROUTES: Routes = [
   {
     path: 'eats/edit/:id',
     component: YyemsEatEdit,
+    canDeactivate: [unsavedChangesGuard],
+  },
+  { path: 'prices/list', component: YyemsPriceList },
+  {
+    path: 'prices/new',
+    component: YyemsPriceEdit,
+    canDeactivate: [unsavedChangesGuard],
+  },
+  {
+    path: 'prices/edit/:id',
+    component: YyemsPriceEdit,
+    canDeactivate: [unsavedChangesGuard],
+  },
+  { path: 'files/list', component: YyemsFileList },
+  {
+    path: 'files/new',
+    component: YyemsFileEdit,
+    canDeactivate: [unsavedChangesGuard],
+  },
+  {
+    path: 'files/edit/:id',
+    component: YyemsFileEdit,
     canDeactivate: [unsavedChangesGuard],
   },
   { path: 'items/categories/list', component: YyemsItemCategoryList },
