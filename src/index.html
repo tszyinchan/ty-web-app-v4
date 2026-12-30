@@ -10,9 +10,30 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Jaxfr">
-  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
+  <script>
+    (function () {
+      var isFilelink = window.location.hostname.indexOf('filelink') === 0;
+      if (isFilelink) {
+        document.title = 'Filelink';
+        var appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (appTitle) appTitle.setAttribute('content', 'Filelink');
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) {
+          icon.setAttribute('type', 'image/png');
+          icon.setAttribute('href', '/icons/3d/filelink.png');
+        }
+        var touchIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (touchIcon) touchIcon.setAttribute('href', '/icons/3d/filelink.png');
+      } else {
+        var manifest = document.createElement('link');
+        manifest.setAttribute('rel', 'manifest');
+        manifest.setAttribute('href', '/manifest.webmanifest');
+        document.head.appendChild(manifest);
+      }
+    })();
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Roboto:wght@300;400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Chocolate+Classical+Sans&family=Zen+Maru+Gothic:wght@400;500;700&family=Oswald:wght@400;700&family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <script>
