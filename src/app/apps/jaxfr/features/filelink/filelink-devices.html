@@ -1,0 +1,290 @@
+<div class="devices-page">
+  @if (generatedLink(); as created) {
+    <mat-card appearance="outlined" class="panel-card secret-card">
+      <mat-card-content>
+        <div class="secret-header">
+          <div class="secret-title-row">
+            <mat-icon class="secret-icon">key</mat-icon>
+            <h2>Link for {{ created.label }}</h2>
+          </div>
+          <button
+            mat-icon-button
+            type="button"
+            title="Dismiss"
+            (click)="dismissGeneratedLink()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <p class="secret-note">
+          This link is shown only once. Open it on the device to bookmark or Add
+          to Home Screen, and share the 6-digit PIN separately.
+        </p>
+        <div class="secret-url-row">
+          <code class="secret-url">{{ created.url }}</code>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            (click)="copyGeneratedLink()"
+          >
+            <mat-icon>content_copy</mat-icon>
+            <span>Copy link</span>
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (showCreateForm()) {
+    <mat-card appearance="outlined" class="panel-card create-card">
+      <mat-card-content>
+        <h2 class="section-title">New Filelink Device</h2>
+        <form class="device-form" (ngSubmit)="submitCreate()">
+          <mat-form-field appearance="outline">
+            <mat-label>Device label</mat-label>
+            <input
+              matInput
+              name="deviceLabel"
+              maxlength="60"
+              placeholder="e.g. Mum's iPhone 13"
+              [ngModel]="newLabel()"
+              (ngModelChange)="newLabel.set($event)"
+              required
+            />
+          </mat-form-field>
+
+          @if (authService.isAdmin()) {
+            <mat-form-field appearance="outline">
+              <mat-label>Linked account</mat-label>
+              <mat-select
+                name="deviceUserId"
+                [ngModel]="newUserId()"
+                (ngModelChange)="newUserId.set($event)"
+              >
+                @for (user of selectableUsers(); track user.user_id) {
+                  <mat-option [value]="user.user_id">
+                    {{ getUserDisplayName(user.user_id) }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline">
+            <mat-label>6-digit PIN</mat-label>
+            <input
+              matInput
+              name="devicePin"
+              [type]="hideNewPin() ? 'password' : 'text'"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="new-password"
+              [ngModel]="newPin()"
+              (ngModelChange)="onPinInput($event, 'new')"
+              required
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [title]="hideNewPin() ? 'Show PIN' : 'Hide PIN'"
+              (click)="hideNewPin.set(!hideNewPin())"
+            >
+              <mat-icon>{{
+                hideNewPin() ? "visibility" : "visibility_off"
+              }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="cancelCreate()">
+              Cancel
+            </button>
+            <button
+              mat-flat-button
+              color="primary"
+              type="submit"
+              [disabled]="!isCreateValid() || pinService.adminLoading()"
+            >
+              Create Device Link
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <div class="standard-list-view devices-list-shell">
+    <div class="action-bar">
+      <div class="info-caption">
+        <mat-icon class="caption-icon">info</mat-icon>
+        <span>
+          Read-only bookmark links for Filelink. Wrong PIN 5 times locks the
+          device. Unlock stays active for 3 hours.
+        </span>
+      </div>
+    </div>
+
+    <div class="list-container">
+      @if (pinService.adminLoading() && pinService.devices().length === 0) {
+        <div class="loading-state">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+      } @else {
+        @for (device of pinService.devices(); track device.tb_tyapp_pin_dev_id) {
+          <div class="device-row">
+            <div class="device-main">
+              <div class="item-info-group">
+                <span class="main-text">
+                  <mat-icon class="item-leading-icon file-icon">devices</mat-icon>
+                  {{ device.label }}
+                </span>
+                <span class="sub-text">
+                  <mat-icon class="item-tiny-icon">person</mat-icon>
+                  {{ getUserDisplayName(device.user_id) }}
+                  @if (device.last_used_at) {
+                    <span class="meta-sep">|</span>
+                    Last used:
+                    {{ device.last_used_at | date: "yyyy-MM-dd HH:mm" }}
+                  } @else {
+                    <span class="meta-sep">|</span>
+                    Never used
+                  }
+                  @if (device.failed_attempts > 0 && !device.locked_at) {
+                    <span class="meta-sep">|</span>
+                    Failed attempts: {{ device.failed_attempts }}/5
+                  }
+                </span>
+              </div>
+
+              <div class="device-status-group">
+                @if (!device.has_filelink_access) {
+                  <span class="status-tag inactive">No Filelink Access</span>
+                } @else if (device.locked_at) {
+                  <span class="status-tag inactive">Locked</span>
+                } @else if (device.status === RecordStatus.Inactive) {
+                  <span class="status-tag inactive">Disabled</span>
+                } @else {
+                  <span class="status-tag">Active</span>
+                }
+              </div>
+            </div>
+
+            <div class="device-actions">
+              @if (device.locked_at) {
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  type="button"
+                  [disabled]="pinService.adminLoading()"
+                  (click)="onUnlock(device)"
+                >
+                  <mat-icon>lock_open</mat-icon>
+                  <span>Unlock</span>
+                </button>
+              }
+              <button
+                mat-button
+                type="button"
+                [disabled]="pinService.adminLoading()"
+                (click)="startResetPin(device)"
+              >
+                <mat-icon>pin</mat-icon>
+                <span>Reset PIN</span>
+              </button>
+              <button
+                mat-button
+                type="button"
+                [disabled]="pinService.adminLoading()"
+                (click)="onRotateKey(device)"
+              >
+                <mat-icon>autorenew</mat-icon>
+                <span>Rotate Link</span>
+              </button>
+              <button
+                mat-button
+                type="button"
+                [disabled]="pinService.adminLoading()"
+                (click)="onToggleStatus(device)"
+              >
+                <mat-icon>{{
+                  device.status === RecordStatus.Active ? "pause" : "play_arrow"
+                }}</mat-icon>
+                <span>{{
+                  device.status === RecordStatus.Active ? "Disable" : "Enable"
+                }}</span>
+              </button>
+              <button
+                mat-button
+                color="warn"
+                type="button"
+                [disabled]="pinService.adminLoading()"
+                (click)="onDelete(device)"
+              >
+                <mat-icon>delete</mat-icon>
+                <span>Delete</span>
+              </button>
+            </div>
+
+            @if (resetTargetId() === device.tb_tyapp_pin_dev_id) {
+              <form
+                class="reset-pin-row"
+                (ngSubmit)="submitResetPin(device.tb_tyapp_pin_dev_id)"
+              >
+                <mat-form-field appearance="outline" class="reset-pin-field">
+                  <mat-label>New 6-digit PIN</mat-label>
+                  <input
+                    matInput
+                    name="resetPin"
+                    [type]="hideResetPin() ? 'password' : 'text'"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="new-password"
+                    [ngModel]="resetPinValue()"
+                    (ngModelChange)="onPinInput($event, 'reset')"
+                    required
+                  />
+                  <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    [title]="hideResetPin() ? 'Show PIN' : 'Hide PIN'"
+                    (click)="hideResetPin.set(!hideResetPin())"
+                  >
+                    <mat-icon>{{
+                      hideResetPin() ? "visibility" : "visibility_off"
+                    }}</mat-icon>
+                  </button>
+                </mat-form-field>
+                <div class="reset-actions">
+                  <button mat-button type="button" (click)="cancelResetPin()">
+                    Cancel
+                  </button>
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="!isResetValid() || pinService.adminLoading()"
+                  >
+                    Save PIN
+                  </button>
+                </div>
+              </form>
+            }
+          </div>
+        }
+
+        @if (pinService.devices().length === 0) {
+          <div class="empty-placeholder">
+            No device links yet.<br />
+            <span class="hint-text">
+              Click "New Device" to generate a read-only Filelink URL with a
+              6-digit PIN.
+            </span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

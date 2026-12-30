@@ -311,6 +311,26 @@ const FILELINK_ROUTES: Routes = [
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
   },
   {
+    path: 'd/:deviceKey',
+    data: { pinMode: true },
+    loadComponent: () =>
+      import('./apps/filelink/views/pin-portal/pin-portal').then(
+        (m) => m.PinPortal,
+      ),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./apps/filelink/views/portal-view').then((m) => m.PortalView),
+      },
+      {
+        path: 'item/:id',
+        loadComponent: () =>
+          import('./apps/filelink/views/item-detail').then((m) => m.ItemDetail),
+      },
+    ],
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./apps/filelink/layout/portal-layout').then(
@@ -358,7 +378,7 @@ const SHARE_ROUTES: Routes = [
   { path: '**', redirectTo: 'not-found' },
 ];
 
-// Fully public clock for time.tszyin.com — no Layout, no login, no access check.
+// Fully public clock for time.tychan.net; no Layout, no login, no access check.
 const TIME_ROUTES: Routes = [
   {
     path: '',

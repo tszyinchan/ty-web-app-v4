@@ -110,6 +110,14 @@ export class FilelinkList implements OnInit, OnDestroy {
           onClick: () => this.onRefresh(),
         },
         {
+          label: 'Devices',
+          icon: 'devices',
+          type: 'secondary',
+          onClick: () => {
+            this.router.navigate(['../devices'], { relativeTo: this.route });
+          },
+        },
+        {
           label: 'Export',
           icon: 'download',
           type: 'secondary',

@@ -2345,6 +2345,9 @@ export function buildCgOverlayUrl(token: string, location: Location): string {
   if (isLocalDevHost(hostname)) {
     return `${protocol}//${SUBDOMAINS.CG}.localhost${portPart}/o/${token}`;
   }
+  if (hostname.endsWith('tychan.net')) {
+    return `${protocol}//${SUBDOMAINS.CG}.tychan.net/o/${token}`;
+  }
   if (hostname.endsWith('tszyin.com')) {
     return `${protocol}//${SUBDOMAINS.CG}.tszyin.com/o/${token}`;
   }

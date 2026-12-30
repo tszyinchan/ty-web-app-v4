@@ -6,9 +6,9 @@ globs: "**/src/app/apps/share/**, **/src/app/core/guards/public-access.guard.ts"
 
 # Share Subdomain Pattern (No-Login Public Modules)
 
-- **Hosts:** see `.agents/rules/deployment-hosts.md`. Production Share is `https://share.tszyin.com` (`SUBDOMAINS.SHARE`).
+- **Hosts:** see `.agents/rules/deployment-hosts.md`. Production Share is `https://share.tychan.net` (`SUBDOMAINS.SHARE`).
 - **Purpose:** Hosts read-only modules that intentionally require no login (e.g. sharing a calendar with family/friends), while still not being discoverable by bots or guessing.
-- **URL shape:** `share.tszyin.com/<accessKey>/<moduleId>` — both segments are opaque random strings, never human-readable names. The `moduleId` is a per-module secret, NOT the internal `module_key`.
+- **URL shape:** `share.tychan.net/<accessKey>/<moduleId>` (both segments are opaque random strings, never human-readable names). The `moduleId` is a per-module secret, NOT the internal `module_key`.
 - **Validation is server-side only:** `publicAccessGuard` (`core/guards/public-access.guard.ts`) calls Supabase RPC `tyapp_validate_share_access(p_access_key, p_module_id)`, backed by `tyapp_share_module` (RLS blocks all direct reads). The RPC returns the internal `module_key` (e.g. `'wash-log-calendar'`) on success or `null` on failure.
   - **Never** put real `accessKey`/`moduleId` in client source code or environment files.
 - **Adding a new public module:**

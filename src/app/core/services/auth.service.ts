@@ -157,7 +157,7 @@ export class AuthService {
   async logout() {
     await this.injector.get(PushService).unbindOnLogout();
     clearActiveUserPreferenceCache();
-    await this.supabase.auth.signOut();
+    await this.supabase.auth.signOut({ scope: 'local' });
   }
 
   async changeOwnPassword(

@@ -7,6 +7,7 @@ import { MatRippleModule } from '@angular/material/core';
 import { MatMenuModule } from '@angular/material/menu';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FilelinkService } from '../../../core/domains/filelink/filelink.service';
+import { FilelinkPinService } from '../../../core/domains/filelink/filelink-pin.service';
 import { RecordStatus } from '../../../core/models/status.enum';
 import { UserService } from '../../jaxfr/features/user/user.service';
 import {
@@ -32,19 +33,32 @@ import {
 })
 export class PortalView implements OnInit {
   public filelinkService = inject(FilelinkService);
+  private pinService = inject(FilelinkPinService);
   private userService = inject(UserService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
+  private readonly isPinMode = Boolean(
+    this.route.snapshot.data['pinMode'] ||
+      this.route.parent?.snapshot.data['pinMode'],
+  );
+
   currentPath = this.filelinkService.portalExplorerPath;
   currentSort = signal<FilelinkSortOption>('custom');
+  loading = computed(() =>
+    this.isPinMode
+      ? this.pinService.portalLoading()
+      : this.filelinkService.loading(),
+  );
 
   currentFolderContent = computed(() => {
-    const allItems = this.filelinkService.items();
+    const allItems = this.isPinMode
+      ? this.pinService.portalItems()
+      : this.filelinkService.items();
     const activeItems = allItems.filter(
       (item) =>
         item.status === RecordStatus.Active &&
-        !this.userService.isUnavailableId(item.user_id),
+        (this.isPinMode || !this.userService.isUnavailableId(item.user_id)),
     );
 
     const { files, folders } = extractFolderContent(
@@ -61,6 +75,10 @@ export class PortalView implements OnInit {
   });
 
   ngOnInit() {
+    if (this.isPinMode) {
+      void this.pinService.fetchPortalItems(true);
+      return;
+    }
     void this.userService.fetchAllUsers().then(() => {
       this.filelinkService.fetchAllItems();
     });

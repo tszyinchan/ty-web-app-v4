@@ -1,0 +1,94 @@
+@if (isUnlocked()) {
+  <div class="portal-shell">
+    <app-toolbar
+      [homeLink]="homeLink()"
+      brandIcon="/icons/3d/filelink.png"
+      brandLabel="Filelink"
+      [showSignOut]="false"
+    ></app-toolbar>
+
+    <main class="portal-main">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+} @else {
+  <div class="pin-gate-page">
+    <mat-card appearance="outlined" class="pin-card">
+      <mat-card-content>
+        <div class="brand-row">
+          <img src="/icons/3d/filelink.png" alt="Filelink" class="brand-icon" />
+          <div>
+            <h1>Filelink</h1>
+            <p class="subtitle">唯讀檢視模式</p>
+          </div>
+        </div>
+
+        @if (checking()) {
+          <div class="state-block">
+            <mat-spinner diameter="32"></mat-spinner>
+          </div>
+        } @else if (deviceState() === "unavailable") {
+          <div class="state-block">
+            <mat-icon class="state-icon">link_off</mat-icon>
+            <h2>無法使用此裝置網址</h2>
+            <p>這組網址可能無效、已被停用，或對應帳號目前沒有 Filelink 權限。</p>
+          </div>
+        } @else if (deviceState() === "locked") {
+          <div class="state-block">
+            <mat-icon class="state-icon locked-icon">lock</mat-icon>
+            <h2>此裝置已鎖定</h2>
+            <p>連續輸入錯誤次數過多，請通知管理員在後台解鎖後再試。</p>
+          </div>
+        } @else {
+          <form class="pin-form" (ngSubmit)="submitPin()">
+            <p class="prompt-text">請輸入 6 位數 PIN 解鎖（有效 3 小時）。</p>
+
+            <mat-form-field appearance="outline" class="pin-field">
+              <mat-label>6 位數 PIN</mat-label>
+              <input
+                matInput
+                name="pin"
+                [type]="hidePin() ? 'password' : 'text'"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+                [ngModel]="pinInput()"
+                (ngModelChange)="onPinInput($event)"
+                required
+              />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                [title]="hidePin() ? '顯示' : '隱藏'"
+                (click)="hidePin.set(!hidePin())"
+              >
+                <mat-icon>{{
+                  hidePin() ? "visibility" : "visibility_off"
+                }}</mat-icon>
+              </button>
+            </mat-form-field>
+
+            @if (errorMessage()) {
+              <div class="pin-error">{{ errorMessage() }}</div>
+            }
+
+            <button
+              mat-flat-button
+              color="primary"
+              type="submit"
+              class="unlock-btn"
+              [disabled]="!isPinReady() || submitting()"
+            >
+              @if (submitting()) {
+                驗證中...
+              } @else {
+                解鎖
+              }
+            </button>
+          </form>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

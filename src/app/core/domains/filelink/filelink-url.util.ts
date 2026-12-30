@@ -1,3 +1,5 @@
+import { SUBDOMAINS } from '../../../app.constants';
+
 export interface UrlActionConfig {
   iconType: 'brand' | 'material';
   iconValue: string;
@@ -116,4 +118,23 @@ export function resolveUrlActionConfig(
     }
   }
   return DEFAULT_URL_CONFIG;
+}
+
+export function buildFilelinkDeviceUrl(
+  deviceKey: string,
+  location: Location,
+): string {
+  const { protocol, hostname, port } = location;
+  const portPart = port && port !== '80' && port !== '443' ? `:${port}` : '';
+  if (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname.endsWith('.localhost')
+  ) {
+    return `${protocol}//${SUBDOMAINS.FILELINK}.localhost${portPart}/d/${deviceKey}`;
+  }
+  if (hostname.endsWith('tszyin.com')) {
+    return `${protocol}//${SUBDOMAINS.FILELINK}.tszyin.com/d/${deviceKey}`;
+  }
+  return `https://${SUBDOMAINS.FILELINK}.tychan.net/d/${deviceKey}`;
 }

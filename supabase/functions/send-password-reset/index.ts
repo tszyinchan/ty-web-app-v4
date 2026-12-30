@@ -47,10 +47,11 @@ function isAllowedRedirect(url: string): boolean {
     ) {
       return true;
     }
-    // Production Jaxfr is app.tszyin.com — not jaxfr.*
+    // Production Jaxfr is app.tychan.net (not jaxfr.*). Keep app.tszyin.com during transition.
     if (
       parsed.protocol === 'https:' &&
-      parsed.hostname === 'app.tszyin.com'
+      (parsed.hostname === 'app.tychan.net' ||
+        parsed.hostname === 'app.tszyin.com')
     ) {
       return true;
     }

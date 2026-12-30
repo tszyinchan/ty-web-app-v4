@@ -19,3 +19,11 @@ verify_jwt = false
 # and runs every DB query with the caller's own token so RLS applies.
 [functions.ai-chat]
 verify_jwt = false
+
+# filelink-pin-admin verifies the caller JWT itself via supabase.auth.getUser(jwt).
+[functions.filelink-pin-admin]
+verify_jwt = false
+
+# filelink-pin-view is a public read-only endpoint gated by device_key + PIN / HMAC token.
+[functions.filelink-pin-view]
+verify_jwt = false

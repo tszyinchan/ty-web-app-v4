@@ -29,7 +29,7 @@ export const appConfig: ApplicationConfig = {
     },
     provideAppInitializer(() => {
       inject(ThemeService);
-      // time.tszyin.com is a public clock — skip auth/session entirely.
+      // time.tychan.net is a public clock; skip auth/session entirely.
       if (getCurrentSubdomain() === SUBDOMAINS.TIME) {
         return;
       }

@@ -17,7 +17,7 @@ This is the locked vocabulary for code, UI copy, DB, routes, and the subdomain. 
 | Launcher / `tyapp_app_feature.name` | `CG` |
 | Route | `/cg` (`/cg/list`, `/cg/new`, `/cg/edit/:id`, `/cg/edit/:id/layer/:layerId`) |
 | Overlay path | `/o/:token` on the CG host; fallback `/cg-live/:token` on Jaxfr |
-| Subdomain | `cg` → `https://cg.tszyin.com` / `http://cg.localhost:4200` |
+| Subdomain | `cg` → `https://cg.tychan.net` / `http://cg.localhost:4200` |
 | Code | `features/cg/`, `apps/cg/` (overlay), `core/domains/cg/` |
 | Panel files | `cg-package-edit.*` (skeleton is `*-edit`; the page is still Panel) |
 | Layer desk | `cg-layer-edit.*` nested on the Panel at `/cg/edit/:id/layer/:layerId` (not a second page) |

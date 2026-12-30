@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FilelinkService } from '../../../core/domains/filelink/filelink.service';
+import { FilelinkPinService } from '../../../core/domains/filelink/filelink-pin.service';
 import { FilelinkItem } from '../../../core/domains/filelink/filelink.model';
 import { buildFileDisplayTitle } from '../../../core/domains/filelink/filelink.util';
 import { resolveUrlActionConfig } from '../../../core/domains/filelink/filelink-url.util';
@@ -33,7 +34,13 @@ export class ItemDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private filelinkService = inject(FilelinkService);
+  private pinService = inject(FilelinkPinService);
   private userService = inject(UserService);
+
+  private readonly isPinMode = Boolean(
+    this.route.snapshot.data['pinMode'] ||
+      this.route.parent?.snapshot.data['pinMode'],
+  );
 
   loading = signal(true);
   item = signal<FilelinkItem | null>(null);
@@ -127,6 +134,13 @@ export class ItemDetail implements OnInit {
       return;
     }
 
+    if (this.isPinMode) {
+      const fetchedItem = await this.pinService.fetchPortalItemById(id);
+      this.item.set(fetchedItem);
+      this.loading.set(false);
+      return;
+    }
+
     await this.userService.fetchAllUsers();
     const fetchedItem = await this.filelinkService.fetchItemById(id);
     if (fetchedItem && this.userService.isUnavailableId(fetchedItem.user_id)) {
@@ -140,6 +154,8 @@ export class ItemDetail implements OnInit {
   goBack() {
     if (window.history.length > 1) {
       window.history.back();
+    } else if (this.isPinMode) {
+      this.router.navigate(['../..'], { relativeTo: this.route });
     } else {
       this.router.navigate(['/']);
     }
