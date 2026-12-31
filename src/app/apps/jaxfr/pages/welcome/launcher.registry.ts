@@ -39,7 +39,7 @@ export const LAUNCHER_REGISTRY: Record<string, LauncherRegistryEntry> = {
     shipped: true,
   },
   Filelink: {
-    image: '/icons/3d/filelink.png',
+    image: '/filelink/filelink-icon.svg',
     group: 'features',
     shipped: true,
   },
