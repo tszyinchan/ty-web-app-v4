@@ -1,76 +1,27 @@
+@use "../../styles/auth-page" as auth;
+
 :host {
   display: block;
   height: 100dvh;
 }
 
-.auth-page {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  height: 100%;
-  overflow: auto;
-  padding: 48px 16px 32px;
-  background: var(--app-page-bg);
-  color: var(--app-text-primary);
-  font-family: var(--app-font);
-}
-
-mat-card.auth-card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--app-surface-raised);
-  border-color: var(--app-border-subtle);
-}
-
-mat-card-content {
-  padding: 24px;
-}
-
-h1 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: var(--app-weight-emphasis);
-  color: var(--app-text-primary);
-}
-
-.auth-sub {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--app-text-secondary);
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 20px;
-}
-
-.field-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-
-  mat-form-field {
-    width: 100%;
-  }
-}
-
-.field-error {
-  color: var(--app-danger);
-  font-size: 12px;
-}
-
-.submit-btn {
-  align-self: flex-start;
-}
+@include auth.auth-split-layout;
 
 .auth-link {
-  margin: 18px 0 0;
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--auth-border-soft);
+  text-align: center;
   font-size: 13px;
   color: var(--app-text-secondary);
 
   a {
-    color: var(--app-link);
+    color: var(--auth-accent);
+    font-weight: var(--app-weight-emphasis);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }

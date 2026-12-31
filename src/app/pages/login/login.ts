@@ -1,13 +1,14 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { APP_CONFIG, DEFAULT_ROUTES, SUBDOMAINS } from '../../app.constants';
+import { formatVersion } from '../../apps/jaxfr/features/development/app-log/app-log.util';
 import { AccessService } from '../../core/services/access.service';
 import { AppRegistryService } from '../../core/services/app-registry.service';
 import { AuthService, AUTH_ACCOUNT_INACTIVE, AUTH_ACCOUNT_REJECTED } from '../../core/services/auth.service';
@@ -19,10 +20,10 @@ import { getCurrentSubdomain } from '../../core/utils/app-env.util';
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
-    MatCardModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatProgressSpinnerModule,
     MatSnackBarModule,
     RouterModule,
   ],
@@ -36,10 +37,6 @@ export class Login implements OnInit {
   private readonly appRegistry = inject(AppRegistryService);
   private readonly snack = inject(MatSnackBar);
   private readonly router = inject(Router);
-
-  readonly appName = signal(APP_CONFIG.appName);
-  readonly titlePrefix = signal('Sign in to');
-  readonly subtitle = signal('Enter your details below to continue.');
 
   readonly emailLabel = signal('Email address');
   readonly emailReqErr = signal('Email is required');
@@ -61,6 +58,8 @@ export class Login implements OnInit {
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
   readonly isFilelink = getCurrentSubdomain() === SUBDOMAINS.FILELINK;
+  readonly appVersion = formatVersion(APP_CONFIG.version);
+  readonly versionDate = APP_CONFIG.versionDate;
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -73,13 +72,7 @@ export class Login implements OnInit {
   }
 
   ngOnInit() {
-    const currentApp = getCurrentSubdomain();
-
-    if (currentApp === SUBDOMAINS.FILELINK) {
-      this.appName.set('Filelink');
-      this.titlePrefix.set('登入');
-      this.subtitle.set('請輸入您的帳號密碼以存取檔案。');
-
+    if (getCurrentSubdomain() === SUBDOMAINS.FILELINK) {
       this.emailLabel.set('電子郵件');
       this.emailReqErr.set('請輸入電子郵件');
       this.emailInvErr.set('請輸入有效的電子郵件格式');
@@ -93,10 +86,6 @@ export class Login implements OnInit {
       this.revealPwdBtn.set('顯示');
       this.concealPwdBtn.set('隱藏');
       this.defaultErrorMsg.set('登入失敗，請檢查帳號密碼');
-    } else {
-      this.appName.set('Jaxfr');
-      this.titlePrefix.set('Sign in to');
-      this.subtitle.set('Welcome back. Please sign in to your account.');
     }
   }
 

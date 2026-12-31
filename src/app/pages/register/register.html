@@ -1,13 +1,36 @@
-<div class="auth-page">
-  <mat-card class="auth-card" appearance="outlined">
-    <mat-card-content>
-      <h1>Register for {{ appName }}</h1>
-      <p class="auth-sub">You need an invitation code to create an account.</p>
+<div class="auth-split">
+  <aside class="auth-visual">
+    <div class="auth-grid" aria-hidden="true"></div>
+
+    <div class="auth-visual-top">
+      <img src="logo.svg" alt="Jaxfr" class="auth-logo-img logo-light" />
+      <img src="logo-dark.svg" alt="Jaxfr" class="auth-logo-img logo-dark" />
+    </div>
+
+    <div class="auth-visual-center" aria-hidden="true">
+      <div class="auth-emblem-outer">
+        <div class="auth-emblem-inner">
+          <img src="icon.svg" alt="" class="auth-mark-img logo-light" />
+          <img src="icon-dark.svg" alt="" class="auth-mark-img logo-dark" />
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-visual-foot">
+      <span class="auth-visual-host">jaxfr.tychan.net</span>
+      <span class="auth-version">Ver. {{ appVersion }} ({{ versionDate }})</span>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-form-wrap">
+      <h1 class="auth-heading">Register</h1>
 
       <form (ngSubmit)="onSubmit()" class="auth-form">
         <div class="field-wrap">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Invitation code</mat-label>
+            <mat-icon matIconPrefix class="field-prefix-icon">key</mat-icon>
             <input
               matInput
               type="text"
@@ -24,6 +47,7 @@
         <div class="field-wrap">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Email address</mat-label>
+            <mat-icon matIconPrefix class="field-prefix-icon">mail</mat-icon>
             <input
               matInput
               type="email"
@@ -43,6 +67,7 @@
         <div class="field-wrap">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Password</mat-label>
+            <mat-icon matIconPrefix class="field-prefix-icon">lock</mat-icon>
             <input
               matInput
               [type]="hidePassword() ? 'password' : 'text'"
@@ -72,6 +97,7 @@
         <div class="field-wrap">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Display name</mat-label>
+            <mat-icon matIconPrefix class="field-prefix-icon">person</mat-icon>
             <input
               matInput
               type="text"
@@ -124,11 +150,18 @@
 
         <button
           mat-flat-button
-          class="submit-btn"
+          class="auth-submit-btn"
           type="submit"
           [disabled]="isLoading()"
         >
-          {{ isLoading() ? 'Creating account...' : 'Register' }}
+          <span class="btn-content">
+            @if (isLoading()) {
+              <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+              <span>Creating account...</span>
+            } @else {
+              <span>Register</span>
+            }
+          </span>
         </button>
       </form>
 
@@ -136,6 +169,6 @@
         Already have an account?
         <a routerLink="/login">Sign in</a>
       </p>
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </main>
 </div>

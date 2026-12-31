@@ -1,13 +1,14 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { APP_CONFIG, DEFAULT_ROUTES } from '../../app.constants';
+import { formatVersion } from '../../apps/jaxfr/features/development/app-log/app-log.util';
 import { AccessService } from '../../core/services/access.service';
 import { AppRegistryService } from '../../core/services/app-registry.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -19,10 +20,10 @@ import { getCurrentSubdomain } from '../../core/utils/app-env.util';
   imports: [
     FormsModule,
     MatButtonModule,
-    MatCardModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatProgressSpinnerModule,
     MatSnackBarModule,
     RouterModule,
   ],
@@ -36,8 +37,9 @@ export class ResetPassword implements OnInit {
   private readonly snack = inject(MatSnackBar);
   private readonly router = inject(Router);
 
-  readonly appName = APP_CONFIG.appName;
   readonly hidePassword = signal(true);
+  readonly appVersion = formatVersion(APP_CONFIG.version);
+  readonly versionDate = APP_CONFIG.versionDate;
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
   readonly ready = signal(false);

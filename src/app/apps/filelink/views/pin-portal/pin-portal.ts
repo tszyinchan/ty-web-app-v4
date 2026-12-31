@@ -1,22 +1,23 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  ElementRef,
   OnDestroy,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { APP_CONFIG } from '../../../../app.constants';
+import { formatVersion } from '../../../jaxfr/features/development/app-log/app-log.util';
 import { AppToolbar } from '../../../../core/components/app-toolbar/app-toolbar';
 import { PinPortalDeviceState } from '../../../../core/domains/filelink/filelink-pin.model';
 import { FilelinkPinService } from '../../../../core/domains/filelink/filelink-pin.service';
@@ -32,10 +33,7 @@ import { HeaderService } from '../../../../core/services/header.service';
     RouterOutlet,
     AppToolbar,
     MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     MatProgressSpinnerModule,
   ],
   templateUrl: './pin-portal.html',
@@ -46,18 +44,25 @@ export class PinPortal implements OnDestroy {
   public pinService = inject(FilelinkPinService);
   private filelinkService = inject(FilelinkService);
   private headerService = inject(HeaderService);
+  private pinBoxes = viewChildren<ElementRef<HTMLInputElement>>('pinBox');
+
+  readonly pinBoxIndices = [0, 1, 2, 3, 4, 5];
+  readonly appVersion = formatVersion(APP_CONFIG.version);
+  readonly versionDate = APP_CONFIG.versionDate;
 
   deviceKey = signal('');
   checking = signal(true);
   submitting = signal(false);
   deviceState = signal<PinPortalDeviceState>('ready');
-  pinInput = signal('');
+  pinDigits = signal<string[]>(['', '', '', '', '', '']);
   hidePin = signal(true);
   errorMessage = signal<string | null>(null);
 
+  pinInput = computed(() => this.pinDigits().join(''));
+
   isUnlocked = computed(() => Boolean(this.pinService.portalSession()));
   homeLink = computed(() => `/d/${this.deviceKey()}`);
-  isPinReady = computed(() => /^\d{6}$/.test(this.pinInput()));
+  isPinReady = computed(() => this.pinDigits().every((d) => /^\d$/.test(d)));
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
@@ -86,7 +91,7 @@ export class PinPortal implements OnDestroy {
         } else {
           this.headerService.clear();
           if (reason === 'session_expired') {
-            this.errorMessage.set('解鎖已逾時（3 小時），請重新輸入 6 位數 PIN。');
+            this.errorMessage.set('解鎖已逾時，請重新輸入。');
             this.deviceState.set('ready');
           } else if (reason === 'device_locked') {
             this.deviceState.set('locked');
@@ -104,10 +109,14 @@ export class PinPortal implements OnDestroy {
     this.headerService.clear();
   }
 
+  private resetPin(): void {
+    this.pinDigits.set(['', '', '', '', '', '']);
+  }
+
   private async initForDevice(key: string): Promise<void> {
     this.deviceKey.set(key);
     this.errorMessage.set(null);
-    this.pinInput.set('');
+    this.resetPin();
     this.checking.set(true);
 
     if (!key) {
@@ -128,11 +137,66 @@ export class PinPortal implements OnDestroy {
     this.checking.set(false);
   }
 
-  onPinInput(value: string): void {
-    this.pinInput.set(value.replace(/\D/g, '').slice(0, 6));
+  onPinBoxInput(index: number, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '');
     if (this.errorMessage()) {
       this.errorMessage.set(null);
     }
+
+    if (digits.length > 1) {
+      const next = digits.slice(0, 6);
+      this.pinDigits.set(this.pinBoxIndices.map((idx) => next[idx] ?? ''));
+      input.value = next[index] ?? '';
+      this.focusPinBox(Math.min(next.length, 5));
+      return;
+    }
+
+    const nextDigit = digits.slice(-1);
+    const chars = this.pinDigits().slice();
+    chars[index] = nextDigit;
+    this.pinDigits.set(chars);
+    input.value = nextDigit;
+
+    if (nextDigit && index < 5) {
+      this.focusPinBox(index + 1);
+    }
+  }
+
+  onPinBoxKeydown(index: number, event: KeyboardEvent): void {
+    if (event.key === 'Backspace' && !this.pinDigits()[index] && index > 0) {
+      event.preventDefault();
+      const chars = this.pinDigits().slice();
+      chars[index - 1] = '';
+      this.pinDigits.set(chars);
+      this.focusPinBox(index - 1);
+      return;
+    }
+    if (event.key === 'ArrowLeft' && index > 0) {
+      event.preventDefault();
+      this.focusPinBox(index - 1);
+      return;
+    }
+    if (event.key === 'ArrowRight' && index < 5) {
+      event.preventDefault();
+      this.focusPinBox(index + 1);
+    }
+  }
+
+  onPinBoxPaste(event: ClipboardEvent): void {
+    const pasted = event.clipboardData?.getData('text') ?? '';
+    const digits = pasted.replace(/\D/g, '').slice(0, 6);
+    if (!digits) return;
+    event.preventDefault();
+    if (this.errorMessage()) {
+      this.errorMessage.set(null);
+    }
+    this.pinDigits.set(this.pinBoxIndices.map((idx) => digits[idx] ?? ''));
+    this.focusPinBox(Math.min(digits.length, 5));
+  }
+
+  private focusPinBox(index: number): void {
+    this.pinBoxes()[index]?.nativeElement.focus();
   }
 
   async submitPin(): Promise<void> {
@@ -147,12 +211,13 @@ export class PinPortal implements OnDestroy {
     this.submitting.set(false);
 
     if (result.ok) {
-      this.pinInput.set('');
+      this.resetPin();
       this.filelinkService.portalExplorerPath.set([]);
       return;
     }
 
-    this.pinInput.set('');
+    this.resetPin();
+    this.focusPinBox(0);
     if (result.errorCode === 'device_locked') {
       this.deviceState.set('locked');
       return;
@@ -179,6 +244,6 @@ export class PinPortal implements OnDestroy {
     this.pinService.clearSession(null);
     this.deviceState.set('ready');
     this.errorMessage.set(null);
-    this.pinInput.set('');
+    this.resetPin();
   }
 }
