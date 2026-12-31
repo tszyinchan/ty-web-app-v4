@@ -1,12 +1,31 @@
 <mat-toolbar class="dynamic-navbar" [class.embedded]="embedded()">
   <div class="nav-slot">
-    @if (brandIcon() || brandLabel()) {
+    @if (brandLogo() || brandIcon() || brandLabel()) {
       <a class="brand" [routerLink]="homeLink()">
-        @if (brandIcon()) {
-          <img [src]="brandIcon()" alt="" class="brand-mark" />
-        }
-        @if (brandLabel()) {
-          <span class="brand-label">{{ brandLabel() }}</span>
+        @if (brandLogo() && brandLogoDark()) {
+          <img
+            [src]="brandLogo()"
+            [alt]="brandLabel() || ''"
+            class="brand-logo logo-light"
+          />
+          <img
+            [src]="brandLogoDark()"
+            [alt]="brandLabel() || ''"
+            class="brand-logo logo-dark"
+          />
+        } @else if (brandLogo()) {
+          <img
+            [src]="brandLogo()"
+            [alt]="brandLabel() || ''"
+            class="brand-logo"
+          />
+        } @else {
+          @if (brandIcon()) {
+            <img [src]="brandIcon()" alt="" class="brand-mark" />
+          }
+          @if (brandLabel()) {
+            <span class="brand-label">{{ brandLabel() }}</span>
+          }
         }
       </a>
     } @else if (showHomeButton()) {

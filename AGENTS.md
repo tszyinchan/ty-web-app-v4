@@ -80,7 +80,7 @@ Use this litmus test: *"Does this protect against a real risk at our scale (data
 
 ## 7. Git: Version & Commit
 - Commit message is always `Ver4.X.X-<concise description>`. Never `feat(...)` or `fix:`.
-- Bump: new feature/page/route = minor (patch resets to 0); bug fix/style/refactor/copy = patch; major stays 4. State the version and wait for confirmation first.
+- Bump: new feature/page/route = minor (patch resets to 0); bug fix/style/refactor/copy = patch; major stays 4. If the user explicitly says "commit and push", bump, commit, and push directly without asking for version confirmation; otherwise state the version and wait for confirmation first.
 - Before bumping: `git fetch origin`; take the highest version of `origin/main`, `HEAD`, and working tree (see `.agents/rules/release.md`).
 - Commit only when asked; after commit, push immediately (small batches).
 - Never write `tyapp_app_log` or touch Supabase for logging; just keep the version number consistent.

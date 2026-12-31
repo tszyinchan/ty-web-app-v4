@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title desc">
+  <title id="title">Filelink icon</title>
+  <desc id="desc">Filelink icon only: a lavender purple index card tilted slightly, held by a pale lavender binder ring.</desc>
+  <g transform="rotate(6 60 62)"><rect x="30" y="32" width="64" height="76" rx="10" fill="#6558d3"/><circle cx="44" cy="32" r="14" fill="none" stroke="#bdb6f2" stroke-width="8"/><circle cx="44" cy="48" r="5" fill="#ffffff"/><path d="M44 68 H82 M44 84 H72" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/></g>
+</svg>

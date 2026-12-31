@@ -462,24 +462,9 @@
     }
   }
 
-  .auth-fl-top {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    font-weight: var(--app-weight-emphasis);
-    color: var(--app-text-primary);
-
-    img {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-    }
-  }
-
   .auth-fl-hero {
-    width: 68px;
-    height: 68px;
+    width: 80px;
+    height: 80px;
     object-fit: contain;
     animation: authFloat 6s ease-in-out infinite;
   }
@@ -488,6 +473,10 @@
     display: block;
     height: 30px;
     width: auto;
+  }
+
+  .auth-stage.filelink .auth-logo-img {
+    height: 38px;
   }
 
   .auth-mark-img {
@@ -588,6 +577,10 @@
 
     .auth-logo-img {
       height: 28px;
+    }
+
+    .auth-stage.filelink .auth-logo-img {
+      height: 34px;
     }
 
     .auth-center {

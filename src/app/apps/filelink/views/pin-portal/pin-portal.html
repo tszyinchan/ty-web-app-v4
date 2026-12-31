@@ -2,7 +2,8 @@
   <div class="portal-shell">
     <app-toolbar
       [homeLink]="homeLink()"
-      brandIcon="/icons/3d/filelink.png"
+      brandLogo="/filelink/filelink-logo.svg"
+      brandLogoDark="/filelink/filelink-logo-dark.svg"
       brandLabel="Filelink"
       [showSignOut]="false"
     ></app-toolbar>
@@ -17,10 +18,16 @@
     <div class="auth-grid" aria-hidden="true"></div>
 
     <header class="auth-top">
-      <div class="auth-fl-top">
-        <img src="/icons/3d/filelink.png" alt="" />
-        <span>Filelink</span>
-      </div>
+      <img
+        src="/filelink/filelink-logo.svg"
+        alt="Filelink"
+        class="auth-logo-img logo-light"
+      />
+      <img
+        src="/filelink/filelink-logo-dark.svg"
+        alt="Filelink"
+        class="auth-logo-img logo-dark"
+      />
       <span class="auth-version auth-version-mobile">
         Ver. {{ appVersion }} ({{ versionDate }})
       </span>
@@ -37,7 +44,7 @@
             <div class="auth-emblem-outer round">
               <div class="auth-emblem-arc"></div>
               <div class="auth-emblem-inner round">
-                <img src="/icons/3d/filelink.png" alt="" class="auth-fl-hero" />
+                <img src="/filelink/filelink-icon.svg" alt="" class="auth-fl-hero" />
               </div>
             </div>
           </div>

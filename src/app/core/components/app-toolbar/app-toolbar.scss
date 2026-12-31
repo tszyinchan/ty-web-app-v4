@@ -31,6 +31,16 @@
     object-fit: contain;
   }
 
+  .brand-logo {
+    display: block;
+    height: 36px;
+    width: auto;
+  }
+
+  .logo-dark {
+    display: none;
+  }
+
   .sign-out-btn {
     flex-shrink: 0;
     color: var(--mat-sys-error);
@@ -172,4 +182,14 @@ mat-toolbar.dynamic-navbar.embedded {
   border-bottom: none;
   box-shadow: none;
   backdrop-filter: none;
+}
+
+:host-context(html.mode-dark) .dynamic-navbar {
+  .logo-light {
+    display: none;
+  }
+
+  .logo-dark {
+    display: block;
+  }
 }

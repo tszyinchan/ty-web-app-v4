@@ -19,13 +19,15 @@
         document.title = 'Filelink';
         var appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
         if (appTitle) appTitle.setAttribute('content', 'Filelink');
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute('content', '#6558d3');
         var icon = document.querySelector('link[rel="icon"]');
         if (icon) {
-          icon.setAttribute('type', 'image/png');
-          icon.setAttribute('href', '/icons/3d/filelink.png');
+          icon.setAttribute('type', 'image/svg+xml');
+          icon.setAttribute('href', '/filelink/filelink-favicon.svg');
         }
         var touchIcon = document.querySelector('link[rel="apple-touch-icon"]');
-        if (touchIcon) touchIcon.setAttribute('href', '/icons/3d/filelink.png');
+        if (touchIcon) touchIcon.setAttribute('href', '/filelink/filelink-avatar-lavender-1024.png');
       } else {
         var manifest = document.createElement('link');
         manifest.setAttribute('rel', 'manifest');

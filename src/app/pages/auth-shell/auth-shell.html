@@ -4,10 +4,16 @@
 
   <header class="auth-top">
     @if (isFilelink) {
-      <div class="auth-fl-top">
-        <img src="/icons/3d/filelink.png" alt="" />
-        <span>Filelink</span>
-      </div>
+      <img
+        src="/filelink/filelink-logo.svg"
+        alt="Filelink"
+        class="auth-logo-img logo-light"
+      />
+      <img
+        src="/filelink/filelink-logo-dark.svg"
+        alt="Filelink"
+        class="auth-logo-img logo-dark"
+      />
     } @else {
       <img src="logo.svg" alt="Jaxfr" class="auth-logo-img logo-light" />
       <img src="logo-dark.svg" alt="Jaxfr" class="auth-logo-img logo-dark" />
@@ -29,7 +35,7 @@
             <div class="auth-emblem-outer round">
               <div class="auth-emblem-arc"></div>
               <div class="auth-emblem-inner round">
-                <img src="/icons/3d/filelink.png" alt="" class="auth-fl-hero" />
+                <img src="/filelink/filelink-icon.svg" alt="" class="auth-fl-hero" />
               </div>
             </div>
           } @else {

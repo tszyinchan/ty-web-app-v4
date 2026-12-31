@@ -46,11 +46,14 @@ export class AppToolbar {
   homeLink = input('/welcome');
   showHomeButton = input(false);
 
-  // Optional leading brand logo + label slot (e.g. Filelink's 3D icon +
-  // "Filelink" name). Unset by default, so jaxfr's usage is unaffected.
-  // Takes priority over showHomeButton/showMenuButton when set.
+  // Optional leading brand logo + label slot (e.g. an icon + name or a
+  // wordmark SVG pair via brandLogo/brandLogoDark). When brandLogo is set,
+  // brandLabel serves as its alt text. Unset by default, so jaxfr's usage
+  // is unaffected. Takes priority over showHomeButton/showMenuButton.
   brandIcon = input<string | undefined>(undefined);
   brandLabel = input<string | undefined>(undefined);
+  brandLogo = input<string | undefined>(undefined);
+  brandLogoDark = input<string | undefined>(undefined);
 
   showSignOut = input(false);
   signOutClick = output<void>();

@@ -19,7 +19,8 @@ If browser testing is warranted (`AGENTS.md`), add one recommend-testing sentenc
 - Bug fix / style / refactor / copy → patch.
 - Breaking change or redesign → still minor (or ask).
 
-## If push now
+## If push now (or user says "commit and push")
+Proceed directly without pausing to confirm the version number first; report the bumped version and commit hash afterward.
 1. `git fetch origin`.
 2. Read `app.constants.ts` from `origin/main` (`git show origin/main:src/app/app.constants.ts`), `HEAD`, and the working tree. Take the highest `major.minor.patch`. Never use a version remembered from chat (other agents may have bumped it).
 3. If origin is ahead of HEAD, pull/rebase first. Never commit a lower or duplicate version.
