@@ -1,5 +1,5 @@
 <div class="auth-form-wrap">
-  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form has-error-slots">
     <div class="field-wrap">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ emailLabel() }}</mat-label>
@@ -9,14 +9,18 @@
           type="email"
           formControlName="email"
           autocomplete="username"
+          (focus)="onFieldFocus('email')"
+          (blur)="onFieldBlur('email')"
         />
       </mat-form-field>
-      @if (showEmailRequired()) {
-        <span class="field-error">{{ emailReqErr() }}</span>
-      }
-      @if (showEmailInvalid()) {
-        <span class="field-error">{{ emailInvErr() }}</span>
-      }
+      <div class="field-error-slot">
+        @if (showEmailRequired()) {
+          <span class="field-error">{{ emailReqErr() }}</span>
+        }
+        @if (showEmailInvalid()) {
+          <span class="field-error">{{ emailInvErr() }}</span>
+        }
+      </div>
     </div>
 
     <div class="field-wrap">
@@ -28,6 +32,8 @@
           [type]="hidePassword() ? 'password' : 'text'"
           formControlName="password"
           autocomplete="current-password"
+          (focus)="onFieldFocus('password')"
+          (blur)="onFieldBlur('password')"
         />
         <button
           mat-icon-button
@@ -40,19 +46,24 @@
           <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
         </button>
       </mat-form-field>
-      @if (showPasswordRequired()) {
-        <span class="field-error">{{ pwdReqErr() }}</span>
-      }
-      @if (showPasswordMin()) {
-        <span class="field-error">{{ pwdMinErr() }}</span>
-      }
+      <div class="field-error-slot">
+        @if (showPasswordRequired()) {
+          <span class="field-error">{{ pwdReqErr() }}</span>
+        }
+        @if (showPasswordBlank()) {
+          <span class="field-error">{{ pwdBlankErr() }}</span>
+        }
+        @if (showPasswordMin()) {
+          <span class="field-error">{{ pwdMinErr() }}</span>
+        }
+      </div>
     </div>
 
     <button
       mat-flat-button
       class="auth-submit-btn"
       type="submit"
-      [disabled]="loginForm.invalid || isLoading()"
+      [disabled]="!isRequiredFilled() || isLoading()"
     >
       <span class="btn-content">
         @if (isLoading()) {

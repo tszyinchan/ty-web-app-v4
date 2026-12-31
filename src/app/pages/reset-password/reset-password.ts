@@ -39,6 +39,9 @@ export class ResetPassword implements OnInit {
   readonly hidePassword = signal(true);
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
+  readonly passwordTouched = signal(false);
+  readonly confirmTouched = signal(false);
+  readonly focusedField = signal<'password' | 'confirm' | null>(null);
   readonly ready = signal(false);
   readonly invalidLink = signal(false);
 
@@ -62,21 +65,59 @@ export class ResetPassword implements OnInit {
     this.hidePassword.update((v) => !v);
   }
 
+  onFieldFocus(field: 'password' | 'confirm') {
+    this.focusedField.set(field);
+  }
+
+  onFieldBlur(field: 'password' | 'confirm') {
+    if (this.focusedField() === field) {
+      this.focusedField.set(null);
+    }
+    if (field === 'password') this.passwordTouched.set(true);
+    if (field === 'confirm') this.confirmTouched.set(true);
+  }
+
+  isRequiredFilled() {
+    return !!this.model.password && !!this.model.confirm;
+  }
+
   showPasswordRequired() {
+    if (this.focusedField() === 'password') return false;
     return this.attempted() && !this.model.password;
   }
 
-  showPasswordMin() {
+  showPasswordBlank() {
+    if (this.focusedField() === 'password') return false;
     return (
-      this.attempted() &&
+      (this.attempted() || this.passwordTouched()) &&
       !!this.model.password &&
+      !this.model.password.trim()
+    );
+  }
+
+  showPasswordMin() {
+    if (this.focusedField() === 'password') return false;
+    return (
+      (this.attempted() || this.passwordTouched()) &&
+      !!this.model.password.trim() &&
       this.model.password.length < 6
     );
   }
 
+  showConfirmRequired() {
+    if (this.focusedField() === 'confirm') return false;
+    return this.attempted() && !this.model.confirm;
+  }
+
   showPasswordMismatch() {
+    if (
+      this.focusedField() === 'confirm' ||
+      this.focusedField() === 'password'
+    ) {
+      return false;
+    }
     return (
-      this.attempted() &&
+      (this.attempted() || this.confirmTouched()) &&
       !!this.model.password &&
       !!this.model.confirm &&
       this.model.password !== this.model.confirm
@@ -85,9 +126,11 @@ export class ResetPassword implements OnInit {
 
   async onSubmit() {
     this.attempted.set(true);
+    this.focusedField.set(null);
     if (
       this.isLoading() ||
       this.invalidLink() ||
+      !this.model.password.trim() ||
       this.model.password.length < 6 ||
       this.model.password !== this.model.confirm
     ) {

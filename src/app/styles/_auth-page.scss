@@ -320,7 +320,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 484px;
+    min-height: 516px;
     border-radius: 0 16px 16px 16px;
   }
 
@@ -673,6 +673,10 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+
+    &.has-error-slots {
+      gap: 2px;
+    }
   }
 
   .field-wrap {
@@ -692,9 +696,16 @@
     color: var(--app-text-muted);
   }
 
+  .field-error-slot {
+    display: flex;
+    align-items: flex-start;
+    min-height: 18px;
+  }
+
   .field-error {
+    display: block;
     font-size: 12px;
-    line-height: 1.4;
+    line-height: 18px;
     color: var(--app-danger);
     padding-left: 2px;
   }

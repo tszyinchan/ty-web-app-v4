@@ -38,6 +38,13 @@ export class Register implements OnInit {
   readonly hidePassword = signal(true);
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
+  readonly codeTouched = signal(false);
+  readonly emailTouched = signal(false);
+  readonly passwordTouched = signal(false);
+  readonly nameTouched = signal(false);
+  readonly focusedField = signal<'code' | 'email' | 'password' | 'name' | null>(
+    null,
+  );
 
   model = {
     code: '',
@@ -59,36 +66,82 @@ export class Register implements OnInit {
     this.hidePassword.update((v) => !v);
   }
 
+  onFieldFocus(field: 'code' | 'email' | 'password' | 'name') {
+    this.focusedField.set(field);
+  }
+
+  onFieldBlur(field: 'code' | 'email' | 'password' | 'name') {
+    if (this.focusedField() === field) {
+      this.focusedField.set(null);
+    }
+    if (field === 'code') this.codeTouched.set(true);
+    if (field === 'email') this.emailTouched.set(true);
+    if (field === 'password') this.passwordTouched.set(true);
+    if (field === 'name') this.nameTouched.set(true);
+  }
+
   showCodeRequired() {
-    return this.attempted() && !this.model.code.trim();
+    if (this.focusedField() === 'code') return false;
+    return (
+      (this.attempted() && !this.model.code.trim()) ||
+      (this.codeTouched() && !!this.model.code && !this.model.code.trim())
+    );
   }
 
   showEmailRequired() {
-    return this.attempted() && !this.model.email.trim();
+    if (this.focusedField() === 'email') return false;
+    return this.attempted() && !this.model.email;
   }
 
   showEmailInvalid() {
+    if (this.focusedField() === 'email') return false;
     return (
-      this.attempted() &&
-      !!this.model.email.trim() &&
+      (this.attempted() || this.emailTouched()) &&
+      !!this.model.email &&
       !isValidEmail(this.model.email)
     );
   }
 
   showPasswordRequired() {
+    if (this.focusedField() === 'password') return false;
     return this.attempted() && !this.model.password;
   }
 
-  showPasswordMin() {
+  showPasswordBlank() {
+    if (this.focusedField() === 'password') return false;
     return (
-      this.attempted() &&
+      (this.attempted() || this.passwordTouched()) &&
       !!this.model.password &&
+      !this.model.password.trim()
+    );
+  }
+
+  showPasswordMin() {
+    if (this.focusedField() === 'password') return false;
+    return (
+      (this.attempted() || this.passwordTouched()) &&
+      !!this.model.password.trim() &&
       this.model.password.length < 6
     );
   }
 
   showNameRequired() {
-    return this.attempted() && !this.model.display_name.trim();
+    if (this.focusedField() === 'name') return false;
+    return (
+      (this.attempted() && !this.model.display_name.trim()) ||
+      (this.nameTouched() &&
+        !!this.model.display_name &&
+        !this.model.display_name.trim())
+    );
+  }
+
+  isRequiredFilled() {
+    return (
+      !!this.model.code.trim() &&
+      !!this.model.email.trim() &&
+      !!this.model.password &&
+      !!this.model.display_name.trim()
+    );
   }
 
   isFormInvalid() {
@@ -96,6 +149,7 @@ export class Register implements OnInit {
       !this.model.code.trim() ||
       !this.model.email.trim() ||
       !isValidEmail(this.model.email) ||
+      !this.model.password.trim() ||
       this.model.password.length < 6 ||
       !this.model.display_name.trim()
     );
@@ -103,6 +157,7 @@ export class Register implements OnInit {
 
   async onSubmit() {
     this.attempted.set(true);
+    this.focusedField.set(null);
     if (this.isFormInvalid() || this.isLoading()) return;
     this.isLoading.set(true);
 

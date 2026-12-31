@@ -1,5 +1,10 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -43,6 +48,7 @@ export class Login implements OnInit {
   readonly pwdLabel = signal('Password');
   readonly pwdReqErr = signal('Password is required');
   readonly pwdMinErr = signal('At least 6 characters');
+  readonly pwdBlankErr = signal('Password cannot be only spaces');
 
   readonly signInBtn = signal('Sign In');
   readonly signingInBtn = signal('Signing in...');
@@ -55,11 +61,17 @@ export class Login implements OnInit {
   readonly hidePassword = signal(true);
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
+  readonly emailTouched = signal(false);
+  readonly passwordTouched = signal(false);
+  readonly focusedField = signal<'email' | 'password' | null>(null);
   readonly isFilelink = getCurrentSubdomain() === SUBDOMAINS.FILELINK;
 
   readonly loginForm = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    email: ['', [Validators.required, trimmedEmailValidator]],
+    password: [
+      '',
+      [Validators.required, notBlankValidator, Validators.minLength(6)],
+    ],
   });
 
   togglePasswordVisibility(event: MouseEvent) {
@@ -76,6 +88,7 @@ export class Login implements OnInit {
       this.pwdLabel.set('密碼');
       this.pwdReqErr.set('請輸入密碼');
       this.pwdMinErr.set('密碼長度至少需 6 個字元');
+      this.pwdBlankErr.set('密碼不能只包含空白');
 
       this.signInBtn.set('登入');
       this.signingInBtn.set('登入中...');
@@ -85,35 +98,75 @@ export class Login implements OnInit {
     }
   }
 
+  onFieldFocus(field: 'email' | 'password') {
+    this.focusedField.set(field);
+  }
+
+  onFieldBlur(field: 'email' | 'password') {
+    if (this.focusedField() === field) {
+      this.focusedField.set(null);
+    }
+    if (field === 'email') this.emailTouched.set(true);
+    if (field === 'password') this.passwordTouched.set(true);
+  }
+
+  isRequiredFilled() {
+    const { email, password } = this.loginForm.getRawValue();
+    return !!email.trim() && !!password;
+  }
+
   showEmailRequired() {
-    return this.attempted() && this.loginForm.controls.email.errors?.['required'];
+    if (this.focusedField() === 'email') return false;
+    return this.attempted() && !this.loginForm.controls.email.value;
   }
 
   showEmailInvalid() {
-    return this.attempted() && this.loginForm.controls.email.errors?.['email'];
+    if (this.focusedField() === 'email') return false;
+    const value = this.loginForm.controls.email.value;
+    return (
+      (this.attempted() || this.emailTouched()) &&
+      !!value &&
+      !!this.loginForm.controls.email.errors?.['email']
+    );
   }
 
   showPasswordRequired() {
+    if (this.focusedField() === 'password') return false;
+    return this.attempted() && !this.loginForm.controls.password.value;
+  }
+
+  showPasswordBlank() {
+    if (this.focusedField() === 'password') return false;
+    const value = this.loginForm.controls.password.value;
     return (
-      this.attempted() && this.loginForm.controls.password.errors?.['required']
+      (this.attempted() || this.passwordTouched()) &&
+      !!value &&
+      !!this.loginForm.controls.password.errors?.['blank']
     );
   }
 
   showPasswordMin() {
+    if (this.focusedField() === 'password') return false;
+    const value = this.loginForm.controls.password.value;
+    const errors = this.loginForm.controls.password.errors;
     return (
-      this.attempted() && this.loginForm.controls.password.errors?.['minlength']
+      (this.attempted() || this.passwordTouched()) &&
+      !!value &&
+      !errors?.['blank'] &&
+      !!errors?.['minlength']
     );
   }
 
   async onSubmit() {
     this.attempted.set(true);
+    this.focusedField.set(null);
     if (this.loginForm.invalid || this.isLoading()) return;
     this.isLoading.set(true);
 
     try {
       const { email, password } = this.loginForm.getRawValue();
 
-      await this.authService.login(email, password);
+      await this.authService.login(email.trim(), password);
 
       const currentApp = getCurrentSubdomain();
       await Promise.all([
@@ -158,3 +211,20 @@ export class Login implements OnInit {
     }
   }
 }
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+const trimmedEmailValidator: ValidatorFn = (control) => {
+  const raw = typeof control.value === 'string' ? control.value : '';
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  return trimmed && isValidEmail(trimmed) ? null : { email: true };
+};
+
+const notBlankValidator: ValidatorFn = (control) => {
+  const raw = typeof control.value === 'string' ? control.value : '';
+  if (!raw) return null;
+  return raw.trim() ? null : { blank: true };
+};
