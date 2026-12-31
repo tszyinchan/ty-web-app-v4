@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { CanMatchFn, Routes } from '@angular/router';
 import { Layout } from './apps/jaxfr/layout/layout';
 import { authGuard } from './core/guards/auth.guard';
 import { SUBDOMAINS } from './app.constants';
@@ -9,22 +9,39 @@ import { publicAccessGuard } from './core/guards/public-access.guard';
 
 const currentApp = getCurrentSubdomain();
 
+const matchJaxfrAuthRoute: CanMatchFn = (_route, segments) =>
+  segments.length === 1 &&
+  (segments[0].path === 'login' ||
+    segments[0].path === 'register' ||
+    segments[0].path === 'reset-password');
+
+const matchFilelinkAuthRoute: CanMatchFn = (_route, segments) =>
+  segments.length === 1 && segments[0].path === 'login';
+
 const JAXFR_ROUTES: Routes = [
   {
-    path: 'login',
-    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
-  },
-  {
-    path: 'register',
+    path: '',
+    canMatch: [matchJaxfrAuthRoute],
     loadComponent: () =>
-      import('./pages/register/register').then((m) => m.Register),
-  },
-  {
-    path: 'reset-password',
-    loadComponent: () =>
-      import('./pages/reset-password/reset-password').then(
-        (m) => m.ResetPassword,
-      ),
+      import('./pages/auth-shell/auth-shell').then((m) => m.AuthShell),
+    children: [
+      {
+        path: 'login',
+        loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+      },
+      {
+        path: 'register',
+        loadComponent: () =>
+          import('./pages/register/register').then((m) => m.Register),
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./pages/reset-password/reset-password').then(
+            (m) => m.ResetPassword,
+          ),
+      },
+    ],
   },
   {
     path: 'aero-demo',
@@ -307,8 +324,16 @@ const JAXFR_ROUTES: Routes = [
 
 const FILELINK_ROUTES: Routes = [
   {
-    path: 'login',
-    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    path: '',
+    canMatch: [matchFilelinkAuthRoute],
+    loadComponent: () =>
+      import('./pages/auth-shell/auth-shell').then((m) => m.AuthShell),
+    children: [
+      {
+        path: 'login',
+        loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+      },
+    ],
   },
   {
     path: 'd/:deviceKey',

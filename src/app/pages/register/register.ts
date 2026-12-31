@@ -6,9 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Router, RouterModule } from '@angular/router';
-import { APP_CONFIG, DEFAULT_ROUTES } from '../../app.constants';
-import { formatVersion } from '../../apps/jaxfr/features/development/app-log/app-log.util';
+import { Router } from '@angular/router';
+import { DEFAULT_ROUTES } from '../../app.constants';
 import { AccessService } from '../../core/services/access.service';
 import { AppRegistryService } from '../../core/services/app-registry.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -25,7 +24,6 @@ import { getCurrentSubdomain } from '../../core/utils/app-env.util';
     MatInputModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    RouterModule,
   ],
   templateUrl: './register.html',
   styleUrl: './register.scss',
@@ -38,11 +36,8 @@ export class Register implements OnInit {
   private readonly router = inject(Router);
 
   readonly hidePassword = signal(true);
-  readonly appVersion = formatVersion(APP_CONFIG.version);
-  readonly versionDate = APP_CONFIG.versionDate;
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
-  readonly showOptional = signal(false);
 
   model = {
     code: '',
@@ -62,11 +57,6 @@ export class Register implements OnInit {
   togglePasswordVisibility(event: MouseEvent) {
     event.preventDefault();
     this.hidePassword.update((v) => !v);
-  }
-
-  toggleOptional(event: MouseEvent) {
-    event.preventDefault();
-    this.showOptional.update((v) => !v);
   }
 
   showCodeRequired() {

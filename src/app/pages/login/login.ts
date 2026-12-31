@@ -6,9 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Router, RouterModule } from '@angular/router';
-import { APP_CONFIG, DEFAULT_ROUTES, SUBDOMAINS } from '../../app.constants';
-import { formatVersion } from '../../apps/jaxfr/features/development/app-log/app-log.util';
+import { Router } from '@angular/router';
+import { DEFAULT_ROUTES, SUBDOMAINS } from '../../app.constants';
 import { AccessService } from '../../core/services/access.service';
 import { AppRegistryService } from '../../core/services/app-registry.service';
 import { AuthService, AUTH_ACCOUNT_INACTIVE, AUTH_ACCOUNT_REJECTED } from '../../core/services/auth.service';
@@ -25,7 +24,6 @@ import { getCurrentSubdomain } from '../../core/utils/app-env.util';
     MatInputModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    RouterModule,
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
@@ -58,8 +56,6 @@ export class Login implements OnInit {
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
   readonly isFilelink = getCurrentSubdomain() === SUBDOMAINS.FILELINK;
-  readonly appVersion = formatVersion(APP_CONFIG.version);
-  readonly versionDate = APP_CONFIG.versionDate;
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],

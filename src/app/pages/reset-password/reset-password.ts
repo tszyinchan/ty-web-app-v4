@@ -7,8 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
-import { APP_CONFIG, DEFAULT_ROUTES } from '../../app.constants';
-import { formatVersion } from '../../apps/jaxfr/features/development/app-log/app-log.util';
+import { DEFAULT_ROUTES } from '../../app.constants';
 import { AccessService } from '../../core/services/access.service';
 import { AppRegistryService } from '../../core/services/app-registry.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -38,8 +37,6 @@ export class ResetPassword implements OnInit {
   private readonly router = inject(Router);
 
   readonly hidePassword = signal(true);
-  readonly appVersion = formatVersion(APP_CONFIG.version);
-  readonly versionDate = APP_CONFIG.versionDate;
   readonly isLoading = signal(false);
   readonly attempted = signal(false);
   readonly ready = signal(false);

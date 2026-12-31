@@ -1,0 +1,116 @@
+<div class="auth-stage" [class.filelink]="isFilelink">
+  <div class="auth-ambient" aria-hidden="true"></div>
+  <div class="auth-grid" aria-hidden="true"></div>
+
+  <header class="auth-top">
+    @if (isFilelink) {
+      <div class="auth-fl-top">
+        <img src="/icons/3d/filelink.png" alt="" />
+        <span>Filelink</span>
+      </div>
+    } @else {
+      <img src="logo.svg" alt="Jaxfr" class="auth-logo-img logo-light" />
+      <img src="logo-dark.svg" alt="Jaxfr" class="auth-logo-img logo-dark" />
+    }
+    <span class="auth-version auth-version-mobile">
+      Ver. {{ appVersion }} ({{ versionDate }})
+    </span>
+  </header>
+
+  <main class="auth-center">
+    <div class="auth-pair">
+      <div class="auth-emblem-col" aria-hidden="true">
+        <div class="auth-emblem-stage">
+          <div class="auth-orbit-ring">
+            <span class="auth-orbit-dot dot-a"></span>
+            <span class="auth-orbit-dot dot-b"></span>
+          </div>
+          @if (isFilelink) {
+            <div class="auth-emblem-outer round">
+              <div class="auth-emblem-arc"></div>
+              <div class="auth-emblem-inner round">
+                <img src="/icons/3d/filelink.png" alt="" class="auth-fl-hero" />
+              </div>
+            </div>
+          } @else {
+            <div class="auth-emblem-outer">
+              <span class="auth-corner tl"></span>
+              <span class="auth-corner tr"></span>
+              <span class="auth-corner bl"></span>
+              <span class="auth-corner br"></span>
+              <div class="auth-emblem-inner">
+                <img src="icon.svg" alt="" class="auth-mark-img logo-light" />
+                <img src="icon-dark.svg" alt="" class="auth-mark-img logo-dark" />
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <section class="auth-form-col" [class.has-tabs]="showAuthTabs()">
+        @if (showAuthTabs()) {
+          <nav class="auth-folder-tabs" aria-label="Authentication">
+            <a
+              routerLink="/login"
+              routerLinkActive="active"
+              class="auth-folder-tab first"
+            >
+              <svg
+                class="auth-tab-svg"
+                viewBox="0 0 148 40"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  class="auth-tab-fill"
+                  d="M 0.5 40.5 L 0.5 14 Q 0.5 0.5 14 0.5 L 116 0.5 Q 127 0.5 132 11 L 141 31 Q 143 37 148 40.5 Z"
+                />
+                <path
+                  class="auth-tab-stroke"
+                  vector-effect="non-scaling-stroke"
+                  d="M 0.5 40 L 0.5 14 Q 0.5 0.5 14 0.5 L 116 0.5 Q 127 0.5 132 11 L 141 31 Q 143 37 148 40"
+                />
+              </svg>
+              <span>Sign in</span>
+            </a>
+            <a
+              routerLink="/register"
+              routerLinkActive="active"
+              class="auth-folder-tab"
+            >
+              <svg
+                class="auth-tab-svg"
+                viewBox="0 0 148 40"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  class="auth-tab-fill"
+                  d="M 0 40.5 Q 5 37 7 31 L 16 11 Q 21 0.5 32 0.5 L 116 0.5 Q 127 0.5 132 11 L 141 31 Q 143 37 148 40.5 Z"
+                />
+                <path
+                  class="auth-tab-stroke"
+                  vector-effect="non-scaling-stroke"
+                  d="M 0 40 Q 5 37 7 31 L 16 11 Q 21 0.5 32 0.5 L 116 0.5 Q 127 0.5 132 11 L 141 31 Q 143 37 148 40"
+                />
+              </svg>
+              <span>Register</span>
+            </a>
+          </nav>
+        }
+        <div
+          class="auth-card-body"
+          [class.slide-from-left]="slideDir() === 'left'"
+          [class.slide-from-right]="slideDir() === 'right'"
+        >
+          <router-outlet></router-outlet>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="auth-foot">
+    <span>{{ isFilelink ? 'filelink.tychan.net' : 'jaxfr.tychan.net' }}</span>
+    <span class="auth-version">Ver. {{ appVersion }} ({{ versionDate }})</span>
+  </footer>
+</div>

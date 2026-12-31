@@ -2,30 +2,19 @@
 
 :host {
   display: block;
-  height: 100dvh;
 }
 
-@include auth.auth-split-layout;
+@include auth.auth-form-content;
 
-.optional-toggle {
-  align-self: flex-start;
+.field-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.auth-link {
-  margin: 24px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--auth-border-soft);
-  text-align: center;
-  font-size: 13px;
-  color: var(--app-text-secondary);
-
-  a {
-    color: var(--auth-accent);
-    font-weight: var(--app-weight-emphasis);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
+@media (max-width: 480px) {
+  .field-row-2 {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 }

@@ -6,7 +6,8 @@
   height: 100dvh;
 }
 
-@include auth.auth-split-layout;
+@include auth.auth-stage-layout;
+@include auth.auth-form-content;
 
 .portal-shell {
   display: flex;

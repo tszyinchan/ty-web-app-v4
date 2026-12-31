@@ -1,120 +1,67 @@
-<div class="auth-split" [class.filelink]="isFilelink">
-  <aside class="auth-visual">
-    <div class="auth-grid" aria-hidden="true"></div>
-
-    <div class="auth-visual-top">
-      @if (isFilelink) {
-        <div class="auth-fl-top">
-          <img src="/icons/3d/filelink.png" alt="" />
-          <span>Filelink</span>
-        </div>
-      } @else {
-        <img src="logo.svg" alt="Jaxfr" class="auth-logo-img logo-light" />
-        <img src="logo-dark.svg" alt="Jaxfr" class="auth-logo-img logo-dark" />
+<div class="auth-form-wrap">
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+    <div class="field-wrap">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ emailLabel() }}</mat-label>
+        <mat-icon matIconPrefix class="field-prefix-icon">mail</mat-icon>
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+        />
+      </mat-form-field>
+      @if (showEmailRequired()) {
+        <span class="field-error">{{ emailReqErr() }}</span>
+      }
+      @if (showEmailInvalid()) {
+        <span class="field-error">{{ emailInvErr() }}</span>
       }
     </div>
 
-    <div class="auth-visual-center" aria-hidden="true">
-      @if (isFilelink) {
-        <div class="auth-emblem-outer round">
-          <div class="auth-emblem-inner round">
-            <img src="/icons/3d/filelink.png" alt="" class="auth-fl-hero" />
-          </div>
-        </div>
-      } @else {
-        <div class="auth-emblem-outer">
-          <div class="auth-emblem-inner">
-            <img src="icon.svg" alt="" class="auth-mark-img logo-light" />
-            <img src="icon-dark.svg" alt="" class="auth-mark-img logo-dark" />
-          </div>
-        </div>
-      }
-    </div>
-
-    <div class="auth-visual-foot">
-      <span class="auth-visual-host">{{ isFilelink ? 'filelink.tychan.net' : 'jaxfr.tychan.net' }}</span>
-      <span class="auth-version">Ver. {{ appVersion }} ({{ versionDate }})</span>
-    </div>
-  </aside>
-
-  <main class="auth-main">
-    <div class="auth-form-wrap">
-      <h1 class="auth-heading" [class.hide-mobile]="isFilelink">
-        {{ isFilelink ? 'Filelink' : 'Sign in' }}
-      </h1>
-
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
-        <div class="field-wrap">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>{{ emailLabel() }}</mat-label>
-            <mat-icon matIconPrefix class="field-prefix-icon">mail</mat-icon>
-            <input
-              matInput
-              type="email"
-              formControlName="email"
-              autocomplete="username"
-            />
-          </mat-form-field>
-          @if (showEmailRequired()) {
-            <span class="field-error">{{ emailReqErr() }}</span>
-          }
-          @if (showEmailInvalid()) {
-            <span class="field-error">{{ emailInvErr() }}</span>
-          }
-        </div>
-
-        <div class="field-wrap">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>{{ pwdLabel() }}</mat-label>
-            <mat-icon matIconPrefix class="field-prefix-icon">lock</mat-icon>
-            <input
-              matInput
-              [type]="hidePassword() ? 'password' : 'text'"
-              formControlName="password"
-              autocomplete="current-password"
-            />
-            <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              tabindex="-1"
-              [attr.aria-label]="hidePassword() ? revealPwdBtn() : concealPwdBtn()"
-              (click)="togglePasswordVisibility($event)"
-            >
-              <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
-            </button>
-          </mat-form-field>
-          @if (showPasswordRequired()) {
-            <span class="field-error">{{ pwdReqErr() }}</span>
-          }
-          @if (showPasswordMin()) {
-            <span class="field-error">{{ pwdMinErr() }}</span>
-          }
-        </div>
-
+    <div class="field-wrap">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ pwdLabel() }}</mat-label>
+        <mat-icon matIconPrefix class="field-prefix-icon">lock</mat-icon>
+        <input
+          matInput
+          [type]="hidePassword() ? 'password' : 'text'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
         <button
-          mat-flat-button
-          class="auth-submit-btn"
-          type="submit"
-          [disabled]="loginForm.invalid || isLoading()"
+          mat-icon-button
+          matSuffix
+          type="button"
+          tabindex="-1"
+          [attr.aria-label]="hidePassword() ? revealPwdBtn() : concealPwdBtn()"
+          (click)="togglePasswordVisibility($event)"
         >
-          <span class="btn-content">
-            @if (isLoading()) {
-              <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
-              <span>{{ signingInBtn() }}</span>
-            } @else {
-              <span>{{ signInBtn() }}</span>
-            }
-          </span>
+          <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
         </button>
-      </form>
-
-      @if (!isFilelink) {
-        <p class="auth-link">
-          Have an invitation code?
-          <a routerLink="/register">Register</a>
-        </p>
+      </mat-form-field>
+      @if (showPasswordRequired()) {
+        <span class="field-error">{{ pwdReqErr() }}</span>
+      }
+      @if (showPasswordMin()) {
+        <span class="field-error">{{ pwdMinErr() }}</span>
       }
     </div>
-  </main>
+
+    <button
+      mat-flat-button
+      class="auth-submit-btn"
+      type="submit"
+      [disabled]="loginForm.invalid || isLoading()"
+    >
+      <span class="btn-content">
+        @if (isLoading()) {
+          <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+          <span>{{ signingInBtn() }}</span>
+        } @else {
+          <span>{{ signInBtn() }}</span>
+        }
+      </span>
+    </button>
+  </form>
 </div>

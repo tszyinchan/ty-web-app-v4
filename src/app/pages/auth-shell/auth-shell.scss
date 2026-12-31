@@ -1,0 +1,8 @@
+@use "../../styles/auth-page" as auth;
+
+:host {
+  display: block;
+  height: 100dvh;
+}
+
+@include auth.auth-stage-layout;
