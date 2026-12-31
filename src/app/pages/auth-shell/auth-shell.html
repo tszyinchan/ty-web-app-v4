@@ -4,16 +4,19 @@
 
   <header class="auth-top">
     @if (isFilelink) {
-      <img
-        src="/filelink/filelink-logo.svg"
-        alt="Filelink"
-        class="auth-logo-img logo-light"
-      />
-      <img
-        src="/filelink/filelink-logo-dark.svg"
-        alt="Filelink"
-        class="auth-logo-img logo-dark"
-      />
+      <div class="auth-brand-lockup">
+        <img
+          src="/filelink/filelink-logo.svg"
+          alt="Filelink"
+          class="auth-logo-img logo-light"
+        />
+        <img
+          src="/filelink/filelink-logo-dark.svg"
+          alt="Filelink"
+          class="auth-logo-img logo-dark"
+        />
+        <app-jaxfr-credit></app-jaxfr-credit>
+      </div>
     } @else {
       <img src="logo.svg" alt="Jaxfr" class="auth-logo-img logo-light" />
       <img src="logo-dark.svg" alt="Jaxfr" class="auth-logo-img logo-dark" />

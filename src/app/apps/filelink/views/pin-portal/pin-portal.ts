@@ -19,6 +19,7 @@ import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { APP_CONFIG } from '../../../../app.constants';
 import { formatVersion } from '../../../jaxfr/features/development/app-log/app-log.util';
 import { AppToolbar } from '../../../../core/components/app-toolbar/app-toolbar';
+import { JaxfrCredit } from '../../layout/jaxfr-credit';
 import { PinPortalDeviceState } from '../../../../core/domains/filelink/filelink-pin.model';
 import { FilelinkPinService } from '../../../../core/domains/filelink/filelink-pin.service';
 import { FilelinkService } from '../../../../core/domains/filelink/filelink.service';
@@ -32,6 +33,7 @@ import { HeaderService } from '../../../../core/services/header.service';
     FormsModule,
     RouterOutlet,
     AppToolbar,
+    JaxfrCredit,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,

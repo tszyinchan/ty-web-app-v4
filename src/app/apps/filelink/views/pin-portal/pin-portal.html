@@ -6,7 +6,9 @@
       brandLogoDark="/filelink/filelink-logo-dark.svg"
       brandLabel="Filelink"
       [showSignOut]="false"
-    ></app-toolbar>
+    >
+      <app-jaxfr-credit brandSuffix></app-jaxfr-credit>
+    </app-toolbar>
 
     <main class="portal-main">
       <router-outlet></router-outlet>
@@ -18,16 +20,19 @@
     <div class="auth-grid" aria-hidden="true"></div>
 
     <header class="auth-top">
-      <img
-        src="/filelink/filelink-logo.svg"
-        alt="Filelink"
-        class="auth-logo-img logo-light"
-      />
-      <img
-        src="/filelink/filelink-logo-dark.svg"
-        alt="Filelink"
-        class="auth-logo-img logo-dark"
-      />
+      <div class="auth-brand-lockup">
+        <img
+          src="/filelink/filelink-logo.svg"
+          alt="Filelink"
+          class="auth-logo-img logo-light"
+        />
+        <img
+          src="/filelink/filelink-logo-dark.svg"
+          alt="Filelink"
+          class="auth-logo-img logo-dark"
+        />
+        <app-jaxfr-credit></app-jaxfr-credit>
+      </div>
       <span class="auth-version auth-version-mobile">
         Ver. {{ appVersion }} ({{ versionDate }})
       </span>

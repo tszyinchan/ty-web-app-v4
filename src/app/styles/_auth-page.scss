@@ -191,6 +191,17 @@
     padding: 32px 44px 12px;
   }
 
+  .auth-brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+
+    @media (max-width: 600px) {
+      gap: 7px;
+    }
+  }
+
   .auth-version-mobile {
     display: none;
   }

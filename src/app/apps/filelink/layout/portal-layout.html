@@ -6,7 +6,9 @@
     brandLabel="Filelink"
     [showSignOut]="true"
     (signOutClick)="onSignOut()"
-  ></app-toolbar>
+  >
+    <app-jaxfr-credit brandSuffix></app-jaxfr-credit>
+  </app-toolbar>
 
   <main class="portal-main">
     <router-outlet></router-outlet>

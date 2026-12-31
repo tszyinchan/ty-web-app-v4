@@ -11,6 +11,7 @@ import {
 import { filter, map, startWith } from 'rxjs/operators';
 import { APP_CONFIG, SUBDOMAINS } from '../../app.constants';
 import { formatVersion } from '../../apps/jaxfr/features/development/app-log/app-log.util';
+import { JaxfrCredit } from '../../apps/filelink/layout/jaxfr-credit';
 import { getCurrentSubdomain } from '../../core/utils/app-env.util';
 
 const TAB_ORDER: Record<string, number> = {
@@ -25,7 +26,7 @@ function stripUrl(url: string): string {
 @Component({
   selector: 'app-auth-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, JaxfrCredit],
   templateUrl: './auth-shell.html',
   styleUrl: './auth-shell.scss',
 })

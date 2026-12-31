@@ -14,6 +14,11 @@
   .nav-slot {
     display: flex;
     align-items: center;
+    gap: 10px;
+
+    @media (max-width: 600px) {
+      gap: 7px;
+    }
   }
 
   .brand {
