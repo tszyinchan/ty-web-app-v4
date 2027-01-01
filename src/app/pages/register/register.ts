@@ -12,6 +12,7 @@ import { AccessService } from '../../core/services/access.service';
 import { AppRegistryService } from '../../core/services/app-registry.service';
 import { AuthService } from '../../core/services/auth.service';
 import { getCurrentSubdomain } from '../../core/utils/app-env.util';
+import { getAuthEntryDirection } from '../auth-shell/auth-tab.util';
 
 @Component({
   selector: 'app-register',
@@ -37,6 +38,7 @@ export class Register implements OnInit {
 
   readonly hidePassword = signal(true);
   readonly isLoading = signal(false);
+  readonly entryDir = getAuthEntryDirection(this.router, '/register');
   readonly attempted = signal(false);
   readonly codeTouched = signal(false);
   readonly emailTouched = signal(false);

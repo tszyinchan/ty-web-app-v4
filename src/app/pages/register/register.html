@@ -1,4 +1,8 @@
-<div class="auth-form-wrap">
+<div
+  class="auth-form-wrap"
+  [class.slide-from-left]="entryDir === 'left'"
+  [class.slide-from-right]="entryDir === 'right'"
+>
   <form (ngSubmit)="onSubmit()" class="auth-form has-error-slots">
     <div class="field-wrap">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">

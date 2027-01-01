@@ -17,6 +17,7 @@ import { AccessService } from '../../core/services/access.service';
 import { AppRegistryService } from '../../core/services/app-registry.service';
 import { AuthService, AUTH_ACCOUNT_INACTIVE, AUTH_ACCOUNT_REJECTED } from '../../core/services/auth.service';
 import { getCurrentSubdomain } from '../../core/utils/app-env.util';
+import { getAuthEntryDirection } from '../auth-shell/auth-tab.util';
 
 @Component({
   selector: 'app-login',
@@ -65,6 +66,7 @@ export class Login implements OnInit {
   readonly passwordTouched = signal(false);
   readonly focusedField = signal<'email' | 'password' | null>(null);
   readonly isFilelink = getCurrentSubdomain() === SUBDOMAINS.FILELINK;
+  readonly entryDir = getAuthEntryDirection(this.router, '/login');
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, trimmedEmailValidator]],

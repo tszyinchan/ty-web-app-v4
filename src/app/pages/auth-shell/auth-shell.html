@@ -107,11 +107,7 @@
             </a>
           </nav>
         }
-        <div
-          class="auth-card-body"
-          [class.slide-from-left]="slideDir() === 'left'"
-          [class.slide-from-right]="slideDir() === 'right'"
-        >
+        <div class="auth-card-body">
           <router-outlet></router-outlet>
         </div>
       </section>

@@ -36,6 +36,7 @@
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
+    scrollbar-gutter: stable;
     background: linear-gradient(155deg, var(--auth-split-bg-1) 0%, var(--auth-split-bg-2) 100%);
     color: var(--app-text-primary);
     font-family: var(--app-font);
@@ -132,24 +133,34 @@
       content: "";
       position: absolute;
       border-radius: 50%;
-      filter: blur(52px);
+      will-change: transform;
     }
 
     &::before {
-      top: -14%;
-      left: -10%;
-      width: 58vw;
-      height: 58vh;
-      background: radial-gradient(circle, var(--auth-wash) 0%, transparent 72%);
+      top: -20%;
+      left: -16%;
+      width: 68vw;
+      height: 68vh;
+      background: radial-gradient(
+        circle,
+        var(--auth-wash) 0%,
+        color-mix(in srgb, var(--auth-wash) 45%, transparent) 38%,
+        transparent 72%
+      );
       animation: authDriftA 18s ease-in-out infinite alternate;
     }
 
     &::after {
-      bottom: -16%;
-      right: -12%;
-      width: 56vw;
-      height: 56vh;
-      background: radial-gradient(circle, var(--auth-wash-2) 0%, transparent 72%);
+      bottom: -22%;
+      right: -18%;
+      width: 66vw;
+      height: 66vh;
+      background: radial-gradient(
+        circle,
+        var(--auth-wash-2) 0%,
+        color-mix(in srgb, var(--auth-wash-2) 45%, transparent) 38%,
+        transparent 72%
+      );
       animation: authDriftB 22s ease-in-out infinite alternate;
     }
   }
@@ -278,6 +289,10 @@
       padding-right: 10px;
     }
 
+    &:not(.active) .auth-tab-fill {
+      transition: fill 0.12s ease;
+    }
+
     &:hover:not(.active) {
       color: var(--app-text-primary);
 
@@ -307,7 +322,6 @@
 
   .auth-tab-fill {
     fill: var(--auth-tab-inactive-bg);
-    transition: fill 0.16s ease;
   }
 
   .auth-tab-stroke {
@@ -321,7 +335,7 @@
     z-index: 2;
     padding: 32px;
     border-radius: 18px;
-    overflow-x: hidden;
+    overflow-x: clip;
     background: var(--auth-card-bg);
     border: 1px solid var(--auth-card-border);
     box-shadow: var(--auth-card-shadow);
@@ -331,7 +345,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 516px;
+    min-height: 536px;
     border-radius: 0 16px 16px 16px;
   }
 
@@ -465,8 +479,7 @@
     height: 140px;
     border-radius: 22px;
     border: 1px solid var(--auth-ring);
-    background: color-mix(in srgb, var(--auth-form-bg) 42%, transparent);
-    backdrop-filter: blur(6px);
+    background: color-mix(in srgb, var(--auth-form-bg) 72%, transparent);
 
     &.round {
       border-radius: 50%;
@@ -518,19 +531,19 @@
 
   @keyframes authDriftA {
     0% {
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0);
     }
     100% {
-      transform: translate3d(12%, 10%, 0) scale(1.12);
+      transform: translate3d(10%, 8%, 0);
     }
   }
 
   @keyframes authDriftB {
     0% {
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0);
     }
     100% {
-      transform: translate3d(-10%, -10%, 0) scale(1.14);
+      transform: translate3d(-8%, -8%, 0);
     }
   }
 
@@ -657,11 +670,11 @@
     animation: authFade 0.24s ease-out both;
   }
 
-  :host-context(.slide-from-right) .auth-form-wrap {
+  .auth-form-wrap.slide-from-right {
     animation: authSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  :host-context(.slide-from-left) .auth-form-wrap {
+  .auth-form-wrap.slide-from-left {
     animation: authSlideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
@@ -788,8 +801,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .auth-form-wrap,
-    :host-context(.slide-from-right) .auth-form-wrap,
-    :host-context(.slide-from-left) .auth-form-wrap {
+    .auth-form-wrap.slide-from-right,
+    .auth-form-wrap.slide-from-left {
       animation: none;
     }
   }
