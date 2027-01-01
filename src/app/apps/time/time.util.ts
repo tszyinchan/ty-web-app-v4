@@ -4,9 +4,7 @@ export interface TimeZoneOption {
 }
 
 export type ClockFace = 'digital' | 'analog' | 'flip';
-export type ClockPalette = 'teal' | 'solar' | 'mono';
 export type ColorMode = 'light' | 'dark';
-export type SolarPhase = 'dawn' | 'day' | 'dusk' | 'night';
 
 export interface HourNumber {
   hour: number;
@@ -36,16 +34,6 @@ export interface ClockParts {
   minuteProgress: number;
   dotX: number;
   dotY: number;
-  solarPhase: SolarPhase;
-}
-
-export interface WorldClockItem {
-  id: string;
-  label: string;
-  time: string;
-  period: string;
-  dayDelta: number;
-  active: boolean;
 }
 
 export interface FlipDigitState {
@@ -70,7 +58,7 @@ export const ANALOG_HOUR_NUMBERS: HourNumber[] = Array.from(
   },
 );
 
-/** Friendly shortcuts shown first in the timezone dropdown and world strip. */
+/** Friendly shortcuts shown first in the timezone dropdown. */
 export const PINNED_TIME_ZONES: TimeZoneOption[] = [
   { id: 'America/Toronto', label: 'Toronto' },
   { id: 'Asia/Hong_Kong', label: 'Hong Kong' },
@@ -80,7 +68,6 @@ export const PINNED_TIME_ZONES: TimeZoneOption[] = [
 const STORAGE_KEYS = {
   timeZone: 'time.timezone',
   face: 'time.face',
-  palette: 'time.palette',
   colorMode: 'time.colorMode',
   use24Hour: 'time.use24Hour',
   showSeconds: 'time.showSeconds',
@@ -147,18 +134,6 @@ export function resolveInitialClockFace(): ClockFace {
   return 'digital';
 }
 
-export function persistPalette(palette: ClockPalette): void {
-  writeStorage(STORAGE_KEYS.palette, palette);
-}
-
-export function resolveInitialPalette(): ClockPalette {
-  const stored = readStorage(STORAGE_KEYS.palette);
-  if (stored === 'teal' || stored === 'solar' || stored === 'mono') {
-    return stored;
-  }
-  return 'teal';
-}
-
 export function persistColorMode(mode: ColorMode): void {
   writeStorage(STORAGE_KEYS.colorMode, mode);
 }
@@ -196,13 +171,6 @@ export function resolveSweep(): boolean {
   return stored === null ? true : stored === 'true';
 }
 
-export function resolveSolarPhase(hour24: number): SolarPhase {
-  if (hour24 >= 5 && hour24 < 8) return 'dawn';
-  if (hour24 >= 8 && hour24 < 17) return 'day';
-  if (hour24 >= 17 && hour24 < 20) return 'dusk';
-  return 'night';
-}
-
 function extractParts(
   date: Date,
   timeZone: string,
@@ -226,13 +194,6 @@ function extractParts(
     map[part.type] = part.value;
   }
   return map;
-}
-
-function toDayIndex(year: string, month: string, day: string): number {
-  return Math.floor(
-    Date.UTC(Number(year) || 0, (Number(month) || 1) - 1, Number(day) || 1) /
-      86_400_000,
-  );
 }
 
 function formatOffsetLabel(raw: string): string {
@@ -294,36 +255,7 @@ export function formatClock(
     minuteProgress,
     dotX: 180 + 158 * Math.cos(ringAngle),
     dotY: 180 + 158 * Math.sin(ringAngle),
-    solarPhase: resolveSolarPhase(hour24),
   };
-}
-
-export function formatWorldClocks(
-  date: Date,
-  activeZone: string,
-  use24Hour: boolean,
-): WorldClockItem[] {
-  const refParts = extractParts(date, activeZone);
-  const refDay = toDayIndex(
-    refParts.year ?? '',
-    refParts.month ?? '',
-    refParts.day ?? '',
-  );
-
-  return PINNED_TIME_ZONES.map((zone) => {
-    const p = extractParts(date, zone.id);
-    const hour24 = Number(p.hour) || 0;
-    const displayHour = use24Hour ? hour24 : hour24 % 12 || 12;
-    const dayIndex = toDayIndex(p.year ?? '', p.month ?? '', p.day ?? '');
-    return {
-      id: zone.id,
-      label: zone.label,
-      time: `${String(displayHour).padStart(2, '0')}:${p.minute ?? '00'}`,
-      period: use24Hour ? '' : hour24 >= 12 ? 'PM' : 'AM',
-      dayDelta: dayIndex - refDay,
-      active: zone.id === activeZone,
-    };
-  });
 }
 
 export function advanceFlipState(

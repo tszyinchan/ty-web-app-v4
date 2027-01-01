@@ -1,13 +1,6 @@
 <div
   class="time-stage"
   [class.is-dark]="isDarkStage()"
-  [class.palette-teal]="palette() === 'teal'"
-  [class.palette-solar]="palette() === 'solar'"
-  [class.palette-mono]="palette() === 'mono'"
-  [class.phase-dawn]="palette() === 'solar' && clock().solarPhase === 'dawn'"
-  [class.phase-day]="palette() === 'solar' && clock().solarPhase === 'day'"
-  [class.phase-dusk]="palette() === 'solar' && clock().solarPhase === 'dusk'"
-  [class.phase-night]="palette() === 'solar' && clock().solarPhase === 'night'"
   [class.chrome-hidden]="chromeHidden()"
 >
   <div class="time-ambient" aria-hidden="true"></div>
@@ -325,73 +318,55 @@
     }
   </main>
 
-  <section class="bottom-dock" aria-label="World clocks and display options">
-    <div class="world-strip">
-      @for (zone of worldClocks(); track zone.id) {
+  <section class="bottom-dock" aria-label="Display options">
+    <div class="control-dock">
+      <div class="option-group" role="group" aria-label="Hour format">
         <button
           type="button"
-          class="world-chip"
-          [class.active]="zone.active"
-          (click)="selectZone(zone.id)"
+          class="dock-btn seg-btn"
+          [class.selected]="use24Hour()"
+          [attr.aria-pressed]="use24Hour()"
+          (click)="setUse24Hour(true)"
         >
-          <span class="world-city">{{ zone.label }}</span>
-          <span class="world-time">
-            {{ zone.time }}
-            @if (zone.period) {
-              <span class="world-period">{{ zone.period }}</span>
-            }
-            @if (zone.dayDelta !== 0) {
-              <span class="world-delta">{{
-                zone.dayDelta > 0 ? '+' + zone.dayDelta : zone.dayDelta
-              }}</span>
-            }
-          </span>
+          24h
         </button>
-      }
-    </div>
+        <button
+          type="button"
+          class="dock-btn seg-btn"
+          [class.selected]="!use24Hour()"
+          [attr.aria-pressed]="!use24Hour()"
+          (click)="setUse24Hour(false)"
+        >
+          12h
+        </button>
+      </div>
 
-    <div class="control-dock">
-      <div class="palette-group" role="group" aria-label="Palette">
-        @for (item of palettes; track item.id) {
+      <div class="option-group" role="group" aria-label="Display toggles">
+        <button
+          type="button"
+          class="dock-btn toggle-btn"
+          [class.on]="showSeconds()"
+          [attr.aria-pressed]="showSeconds()"
+          (click)="toggleSeconds()"
+        >
+          <span class="state-dot" aria-hidden="true"></span>
+          <span>Sec</span>
+        </button>
+        @if (face() !== 'flip') {
           <button
             type="button"
-            class="dock-btn"
-            [class.active]="palette() === item.id"
-            (click)="setPalette(item.id)"
+            class="dock-btn toggle-btn"
+            [class.on]="sweep()"
+            [attr.aria-pressed]="sweep()"
+            (click)="toggleSweep()"
           >
-            <span class="swatch-dot" [attr.data-palette]="item.id"></span>
-            <span>{{ item.label }}</span>
+            <span class="state-dot" aria-hidden="true"></span>
+            <span>Sweep</span>
           </button>
         }
       </div>
 
       <div class="option-group">
-        <button
-          type="button"
-          class="dock-btn"
-          [class.active]="use24Hour()"
-          (click)="toggle24Hour()"
-        >
-          {{ use24Hour() ? '24h' : '12h' }}
-        </button>
-        <button
-          type="button"
-          class="dock-btn"
-          [class.active]="showSeconds()"
-          (click)="toggleSeconds()"
-        >
-          Sec
-        </button>
-        @if (face() !== 'flip') {
-          <button
-            type="button"
-            class="dock-btn"
-            [class.active]="sweep()"
-            (click)="toggleSweep()"
-          >
-            Sweep
-          </button>
-        }
         <button
           type="button"
           class="dock-btn dock-icon"
@@ -416,6 +391,5 @@
 
   <footer class="time-foot">
     <span class="foot-host">time.tychan.net</span>
-    <span class="foot-offset">{{ clock().utcOffset }}</span>
   </footer>
 </div>

@@ -13,23 +13,19 @@ import {
   ANALOG_HOUR_NUMBERS,
   ANALOG_MINUTE_MARKS,
   ClockFace,
-  ClockPalette,
   ColorMode,
   FlipDigitState,
   PINNED_TIME_ZONES,
   advanceFlipState,
   formatClock,
-  formatWorldClocks,
   listTimeZones,
   persistClockFace,
   persistColorMode,
-  persistPalette,
   persistShowSeconds,
   persistSweep,
   persistTimeZone,
   persistUse24Hour,
   resolveInitialClockFace,
-  resolveInitialPalette,
   resolveInitialTimeZone,
   resolveShowSeconds,
   resolveStoredColorMode,
@@ -57,17 +53,11 @@ export class TimeClock implements OnDestroy {
     { id: 'analog', label: 'Analog' },
     { id: 'flip', label: 'Flip' },
   ];
-  readonly palettes: { id: ClockPalette; label: string }[] = [
-    { id: 'teal', label: 'Teal' },
-    { id: 'solar', label: 'Solar' },
-    { id: 'mono', label: 'Mono' },
-  ];
 
   readonly selectedZone = signal(
     resolveInitialTimeZone(this.allZones.map((zone) => zone.id)),
   );
   readonly face = signal<ClockFace>(resolveInitialClockFace());
-  readonly palette = signal<ClockPalette>(resolveInitialPalette());
   readonly colorMode = signal<ColorMode>(this.readInitialColorMode());
   readonly use24Hour = signal(resolveUse24Hour());
   readonly showSeconds = signal(resolveShowSeconds());
@@ -86,17 +76,7 @@ export class TimeClock implements OnDestroy {
     ),
   );
 
-  readonly isDarkStage = computed(() => {
-    if (this.palette() === 'solar') {
-      const phase = this.clock().solarPhase;
-      return phase === 'dusk' || phase === 'night';
-    }
-    return this.colorMode() === 'dark';
-  });
-
-  readonly worldClocks = computed(() =>
-    formatWorldClocks(this.now(), this.selectedZone(), this.use24Hour()),
-  );
+  readonly isDarkStage = computed(() => this.colorMode() === 'dark');
 
   readonly ringOffset = computed(() => {
     const parts = this.clock();
@@ -165,29 +145,16 @@ export class TimeClock implements OnDestroy {
     this.restartLoop();
   }
 
-  setPalette(palette: ClockPalette): void {
-    this.palette.set(palette);
-    persistPalette(palette);
-  }
-
   toggleColorMode(): void {
-    if (this.palette() === 'solar') {
-      const next: ColorMode = this.isDarkStage() ? 'light' : 'dark';
-      this.colorMode.set(next);
-      persistColorMode(next);
-      this.palette.set('teal');
-      persistPalette('teal');
-      return;
-    }
     const next: ColorMode = this.colorMode() === 'dark' ? 'light' : 'dark';
     this.colorMode.set(next);
     persistColorMode(next);
   }
 
-  toggle24Hour(): void {
-    const next = !this.use24Hour();
-    this.use24Hour.set(next);
-    persistUse24Hour(next);
+  setUse24Hour(value: boolean): void {
+    if (this.use24Hour() === value) return;
+    this.use24Hour.set(value);
+    persistUse24Hour(value);
     this.syncFlipUnits(true);
     this.syncTitle();
   }
