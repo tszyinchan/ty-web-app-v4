@@ -54,10 +54,12 @@
             [showSignOut]="false"
           />
         }
-        <app-toolbar
-          [embedded]="true"
-          [showHomeButton]="showHomeButton()"
-        />
+        @if (showHomeButton() || headerService.config()) {
+          <app-toolbar
+            [embedded]="true"
+            [showHomeButton]="showHomeButton()"
+          />
+        }
         @if (canUseAi() && !isAiRoute()) {
           <button
             mat-icon-button

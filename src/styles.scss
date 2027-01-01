@@ -62,35 +62,6 @@ body {
   box-shadow: var(--app-overlay-shadow);
 }
 
-.page-toolbar-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0 8px;
-
-  .left-actions,
-  .right-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .mobile-only {
-    display: none;
-  }
-
-  @media (max-width: 800px) {
-    .desktop-only {
-      display: none;
-    }
-
-    .mobile-only {
-      display: block;
-    }
-  }
-}
-
 .spinning {
   animation: rotate 1s linear infinite;
 }
@@ -101,49 +72,6 @@ body {
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-.sync-status-indicator {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: 12px;
-  padding: 4px 12px;
-  background-color: var(--mat-sys-surface-container-low);
-  border-radius: 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
-
-  .status-text {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--mat-sys-outline);
-  }
-
-  .success-icon {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-    color: var(--mat-sys-primary);
-  }
-
-  @media (max-width: 800px) {
-    padding: 0;
-    margin-right: 4px;
-    gap: 0;
-    height: 40px;
-    width: 40px;
-    min-width: 40px;
-    justify-content: center;
-    box-sizing: border-box;
-
-    .success-icon,
-    .error-icon-small,
-    mat-icon {
-      font-size: 22px;
-      width: 22px;
-      height: 22px;
-    }
   }
 }
 

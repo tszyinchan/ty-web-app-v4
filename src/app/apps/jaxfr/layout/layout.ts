@@ -9,6 +9,7 @@ import { filter, map, startWith } from 'rxjs/operators';
 import { AccessService } from '../../../core/services/access.service';
 import { AppSettingsService } from '../../../core/services/app-settings.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { HeaderService } from '../../../core/services/header.service';
 import { PresenceService } from '../../../core/services/presence.service';
 import { PushService } from '../../../core/services/push.service';
 import { AppToolbar } from '../../../core/components/app-toolbar/app-toolbar';
@@ -92,6 +93,7 @@ export class Layout {
   private readonly access = inject(AccessService);
   private readonly appFeatures = inject(AppFeatureService);
   private readonly presence = inject(PresenceService);
+  readonly headerService = inject(HeaderService);
   readonly aiService = inject(AiService);
 
   readonly isDrawer = signal(this.breakpoint.isMatched(SHELL_DRAWER_MQ));

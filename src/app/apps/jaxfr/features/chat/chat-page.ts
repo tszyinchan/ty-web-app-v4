@@ -140,7 +140,7 @@ export class ChatPage implements OnInit, OnDestroy {
     this.breakpointObserver
       .observe(CHAT_NARROW_MQ)
       .pipe(map((r) => r.matches)),
-    { initialValue: false },
+    { initialValue: this.breakpointObserver.isMatched(CHAT_NARROW_MQ) },
   );
 
   readonly quillModules = CHAT_QUILL_MODULES;
@@ -161,6 +161,7 @@ export class ChatPage implements OnInit, OnDestroy {
   pinnedToolbarId = signal<string | null>(null);
   highlightMsgId = signal<string | null>(null);
   presenceCollapsed = signal(true);
+  mobileFormatOpen = signal(false);
 
   private editor: Quill | null = null;
   private nowTimer: ReturnType<typeof setInterval> | undefined;
@@ -307,6 +308,7 @@ export class ChatPage implements OnInit, OnDestroy {
         this.reactionPickerMessageId.set(null);
         this.clearPinnedToolbar();
         this.presenceCollapsed.set(true);
+        this.mobileFormatOpen.set(false);
       });
     });
 
@@ -436,6 +438,10 @@ export class ChatPage implements OnInit, OnDestroy {
       },
       true,
     );
+  }
+
+  toggleMobileFormat() {
+    this.mobileFormatOpen.update((open) => !open);
   }
 
   togglePresenceBar() {

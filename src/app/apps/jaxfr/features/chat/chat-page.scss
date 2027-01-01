@@ -5,6 +5,8 @@
 
 .chat-shell {
   display: flex;
+  width: 100%;
+  min-width: 0;
   height: 100%;
   overflow: hidden;
   background: transparent;
@@ -194,6 +196,8 @@
 .thread-pane {
   flex: 1;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -531,10 +535,21 @@ emoji-picker {
   margin-bottom: 0;
 }
 
+.composer-main {
+  display: flex;
+  flex-direction: column;
+}
+
 .composer-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
   margin-top: 8px;
+}
+
+.composer-fmt-toggle {
+  display: none;
 }
 
 quill-editor {
@@ -559,6 +574,10 @@ quill-editor {
   background: var(--app-surface-raised);
 }
 
+:host ::ng-deep .ql-snow .ql-picker.ql-expanded .ql-picker-options {
+  z-index: 10;
+}
+
 :host ::ng-deep .ql-snow .ql-stroke {
   stroke: var(--app-text-secondary);
 }
@@ -576,6 +595,11 @@ quill-editor {
     width: 100%;
   }
 
+  // Keep inputs at >=16px so iOS Safari does not auto-zoom on focus.
+  .room-search input {
+    font-size: 16px;
+  }
+
   .thread-pane {
     display: none;
   }
@@ -587,6 +611,10 @@ quill-editor {
   .chat-shell.room-open .thread-pane {
     display: flex;
     width: 100%;
+  }
+
+  .message-list {
+    padding: 36px 10px 12px;
   }
 
   .bubble-row {
@@ -601,5 +629,153 @@ quill-editor {
   .thread-presence.compact .thread-presence-list {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  .composer {
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .composer-quotes {
+    max-height: 96px;
+    overflow-y: auto;
+  }
+
+  .composer-main {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  quill-editor {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :host ::ng-deep .ql-toolbar.ql-snow {
+    display: none;
+  }
+
+  :host ::ng-deep .ql-container {
+    min-height: 40px;
+    max-height: 112px;
+    font-size: 16px;
+    border-top: 1px solid var(--app-border-subtle);
+    border-radius: 10px;
+  }
+
+  :host ::ng-deep .ql-editor {
+    min-height: 40px;
+    padding: 8px 12px;
+    line-height: 1.4;
+  }
+
+  .composer.fmt-open {
+    .composer-main {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    quill-editor {
+      flex: none;
+      width: 100%;
+    }
+
+    .composer-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  :host .composer.fmt-open ::ng-deep .ql-toolbar.ql-snow {
+    display: block;
+    padding: 6px;
+  }
+
+  :host .composer.fmt-open ::ng-deep .ql-toolbar.ql-snow .ql-formats {
+    margin-right: 8px;
+  }
+
+  :host .composer.fmt-open ::ng-deep .ql-container {
+    min-height: 56px;
+    max-height: 120px;
+    border-top: 0;
+    border-radius: 0;
+  }
+
+  .composer-actions {
+    flex-shrink: 0;
+    margin-top: 0;
+    gap: 4px;
+  }
+
+  .composer-fmt-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    --mdc-icon-button-state-layer-size: 36px;
+    --mat-icon-button-state-layer-size: 36px;
+    color: var(--app-text-secondary);
+  }
+
+  .composer-fmt-toggle.active {
+    color: var(--app-accent);
+    background: var(--app-tile-hover-bg);
+  }
+
+  button.composer-send-btn.mat-mdc-unelevated-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      margin: 0;
+    }
+  }
+
+  .send-label {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .msg-toolbar {
+    max-width: calc(100vw - 20px);
+    padding: 2px 3px;
+  }
+
+  .toolbar-split {
+    margin: 0 2px;
+  }
+
+  .toolbar-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .toolbar-btn.toolbar-emoji {
+    font-size: 16px;
+  }
+
+  .toolbar-btn mat-icon {
+    width: 17px;
+    height: 17px;
+    font-size: 17px;
+    line-height: 17px;
+  }
+
+  :host .composer.fmt-open ::ng-deep .ql-snow .ql-picker.ql-font {
+    width: 96px;
+  }
+
+  :host .composer.fmt-open ::ng-deep .ql-snow .ql-picker.ql-size {
+    width: 78px;
   }
 }

@@ -279,7 +279,7 @@
         <div #bottomAnchor></div>
       </div>
 
-      <div class="composer">
+      <div class="composer" [class.fmt-open]="mobileFormatOpen()">
         @if (editingMessageId()) {
           <div class="composer-banner">
             <span>Editing message</span>
@@ -312,28 +312,43 @@
           </div>
         }
 
-        <quill-editor
-          theme="snow"
-          format="html"
-          [modules]="quillModules"
-          [sanitize]="false"
-          placeholder="Write a message..."
-          [ngModel]="draftHtml()"
-          (ngModelChange)="draftHtml.set($event)"
-          (onEditorCreated)="onEditorCreated($event)"
-        />
+        <div class="composer-main">
+          <quill-editor
+            theme="snow"
+            format="html"
+            [modules]="quillModules"
+            [sanitize]="false"
+            placeholder="Write a message..."
+            [ngModel]="draftHtml()"
+            (ngModelChange)="draftHtml.set($event)"
+            (onEditorCreated)="onEditorCreated($event)"
+          />
 
-        <div class="composer-actions">
-          <button
-            mat-flat-button
-            color="primary"
-            type="button"
-            [disabled]="isLoading()"
-            (click)="onSend()"
-          >
-            <mat-icon>{{ editingMessageId() ? 'check' : 'send' }}</mat-icon>
-            <span>{{ editingMessageId() ? 'Save' : 'Send' }}</span>
-          </button>
+          <div class="composer-actions">
+            <button
+              mat-icon-button
+              type="button"
+              class="composer-fmt-toggle"
+              [class.active]="mobileFormatOpen()"
+              [attr.aria-expanded]="mobileFormatOpen()"
+              aria-label="Toggle formatting"
+              (click)="toggleMobileFormat()"
+            >
+              <mat-icon>text_format</mat-icon>
+            </button>
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              class="composer-send-btn"
+              [disabled]="isLoading()"
+              [attr.aria-label]="editingMessageId() ? 'Save' : 'Send'"
+              (click)="onSend()"
+            >
+              <mat-icon>{{ editingMessageId() ? 'check' : 'send' }}</mat-icon>
+              <span class="send-label">{{ editingMessageId() ? 'Save' : 'Send' }}</span>
+            </button>
+          </div>
         </div>
       </div>
     }

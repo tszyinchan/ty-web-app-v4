@@ -23,6 +23,7 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
+  overflow-x: clip;
 }
 
 .shell-top {
@@ -30,9 +31,18 @@
   align-items: center;
   flex-shrink: 0;
   min-height: 56px;
+  min-width: 0;
   padding: 0 8px 0 var(--shell-toggle-w);
   gap: 4px;
   @include surface.chrome-surface;
+}
+
+.shell-top:not(:has(app-toolbar)) .ai-drawer-toggle {
+  margin-left: auto;
+}
+
+.shell-top:has(.ai-drawer-toggle) .shell-top-sign-out {
+  margin-left: 4px;
 }
 
 .shell-toggle {
@@ -170,6 +180,38 @@ button.shell-top-sign-out.mat-mdc-icon-button {
 
 .shell-top app-shell-account {
   margin-left: 16px;
+}
+
+@media (max-width: 600px) {
+  .shell-top {
+    padding: 0 4px 0 var(--shell-toggle-w);
+    gap: 2px;
+  }
+
+  .shell-top app-shell-account {
+    margin-left: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .shell-top button.ai-drawer-toggle.mat-mdc-icon-button,
+  .ai-drawer-header button.mat-mdc-icon-button,
+  .ai-drawer-header a.mat-mdc-icon-button {
+    --mdc-icon-button-state-layer-size: 36px;
+    --mat-icon-button-state-layer-size: 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shell-top button.ai-drawer-toggle mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
 }
 
 app-toolbar {

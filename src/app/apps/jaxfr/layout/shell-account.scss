@@ -116,3 +116,19 @@
 :host:not(.compact) .shell-sign-out {
   margin-top: 8px;
 }
+
+@media (max-width: 480px) {
+  :host.dense {
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  :host.dense .shell-logo img {
+    height: 24px;
+  }
+
+  :host.dense .shell-version,
+  :host.dense .shell-user {
+    font-size: 11px;
+  }
+}

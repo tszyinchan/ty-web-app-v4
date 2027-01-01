@@ -30,7 +30,7 @@
       </a>
       <ng-content select="[brandSuffix]"></ng-content>
     } @else if (showHomeButton()) {
-      <a mat-icon-button [routerLink]="homeLink()" title="Home">
+      <a mat-icon-button [routerLink]="homeLink()" title="Home" aria-label="Home">
         <mat-icon>home</mat-icon>
       </a>
     } @else if (showMenuButton()) {
@@ -51,11 +51,11 @@
       <div class="page-toolbar-wrapper">
         <div class="left-actions">
           @if (config.onBack) {
-            <button mat-icon-button type="button" (click)="config.onBack()">
+            <button mat-icon-button type="button" aria-label="Back" (click)="config.onBack()">
               <mat-icon>west</mat-icon>
             </button>
           } @else if (config.backLink) {
-            <button mat-icon-button [routerLink]="config.backLink">
+            <button mat-icon-button [routerLink]="config.backLink" aria-label="Back">
               <mat-icon>west</mat-icon>
             </button>
           }
@@ -143,6 +143,8 @@
               mat-flat-button
               color="primary"
               class="primary-action-btn"
+              [title]="action.label"
+              [attr.aria-label]="action.label"
               (click)="action.onClick ? action.onClick() : null"
               [disabled]="action.disabled ? action.disabled() : false"
             >
@@ -153,7 +155,7 @@
 
           @if (getSecondaryActions(config.actions).length > 0) {
             <div class="mobile-menu-trigger">
-              <button mat-icon-button [matMenuTriggerFor]="moreMenu">
+              <button mat-icon-button [matMenuTriggerFor]="moreMenu" aria-label="More actions">
                 <mat-icon>more_vert</mat-icon>
               </button>
               <mat-menu #moreMenu="matMenu">
