@@ -7,20 +7,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#455a64">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Jaxfr">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script>
     (function () {
-      var isFilelink = window.location.hostname.indexOf('filelink') === 0;
+      var host = window.location.hostname;
+      var isFilelink = host.indexOf('filelink') === 0;
+      var isTime = host.indexOf('time') === 0;
+      var isShare = host.indexOf('share') === 0;
+      var isCg = host.indexOf('cg') === 0;
+
+      function setMeta(name, content, attr) {
+        var key = attr || 'name';
+        var el = document.querySelector('meta[' + key + '="' + name + '"]');
+        if (!el) {
+          el = document.createElement('meta');
+          el.setAttribute(key, name);
+          document.head.appendChild(el);
+        }
+        el.setAttribute('content', content);
+      }
+
+      function addStylesheet(href) {
+        var link = document.createElement('link');
+        link.setAttribute('rel', 'stylesheet');
+        link.setAttribute('href', href);
+        document.head.appendChild(link);
+      }
+
+      var fullFonts =
+        'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Roboto:wght@300;400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Chocolate+Classical+Sans&family=Zen+Maru+Gothic:wght@400;500;700&family=Oswald:wght@400;700&family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap';
+      var uiFonts =
+        'https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap';
+      var timeFonts =
+        'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap';
+
       if (isFilelink) {
         document.title = 'Filelink';
-        var appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-        if (appTitle) appTitle.setAttribute('content', 'Filelink');
-        var themeColor = document.querySelector('meta[name="theme-color"]');
-        if (themeColor) themeColor.setAttribute('content', '#6558d3');
+        setMeta('apple-mobile-web-app-title', 'Filelink');
+        setMeta('theme-color', '#6558d3');
         var icon = document.querySelector('link[rel="icon"]');
         if (icon) {
           icon.setAttribute('type', 'image/svg+xml');
@@ -28,15 +59,42 @@
         }
         var touchIcon = document.querySelector('link[rel="apple-touch-icon"]');
         if (touchIcon) touchIcon.setAttribute('href', '/filelink/filelink-avatar-lavender-1024.png');
+        addStylesheet(uiFonts);
+      } else if (isTime) {
+        var timeTitle = 'World Clock | time.tychan.net';
+        var timeDesc =
+          'Public clock with digital, analog, and flip faces, time zone picker, and light or dark mode.';
+        document.title = timeTitle;
+        setMeta('robots', 'index, follow');
+        setMeta('description', timeDesc);
+        setMeta('apple-mobile-web-app-title', 'Time');
+        setMeta('theme-color', '#e3e6ea');
+        setMeta('og:type', 'website', 'property');
+        setMeta('og:title', timeTitle, 'property');
+        setMeta('og:description', timeDesc, 'property');
+        setMeta('og:url', 'https://time.tychan.net/', 'property');
+        setMeta('twitter:card', 'summary');
+        var canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        canonical.setAttribute('href', 'https://time.tychan.net/');
+        document.head.appendChild(canonical);
+        addStylesheet(timeFonts);
+      } else if (isShare) {
+        document.title = 'Share';
+        setMeta('apple-mobile-web-app-title', 'Share');
+        addStylesheet(uiFonts);
+      } else if (isCg) {
+        document.title = '';
+        addStylesheet(fullFonts);
       } else {
         var manifest = document.createElement('link');
         manifest.setAttribute('rel', 'manifest');
         manifest.setAttribute('href', '/manifest.webmanifest');
         document.head.appendChild(manifest);
+        addStylesheet(fullFonts);
       }
     })();
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Roboto:wght@300;400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Chocolate+Classical+Sans&family=Zen+Maru+Gothic:wght@400;500;700&family=Oswald:wght@400;700&family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <script>
     (function () {

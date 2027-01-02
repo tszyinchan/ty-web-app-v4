@@ -24,7 +24,7 @@ supabase secrets set AI_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 (Or any smaller Qwen/Llama model enabled in your Cloudflare Workers AI catalog that supports tool calling.)
 
-### Option B: Google AI Studio / Gemini API (uses your monthly USD 10 Google AI Pro credit after claiming in AI Studio Billing)
+### Option B: Google AI Studio / Gemini API
 
 ```powershell
 supabase secrets set AI_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai"

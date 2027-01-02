@@ -1,5 +1,5 @@
 /* Jaxfr push service worker. Network-only; no offline cache. */
-const ICON = '/favicon.svg';
+const ICON = '/icons/icon-192.png';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

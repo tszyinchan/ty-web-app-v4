@@ -279,6 +279,7 @@ export class TimeClock implements OnDestroy {
     const label = this.showSeconds()
       ? `${parts.hourPair}:${parts.minutePair}:${parts.secondPair}`
       : `${parts.hourPair}:${parts.minutePair}`;
-    this.title.setTitle(parts.period ? `${label} ${parts.period}` : label);
+    const timeText = parts.period ? `${label} ${parts.period}` : label;
+    this.title.setTitle(`${timeText} · time.tychan.net`);
   }
 }
